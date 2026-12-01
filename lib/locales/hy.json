@@ -2357,5 +2357,19 @@
   "Page {page} of {total}": "Էջ {page}՝ {total}-ից",
   "PDF includes every page. PNG includes the displayed page.": "PDF-ն ընդգրկում է բոլոր էջերը։ PNG-ն ընդգրկում է ցուցադրված էջը։",
   "Pattern map shared.": "Օրինաչափությունների քարտեզով կիսվել եք։",
-  "File sharing is unavailable here. The file was downloaded so you can attach it yourself.": "Այստեղ հնարավոր չէ կիսվել ֆայլերով։ Ֆայլը ներբեռնվել է, որպեսզի ինքներդ կցեք այն։"
+  "File sharing is unavailable here. The file was downloaded so you can attach it yourself.": "Այստեղ հնարավոր չէ կիսվել ֆայլերով։ Ֆայլը ներբեռնվել է, որպեսզի ինքներդ կցեք այն։",
+  "Contact Us": "Կապ մեզ հետ",
+  "Send a general question or get help with Recovery Inventory.": "Ուղարկեք ընդհանուր հարց կամ օգնություն խնդրեք Recovery Inventory-ի վերաբերյալ։",
+  "Topic": "Կապի թեմա",
+  "Choose a topic": "Ընտրեք թեմա",
+  "General Information": "Ընդհանուր տեղեկություններ",
+  "Support": "Աջակցություն",
+  "Subject": "Հաղորդագրության վերնագիր",
+  "Message": "Հաղորդագրություն",
+  "OpenAI may translate messages and replies so we can answer in your language.": "OpenAI-ը կարող է թարգմանել հաղորդագրություններն ու պատասխանները, որպեսզի կարողանանք ձեզ պատասխանել ձեր լեզվով։",
+  "Send message": "Ուղարկել հաղորդագրությունը",
+  "Your message was sent.": "Ձեր հաղորդագրությունն ուղարկվել է։",
+  "Check your email address and complete all fields.": "Ստուգեք ձեր էլփոստի հասցեն և լրացրեք բոլոր դաշտերը։",
+  "Please wait a minute before sending another message.": "Մեկ րոպե սպասեք՝ մեկ այլ հաղորդագրություն ուղարկելուց առաջ։",
+  "Your message could not be sent. Please try again.": "Չհաջողվեց ուղարկել ձեր հաղորդագրությունը։ Խնդրում ենք նորից փորձել։"
 }

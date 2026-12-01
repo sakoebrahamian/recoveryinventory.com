@@ -2357,5 +2357,19 @@
   "Page {page} of {total}": "Σελίδα {page} από {total}",
   "PDF includes every page. PNG includes the displayed page.": "Το PDF περιέχει όλες τις σελίδες. Το PNG περιέχει τη σελίδα που εμφανίζεται.",
   "Pattern map shared.": "Ο χάρτης μοτίβων κοινοποιήθηκε.",
-  "File sharing is unavailable here. The file was downloaded so you can attach it yourself.": "Η κοινοποίηση αρχείων δεν είναι διαθέσιμη εδώ. Έγινε λήψη του αρχείου για να το επισυνάψεις."
+  "File sharing is unavailable here. The file was downloaded so you can attach it yourself.": "Η κοινοποίηση αρχείων δεν είναι διαθέσιμη εδώ. Έγινε λήψη του αρχείου για να το επισυνάψεις.",
+  "Contact Us": "Επικοινωνήστε μαζί μας",
+  "Send a general question or get help with Recovery Inventory.": "Στείλτε μια γενική ερώτηση ή ζητήστε βοήθεια για το Recovery Inventory.",
+  "Topic": "Θέμα επικοινωνίας",
+  "Choose a topic": "Επιλέξτε θέμα",
+  "General Information": "Γενικές πληροφορίες",
+  "Support": "Υποστήριξη",
+  "Subject": "Τίτλος μηνύματος",
+  "Message": "Μήνυμα",
+  "OpenAI may translate messages and replies so we can answer in your language.": "Η OpenAI μπορεί να μεταφράσει τα μηνύματα και τις απαντήσεις, ώστε να μπορούμε να σας απαντήσουμε στη γλώσσα σας.",
+  "Send message": "Αποστολή μηνύματος",
+  "Your message was sent.": "Το μήνυμά σας στάλθηκε.",
+  "Check your email address and complete all fields.": "Ελέγξτε τη διεύθυνση email σας και συμπληρώστε όλα τα πεδία.",
+  "Please wait a minute before sending another message.": "Περιμένετε ένα λεπτό πριν στείλετε άλλο μήνυμα.",
+  "Your message could not be sent. Please try again.": "Δεν ήταν δυνατή η αποστολή του μηνύματός σας. Προσπαθήστε ξανά."
 }

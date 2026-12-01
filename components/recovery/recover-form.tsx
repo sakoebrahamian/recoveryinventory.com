@@ -5,6 +5,7 @@ import { ArrowLeft, Eye, EyeOff, KeyRound, Mail, ShieldCheck, UserRound } from "
 import { useLanguage } from "./language-provider";
 import { translatePasswordError } from "./password-error";
 import { isReflectionKind, type ReflectionKind } from "@/lib/reflection-journals";
+import { isContactReplyToken } from "@/lib/contact";
 
 type LoginMethod = "password" | "email" | "recovery";
 
@@ -32,7 +33,9 @@ export function RecoverForm() {
   const journalQuery = journal ? "?tool=" + journal + "&lang=" + language : "";
 
   function openWorkspace() {
-    window.location.assign("/app" + journalQuery);
+    const { search, hash } = window.location;
+    const returningToReply = new URLSearchParams(search).get("contactReply") === "1" && isContactReplyToken(hash.slice(1));
+    window.location.assign(returningToReply ? `/contact/reply${hash}` : `/app${journalQuery}`);
   }
 
   function chooseMethod(next: LoginMethod) {

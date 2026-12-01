@@ -2357,5 +2357,19 @@
   "Page {page} of {total}": "Seite {page} von {total}",
   "PDF includes every page. PNG includes the displayed page.": "Die PDF-Datei enthält alle Seiten. Die PNG-Datei enthält die angezeigte Seite.",
   "Pattern map shared.": "Musterraster geteilt.",
-  "File sharing is unavailable here. The file was downloaded so you can attach it yourself.": "Hier können keine Dateien geteilt werden. Die Datei wurde heruntergeladen, damit du sie selbst anhängen kannst."
+  "File sharing is unavailable here. The file was downloaded so you can attach it yourself.": "Hier können keine Dateien geteilt werden. Die Datei wurde heruntergeladen, damit du sie selbst anhängen kannst.",
+  "Contact Us": "Kontakt",
+  "Send a general question or get help with Recovery Inventory.": "Stellen Sie eine allgemeine Frage oder holen Sie sich Hilfe zu Recovery Inventory.",
+  "Topic": "Anliegen",
+  "Choose a topic": "Wählen Sie ein Anliegen",
+  "General Information": "Allgemeine Informationen",
+  "Support": "Support",
+  "Subject": "Betreff",
+  "Message": "Nachricht",
+  "OpenAI may translate messages and replies so we can answer in your language.": "OpenAI kann Nachrichten und Antworten übersetzen, damit wir Ihnen in Ihrer Sprache antworten können.",
+  "Send message": "Nachricht senden",
+  "Your message was sent.": "Ihre Nachricht wurde gesendet.",
+  "Check your email address and complete all fields.": "Überprüfen Sie Ihre E-Mail-Adresse und füllen Sie alle Felder aus.",
+  "Please wait a minute before sending another message.": "Bitte warten Sie eine Minute, bevor Sie eine weitere Nachricht senden.",
+  "Your message could not be sent. Please try again.": "Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
 }

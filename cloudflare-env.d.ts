@@ -2,6 +2,7 @@ declare namespace Cloudflare {
   interface Env {
     DB: D1Database;
     EMAIL: SendEmail;
+    CONTACT_RATE_LIMITER: RateLimit;
     BUCKET?: R2Bucket;
     DATA_ENCRYPTION_KEY?: string;
     OPENAI_API_KEY?: string;

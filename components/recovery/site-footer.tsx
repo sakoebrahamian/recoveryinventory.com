@@ -4,6 +4,7 @@ import { localizedPath } from "@/lib/languages";
 
 import type { Language } from "@/lib/inventory";
 import { aboutLanguageRoutes } from "@/lib/about-content";
+import { contactRoutes } from "@/lib/contact";
 import { comparisonBasePath } from "@/lib/product-comparisons";
 import { BrandMark } from "./brand-mark";
 import { translateForLanguage, useLanguage } from "./language-provider";
@@ -36,6 +37,7 @@ export function SiteFooter({ language: languageOverride }: { language?: Language
           <a href={"/demo?step=analytics&lang=" + language}>{reflectionText(language, "analyticsDemo")}</a>
           <a href={localizedPath(language, "/learn/" + resourceSlug)}>{reflectionText(language, "fellowshipResources")}</a>
           <a href={aboutLanguageRoutes[language]}>{t("About", "درباره ما")}</a>
+          <a href={contactRoutes[language]}>{t("Contact Us", "تماس با ما")}</a>
           <a href={comparisonBasePath(language)}>{t("Compare options", "مقایسه گزینه‌ها")}</a>
           <a href="/join">{t("Subscription", "اشتراک")}</a>
           <a href="/privacy">{t("Privacy", "حریم خصوصی")}</a>
