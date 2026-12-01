@@ -9,8 +9,6 @@ import { SerenityProvider } from "@/components/recovery/serenity";
 import { ThemeProvider } from "@/components/recovery/theme-provider";
 import { journalThemeStyles, journalThemeBootstrap } from "@/lib/journal-themes";
 import {
-  createPublicPageMetadata,
-  SITE_DESCRIPTION,
   SITE_HOME_TITLE,
   SITE_NAME,
   SITE_STRUCTURED_DATA,
@@ -18,23 +16,11 @@ import {
 } from "@/lib/site-metadata";
 
 export const metadata: Metadata = {
-  ...createPublicPageMetadata({ title: SITE_HOME_TITLE, description: SITE_DESCRIPTION, path: "/" }),
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
   title: {
     default: SITE_HOME_TITLE,
     template: "%s | Recovery Inventory",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
-    },
   },
   icons: {
     icon: "/favicon.svg",
