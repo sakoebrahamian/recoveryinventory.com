@@ -22,11 +22,6 @@ export const metadata: Metadata = {
     default: SITE_HOME_TITLE,
     template: "%s | Recovery Inventory",
   },
-  icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
-    apple: "/apple-touch-icon.png",
-  },
 };
 
 export default function RootLayout({
@@ -37,6 +32,10 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Shared icons do not need route-specific streamed metadata. */}
+        <link rel="icon" href="/favicon.svg" />
+        <link rel="shortcut icon" href="/favicon.svg" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <style id="journal-color-themes">{journalThemeStyles}</style>
         <script id="journal-theme-preference" dangerouslySetInnerHTML={{ __html: journalThemeBootstrap }} />
       </head>
