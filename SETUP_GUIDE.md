@@ -114,7 +114,9 @@ Save the changes, then retry the build. The `pnpm run deploy:cloudflare` command
 
 The project deploys a native Worker binding named `EMAIL`. It sends requested verification and login codes from `login@recoveryinventory.com`, with replies directed to `support@recoveryinventory.com`. The binding does not require an API key in the repository or browser.
 
-The email service is used only for transactional account messages. Existing incoming forwarding to Gmail remains separate and can continue working.
+The same binding delivers Contact Us submissions to `info@recoveryinventory.com` or `support@recoveryinventory.com` and sends the owner's replies. Make sure both addresses receive incoming mail. Existing incoming forwarding to Gmail can continue working.
+
+Contact Us uses the existing `OPENAI_API_KEY` Worker secret to detect and translate the visitor's message. If translation is unavailable, the original message still goes to the selected mailbox. Each message has a reply link that expires after 30 days. Open the link and sign in with the verified owner account configured by `ANALYTICS_ADMIN_EMAIL` to write an English reply that the site sends in the visitor's language.
 
 ## 7. Configure Stripe in test mode first
 

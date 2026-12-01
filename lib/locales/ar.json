@@ -2357,5 +2357,19 @@
   "Page {page} of {total}": "الصفحة {page} من {total}",
   "PDF includes every page. PNG includes the displayed page.": "يتضمن ملف PDF كل الصفحات. يتضمن ملف PNG الصفحة المعروضة.",
   "Pattern map shared.": "تمت مشاركة خريطة الأنماط.",
-  "File sharing is unavailable here. The file was downloaded so you can attach it yourself.": "مشاركة الملفات غير متاحة هنا. تم تنزيل الملف لتتمكن من إرفاقه بنفسك."
+  "File sharing is unavailable here. The file was downloaded so you can attach it yourself.": "مشاركة الملفات غير متاحة هنا. تم تنزيل الملف لتتمكن من إرفاقه بنفسك.",
+  "Contact Us": "اتصل بنا",
+  "Send a general question or get help with Recovery Inventory.": "أرسل سؤالًا عامًا أو اطلب المساعدة بشأن Recovery Inventory.",
+  "Topic": "موضوع التواصل",
+  "Choose a topic": "اختر موضوعًا",
+  "General Information": "معلومات عامة",
+  "Support": "الدعم",
+  "Subject": "عنوان الرسالة",
+  "Message": "الرسالة",
+  "OpenAI may translate messages and replies so we can answer in your language.": "قد تترجم OpenAI الرسائل والردود لكي نتمكن من الرد بلغتك.",
+  "Send message": "إرسال الرسالة",
+  "Your message was sent.": "تم إرسال رسالتك.",
+  "Check your email address and complete all fields.": "تحقق من عنوان بريدك الإلكتروني وأكمل جميع الحقول.",
+  "Please wait a minute before sending another message.": "يُرجى الانتظار دقيقة قبل إرسال رسالة أخرى.",
+  "Your message could not be sent. Please try again.": "تعذّر إرسال رسالتك. يُرجى المحاولة مرة أخرى."
 }

@@ -22,6 +22,9 @@ const localBindingConfig = {
       remote: true,
     },
   ],
+  ratelimits: [
+    { name: "CONTACT_RATE_LIMITER", namespace_id: "75401", simple: { limit: 5, period: 60 as const } },
+  ],
   d1_databases: d1
     ? [
         {
