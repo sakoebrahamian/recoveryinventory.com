@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { z } from "zod";
-import { contactMessageLimit, contactSubjectLimit, isContactReplyToken } from "./contact";
+import { contactMessageLimit, contactReplyMethods, contactSubjectLimit, isContactReplyToken } from "./contact";
 import { languages, replyLanguageNames, supportedLanguage } from "./languages";
 
 const email = z.string().trim().max(254).email();
@@ -9,21 +9,28 @@ const subject = z.string().trim().min(1).max(contactSubjectLimit).regex(/^[^\p{C
 const message = z.string().trim().min(1).max(contactMessageLimit);
 const languageTag = z.string().regex(/^[a-z]{2,3}(?:-[a-z0-9]{2,8}){0,2}$/i);
 
-export const contactSubmission = z.object({ topic, email, subject, message, language: z.enum(languages) });
+const submissionFields = { topic, subject, message, language: z.enum(languages) };
+export const contactSubmission = z.union([
+  z.object({ ...submissionFields, replyMethod: z.literal("email").default("email"), email }),
+  z.object({ ...submissionFields, replyMethod: z.enum(["anonymous", "member"]) }),
+]);
 export const contactReplyTicket = z.object({
   type: z.literal("contact-reply"),
   topic,
-  email,
+  email: email.nullable(),
   subject,
   language: languageTag,
   detected: z.boolean(),
   expiresAt: z.number().int(),
+  replyMethod: z.enum(contactReplyMethods).default("email"),
 });
-export const contactReplyRequest = z.object({
-  token: z.string().refine(isContactReplyToken),
-  message: message.optional(),
-  language: languageTag.optional(),
-});
+const token = z.string().refine(isContactReplyToken);
+export const contactReplyRequest = z.union([
+  z.object({ token, message, language: languageTag.optional() }).strict(),
+  z.object({ token, restoreOriginal: message }).strict(),
+  z.object({ token, translateOriginal: z.literal(true) }).strict(),
+  z.object({ token }).strict(),
+]);
 
 export function contactResponse(body: object, status = 200) {
   return Response.json(body, {
@@ -71,10 +78,17 @@ export function contactLanguageName(language: string) {
   return new Intl.DisplayNames(["en"], { type: "language" }).of(language) ?? language;
 }
 
-const translation = z.object({
+export const contactTranslationSchema = z.object({
   sourceLanguage: languageTag,
   subject: z.string().max(600),
   message: z.string().trim().min(1).max(16000),
+});
+
+export const contactThreadSchema = z.object({
+  topic,
+  subject,
+  message,
+  translation: contactTranslationSchema.nullable(),
 });
 
 export async function translateContact({ subject, message, sourceHint, target }: {
@@ -88,7 +102,8 @@ export async function translateContact({ subject, message, sourceHint, target }:
 
   const response = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
-    redirect: "error",
+    // Keep the credential on the original request on Workers that require manual redirects.
+    redirect: "manual",
     signal: AbortSignal.timeout(20000),
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({
@@ -113,7 +128,10 @@ export async function translateContact({ subject, message, sourceHint, target }:
       },
     }),
   });
-  if (!response.ok) throw new Error("Contact translation failed.");
+  if (!response.ok) {
+    console.warn("Contact translation provider did not accept the request.", { status: response.status });
+    throw new Error("Contact translation failed.");
+  }
 
   const result = await response.json() as {
     status?: string;
@@ -126,7 +144,7 @@ export async function translateContact({ subject, message, sourceHint, target }:
     .join("");
   if (result.status !== "completed" || !text) throw new Error("Contact translation is incomplete.");
 
-  const translated = translation.parse(JSON.parse(text));
+  const translated = contactTranslationSchema.parse(JSON.parse(text));
   const [sourceLanguage] = Intl.getCanonicalLocales(translated.sourceLanguage);
   if (["und", "mul", "zxx"].includes(sourceLanguage)) throw new Error("Contact language is unknown.");
   return { ...translated, sourceLanguage };

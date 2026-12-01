@@ -34,8 +34,10 @@ export function RecoverForm() {
 
   function openWorkspace() {
     const { search, hash } = window.location;
-    const returningToReply = new URLSearchParams(search).get("contactReply") === "1" && isContactReplyToken(hash.slice(1));
-    window.location.assign(returningToReply ? `/contact/reply${hash}` : `/app${journalQuery}`);
+    const query = new URLSearchParams(search);
+    const returningToReply = query.get("contactReply") === "1" && isContactReplyToken(hash.slice(1));
+    const destination = returningToReply ? `/contact/reply${hash}` : query.get("inbox") === "1" ? "/app/inbox" : `/app${journalQuery}`;
+    window.location.assign(destination);
   }
 
   function chooseMethod(next: LoginMethod) {
