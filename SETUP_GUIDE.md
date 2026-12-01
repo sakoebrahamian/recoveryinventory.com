@@ -116,7 +116,9 @@ The project deploys a native Worker binding named `EMAIL`. It sends requested ve
 
 The same binding delivers Contact Us submissions to `info@recoveryinventory.com` or `support@recoveryinventory.com` and sends the owner's replies. Make sure both addresses receive incoming mail. Existing incoming forwarding to Gmail can continue working.
 
-Contact Us uses the existing `OPENAI_API_KEY` Worker secret to detect and translate the visitor's message. If translation is unavailable, the original message still goes to the selected mailbox. Each message has a reply link that expires after 30 days. Open the link and sign in with the verified owner account configured by `ANALYTICS_ADMIN_EMAIL` to write an English reply that the site sends in the visitor's language.
+Contact Us uses the existing `OPENAI_API_KEY` Worker secret to detect and translate the original message and the owner's reply. Open the email link and sign in with the verified owner account configured by `ANALYTICS_ADMIN_EMAIL` to read the original, see its English translation, and reply. If translation is temporarily unavailable, the selected mailbox still gets the original and the owner can retry translation on the message page.
+
+Signed-in members receive replies in their **Member inbox**. Visitors can receive email replies or save an anonymous private reply link. The deployment command applies `cloudflare-d1-contact-setup.sql` for encrypted message storage. Contact messages on the site and their links expire after 30 days.
 
 ## 7. Configure Stripe in test mode first
 

@@ -375,6 +375,7 @@ export function MemberDashboard() {
         <div className="dashboard-heading">
           <div><span>{t("Private member space", "فضای خصوصی اعضا")}</span><h1>{t("Welcome", "خوش آمدید")}, {account.alias}</h1></div>
           <div className="dashboard-heading-actions">
+            <a className="button button-small button-outline" href="/app/inbox">{t("Member inbox", "صندوق پیام اعضا")}</a>
             {account.analyticsOwner && <a className="button button-small button-outline" href="/app/site-analytics"><BarChart3 size={15} />{t("Website audience report", "گزارش مخاطبان وب‌سایت")}</a>}
             <div className={`membership-status${account.membershipActive ? "" : " inactive"}`}>
               {account.membershipActive ? <ShieldCheck size={16} /> : <CircleDollarSign size={16} />}

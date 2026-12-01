@@ -23,7 +23,8 @@
     "test:themes": "node scripts/test-journal-themes.mjs",
     "test:trends": "node scripts/test-step10-trends.mjs",
     "test:visuals": "node scripts/test-step10-visuals.mjs",
-    "test:heycatch": "node scripts/test-heycatch-analytics.mjs"
+    "test:heycatch": "node scripts/test-heycatch-analytics.mjs",
+    "test:contact": "node scripts/test-contact-worker.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

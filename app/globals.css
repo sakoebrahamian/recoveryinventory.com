@@ -2005,6 +2005,27 @@ html[dir="rtl"] .auth-copy h1 {
 .contact-card .button { min-height: 44px; justify-self: start; }
 .contact-note { margin: 0; color: var(--slate); font-size: .875rem; line-height: 1.55; }
 
+.contact-conversation { display: grid; gap: 1rem; margin-block-start: 1.5rem; }
+.contact-conversation > .button { justify-self: start; }
+.contact-conversation h2 { font-size: 1.35rem; overflow-wrap: anywhere; }
+.contact-conversation h3 { margin-block-end: .35rem; font-weight: 700; }
+.contact-message-header { border-bottom: 1px solid var(--line); padding-block-end: .8rem; }
+.contact-message-meta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .15rem .7rem; margin-block-start: .6rem; font-size: .875rem; color: var(--slate); }
+.contact-message-meta dt { font-weight: 650; }
+.contact-message-meta dd { overflow-wrap: anywhere; }
+.contact-message-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+.contact-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.contact-actions .button { min-height: 44px; }
+.contact-replies { display: grid; gap: .65rem; margin: 0; padding: 0; list-style: none; }
+.contact-replies li { border-inline-start: 3px solid var(--teal); padding: .35rem .8rem; }
+.contact-inbox-list { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.contact-inbox-list button { display: grid; width: 100%; gap: .15rem; padding: .75rem .9rem; text-align: start; border: 1px solid var(--line); border-radius: .75rem; color: var(--ink); cursor: pointer; }
+.contact-inbox-list button span { color: var(--slate); font-size: .875rem; }
+.contact-inbox-list button strong { overflow-wrap: anywhere; }
+.contact-inbox-list button:hover, .contact-inbox-list button:focus-visible { border-color: var(--teal); }
+.contact-conversation details summary { cursor: pointer; }
+.contact-conversation details form { margin-block-start: .75rem; }
+
 .form-stack {
   display: grid;
   gap: 1rem;
