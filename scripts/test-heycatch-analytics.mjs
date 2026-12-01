@@ -8,11 +8,13 @@ try {
   const policy = await server.ssrLoadModule("/lib/heycatch-policy.ts");
   const { startMarketingAnalytics } = await server.ssrLoadModule("/lib/heycatch-runtime.ts");
   const { default: sitemap } = await server.ssrLoadModule("/app/sitemap.ts");
+  const { contactRoutes } = await server.ssrLoadModule("/lib/contact.ts");
+  const excludedSitemapPaths = new Set(["/demo", ...Object.values(contactRoutes)]);
   for (const page of sitemap()) {
     const url = new URL(page.url);
-    assert.equal(!!policy.marketingPath(url.pathname), url.pathname !== "/demo", url.pathname);
+    assert.equal(!!policy.marketingPath(url.pathname), !excludedSitemapPaths.has(url.pathname), url.pathname);
   }
-  const excluded = ["/app", "/app/site-analytics", "/app/anything", "/join", "/recover", "/demo", "/api/account/me", "/api/inventories", "/fr/app", "/fr/join", "/unknown", "/about%2f..%2fapp", "/about?token=secret", "/about\\app", "/el/unknown"];
+  const excluded = ["/app", "/app/site-analytics", "/app/anything", "/join", "/recover", ...excludedSitemapPaths, "/contact/reply", "/api/contact", "/api/contact/reply", "/api/account/me", "/api/inventories", "/fr/app", "/fr/join", "/unknown", "/about%2f..%2fapp", "/about?token=secret", "/about\\app", "/el/unknown"];
   for (const pathname of excluded) assert.equal(policy.marketingPath(pathname), null, pathname);
   assert.equal(policy.marketingChoice("yes"), null);
   assert.equal(policy.readMarketingChoice({ getItem() { throw new Error("Storage blocked"); } }), null);
@@ -85,5 +87,5 @@ try {
   assert.ok(source.includes('import { analytics } from "@heycatch/sdk"'));
   assert.ok(!source.includes("setIdentity"));
   assert.ok(!fs.existsSync("app/marketing-qa"), "Temporary browser fixture must not ship");
-  console.log("HeyCatch privacy checks passed: 103 public URLs, excluded routes, opt-in/decline, GPC/DNT, storage failure, private-route transitions, URL/PII/property filtering and consent withdrawal.");
+  console.log("HeyCatch privacy checks passed: public URLs, excluded contact and account routes, opt-in/decline, GPC/DNT, storage failure, private-route transitions, URL/PII/property filtering and consent withdrawal.");
 } finally { await server.close(); }
