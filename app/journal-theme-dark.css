@@ -73,10 +73,6 @@
 :where([data-ri-dark]) .principle-attention-note{border-top:1px solid #cc985c33}
 :where([data-ri-dark]) .principle-attention-note label{color:#deb479}
 :where([data-ri-dark]) .principle-attention-note .form-textarea{border-color:#cc985c4c;background:color-mix(in srgb,var(--theme-surface) 78%,transparent)}
-@media (max-width: 760px), (max-width: 980px) and (hover: none) and (pointer: coarse) {
-:where([data-ri-dark]) .step10-mobile-actions:not(.is-editing){background:color-mix(in srgb,var(--theme-surface) 96%,transparent)}
-:where([data-ri-dark]) .step10-mobile-menu:not([hidden]){background:var(--theme-surface)}
-}
 :where([data-ri-dark]) .step4-type-tabs button{background:var(--theme-surface)}
 :where([data-ri-dark]) .step4-type-tabs button.is-active{color:var(--theme-surface)}
 :where([data-ri-dark]) .step4-entry{background:var(--theme-surface)}
