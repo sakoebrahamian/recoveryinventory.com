@@ -148,7 +148,7 @@ export function Step10Inventory({ demo = false, initialData, onSave, onExport, o
   const [chartOpen, setChartOpen] = React.useState(true);
   const [editing, setEditing] = React.useState(false);
   const [localReportPeriod, setLocalReportPeriod] = React.useState<ReportPeriod>(() => defaultReportPeriod(initialData?.date ?? todayIso()));
-  const mobileActionsRef = React.useRef<HTMLDivElement>(null);
+  const floatingActionsRef = React.useRef<HTMLDivElement>(null);
   const mobileActionsButtonRef = React.useRef<HTMLButtonElement>(null);
   const mobileMenuRef = React.useRef<HTMLDivElement>(null);
   const chartRef = React.useRef<HTMLDetailsElement>(null);
@@ -190,7 +190,7 @@ export function Step10Inventory({ demo = false, initialData, onSave, onExport, o
     }
 
     function onPointerDown(event: PointerEvent) {
-      if (!mobileActionsRef.current?.contains(event.target as Node)) setMobileActionsOpen(false);
+      if (!floatingActionsRef.current?.contains(event.target as Node)) setMobileActionsOpen(false);
     }
 
     document.addEventListener("keydown", onKeyDown);
@@ -321,6 +321,16 @@ export function Step10Inventory({ demo = false, initialData, onSave, onExport, o
     window.requestAnimationFrame(() => chartRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
+  function exportInventory() {
+    setMobileActionsOpen(false);
+    if (onExport) onExport();
+    else window.print();
+  }
+
+  const exportLabel = onExport
+    ? t("Export saved inventory", "خروجی از ترازنامه ذخیره‌شده")
+    : t("Print / Save PDF", "چاپ / ذخیره PDF");
+
   return (
     <div
       className="inventory-layout"
@@ -380,7 +390,7 @@ export function Step10Inventory({ demo = false, initialData, onSave, onExport, o
                 <button className="button button-primary" type="button" onClick={saveInventory} disabled={saving}>
                   <Save size={17} aria-hidden="true" />{saving ? t("Saving…", "در حال ذخیره…") : t("Save inventory", "ذخیره ترازنامه")}
                 </button>
-                {message && <p className="toast-note" role="status">{message}</p>}
+                {message && <p className="toast-note step10-quick-message" role="status">{message}</p>}
               </div>
             </section>
           ) : <>
@@ -516,16 +526,15 @@ export function Step10Inventory({ demo = false, initialData, onSave, onExport, o
             {onExportPattern && <button className="button button-outline" type="button" onClick={onExportPattern}><Share2 size={17} />{t("Share pattern map", "اشتراک نقشه الگوها")}</button>}
             {rangeReport.error && <button className="button button-outline" type="button" onClick={rangeReport.retry}><Share2 size={17} />{t("Retry analytics", "تلاش دوباره برای تحلیل")}</button>}
             <button className="button button-outline" type="button" onClick={copyInventory}><Copy size={17} />{t("Copy full inventory", "کپی ترازنامه کامل")}</button>
-            <button className="button button-outline" type="button" onClick={onExport ?? (() => window.print())}><FileDown size={17} />{t(onExport ? "Export saved inventory" : "Print / Save PDF", onExport ? "خروجی از ترازنامه ذخیره‌شده" : "چاپ / ذخیره PDF")}</button>
+            <button className="button button-outline" type="button" onClick={exportInventory}><FileDown size={17} />{exportLabel}</button>
             {onExportChart && <button className="button button-outline" type="button" onClick={onExportChart}><FileDown size={17} />{t("Export chart only", "خروجی فقط نمودار")}</button>}
             <button className="button button-danger" type="button" onClick={resetInventory}><RotateCcw size={17} />{t("Clear this page", "پاک کردن صفحه")}</button>
           </div>
-          {mode === "full" && message && <p className="toast-note step10-desktop-message" role="status">{message}</p>}
         </section>
       </aside>
 
-      <div className={`step10-mobile-actions${editing ? " is-editing" : ""}`} ref={mobileActionsRef}>
-        {mode === "full" && message && <p className="step10-mobile-message" role="status">{message}</p>}
+      <div className={`step10-floating-actions${editing ? " is-editing" : ""}${mode === "quick" ? " is-quick" : ""}`} ref={floatingActionsRef}>
+        {message && <p className="step10-floating-message" role="status">{message}</p>}
         <div className="step10-mobile-menu" id="step10-mobile-menu" ref={mobileMenuRef} hidden={!mobileActionsOpen} role="group" aria-label={t("Inventory actions", "گزینه‌های ترازنامه")}>
           <ReportPeriodPicker period={period} onChange={choosePeriod} selectedDay={data.date} id="step10-report-period-mobile" />
           <button className="button button-outline" type="button" onClick={viewChart}><BarChart3 size={17} />{t("View inventory chart", "مشاهده نمودار ترازنامه")}</button>
@@ -533,15 +542,18 @@ export function Step10Inventory({ demo = false, initialData, onSave, onExport, o
           {onExportPattern && <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); onExportPattern(); }}><Share2 size={17} />{t("Share pattern map", "اشتراک نقشه الگوها")}</button>}
           {rangeReport.error && <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); rangeReport.retry(); }}><Share2 size={17} />{t("Retry analytics", "تلاش دوباره برای تحلیل")}</button>}
           <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); void copyInventory(); }}><Copy size={17} />{t("Copy full inventory", "کپی ترازنامه کامل")}</button>
-          <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); (onExport ?? (() => window.print()))(); }}><FileDown size={17} />{t(onExport ? "Export saved inventory" : "Print / Save PDF", onExport ? "خروجی از ترازنامه ذخیره‌شده" : "چاپ / ذخیره PDF")}</button>
+          <button className="button button-outline" type="button" onClick={exportInventory}><FileDown size={17} />{exportLabel}</button>
           {onExportChart && <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); onExportChart(); }}><FileDown size={17} />{t("Export chart only", "خروجی فقط نمودار")}</button>}
           <button className="button button-danger" type="button" onClick={() => { setMobileActionsOpen(false); resetInventory(); }}><RotateCcw size={17} />{t("Clear this page", "پاک کردن صفحه")}</button>
         </div>
-        <div className="step10-mobile-bar">
-          {mode === "full" && <button className="button button-primary" type="button" onClick={() => { setMobileActionsOpen(false); void saveInventory(); }} disabled={saving}>
+        <div className="step10-floating-bar">
+          <button className="button button-primary step10-floating-save" type="button" onClick={() => { setMobileActionsOpen(false); void saveInventory(); }} disabled={saving}>
             <Save size={17} />{saving ? t("Saving…", "در حال ذخیره…") : t("Save inventory", "ذخیره ترازنامه")}
-          </button>}
-          <button className="button button-outline" type="button" ref={mobileActionsButtonRef} aria-controls="step10-mobile-menu" aria-expanded={mobileActionsOpen} onClick={() => setMobileActionsOpen((open) => !open)}>
+          </button>
+          <button className="button button-outline step10-desktop-export" type="button" onClick={exportInventory}>
+            <FileDown size={17} />{exportLabel}
+          </button>
+          <button className="button button-outline step10-mobile-more" type="button" ref={mobileActionsButtonRef} aria-controls="step10-mobile-menu" aria-expanded={mobileActionsOpen} onClick={() => setMobileActionsOpen((open) => !open)}>
             <MoreHorizontal size={18} />{t("More actions", "گزینه‌های بیشتر")}
           </button>
         </div>
