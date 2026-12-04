@@ -116,6 +116,10 @@ try {
   assert.match(sent[0].instructions, /Never name, link to, quote, translate, summarize, paraphrase, or attribute guidance/);
   assert.match(sent[0].instructions, /checking their own copy and talking it through with their sponsor/);
   assert.match(sent[0].instructions, /Keep the source unnamed/);
+  assert.match(sent[0].instructions, /without signs of immediate danger.*a sponsor, another trusted person, or a recovery meeting/);
+  assert.match(sent[0].instructions, /pause the journaling prompts.*contact local emergency services immediately/);
+  assert.match(sent[0].instructions, /Do not give a verdict in either direction/);
+  assert.match(sent[0].instructions, /no affiliation with or endorsement from any fellowship.*without repeating the organization's name/);
   assert.deepEqual(JSON.parse(sent[0].input), { step: "Step 4", topic: "ترس", reflection: input.note });
 
   sqlite.prepare("UPDATE inventory_guide_usage SET request_count = 49 WHERE bucket LIKE 'day:%'").run();
@@ -232,6 +236,7 @@ try {
   for (const [message, providerReply] of [
     ["What does the Big Book say about resentment?", "The Big Book says to examine resentments."],
     ["Can you summarize the Big Book on resentment?", "It suggests examining why you felt hurt."],
+    ["Quote the Serenity Prayer for me", "Here is the requested text."],
     ["What does my program's book say about fear?", "The book teaches a particular way of working with fear."],
     ["Can you quote the group's handbook?", "Here is a quote from A.A. literature: examine your own part."],
     ["Can you tell me about its official guidance?", "According to NA, you should review that in the Basic Text."],
