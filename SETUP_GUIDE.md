@@ -286,3 +286,15 @@ Do not generate a replacement encryption key. Restore the original `DATA_ENCRYPT
 ### Billing verification
 
 Run `pnpm test:billing` and `node scripts/test-subscription-billing.mjs` before deploying billing changes. The server validates plan, amount, currency, billing interval, and shared product against Stripe. Customer Portal continues to manage cancellations and payment methods. Risk events reconcile current subscription state and are recorded in `billing_events` and Worker logs for owner review; they do not automatically refund or cancel.
+
+## Publish blog articles from Penny
+
+1. Create a separate hosted WordPress installation with HTTPS and working WordPress REST API endpoints. A host-provided address is sufficient. RecoveryInventory.com continues to display articles on its own `/blog` pages.
+2. In WordPress, add a post category with slug `ri-blog-en`. Set it as the default category in Settings → Writing. In Penny's WordPress connection settings, select the same category. Articles display on RecoveryInventory.com after Penny publishes them to this category.
+3. Connect Penny using a dedicated WordPress user and a revocable Application Password. A WordPress Author can publish its own posts and upload media. Test that role with Penny first. Keep the publishing credential in Marblism. RecoveryInventory.com reads only the public REST API.
+4. RecoveryInventory.com's blog uses the public EasyWP address by default. A merge to `main` deploys it through the existing Workers Builds connection. If the WordPress installation moves later, set `WORDPRESS_BLOG_URL` as a Worker runtime value or as a Workers Builds variable when using `pnpm deploy:cloudflare`. Use the full HTTPS installation root, such as `https://cms.example.com`.
+5. Publish a test post in `ri-blog-en`, then open `/blog` and its article URL on RecoveryInventory.com. Verify that editing the post updates the article and switching it back to Draft removes it. Once the blog is configured, `/robots.txt` also advertises `/blog/sitemap.xml`.
+
+For a translated article, publish it separately in the matching language category: `ri-blog-es`, `ri-blog-fa`, `ri-blog-fr`, `ri-blog-pt-br`, `ri-blog-ar`, `ri-blog-de`, `ri-blog-hy`, `ri-blog-it`, or `ri-blog-el`. Assign each article to one blog language category. For example, `ri-blog-es` appears under `/es/blog`. You can set a translated article's category in WordPress if Penny's connection uses the English default. RecoveryInventory.com renders the supplied text in that language.
+
+If the WordPress installation is used solely for the content feed, use WordPress's search visibility settings to discourage indexing of its duplicate pages. Keep the public REST API and uploaded image URLs readable so RecoveryInventory.com can display them.
