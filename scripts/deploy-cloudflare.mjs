@@ -12,6 +12,7 @@ const optionalNames = [
   "EMAIL_FROM_ADDRESS",
   "EMAIL_REPLY_TO",
   "ANALYTICS_ADMIN_EMAIL",
+  "WORDPRESS_BLOG_URL",
 ];
 
 const missingNames = requiredNames.filter((name) => !process.env[name]?.trim());
