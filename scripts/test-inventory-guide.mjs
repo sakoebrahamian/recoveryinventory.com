@@ -117,7 +117,9 @@ try {
   assert.match(sent[0].instructions, /checking their own copy and talking it through with their sponsor/);
   assert.match(sent[0].instructions, /Keep the source unnamed/);
   assert.match(sent[0].instructions, /without signs of immediate danger.*a sponsor, another trusted person, or a recovery meeting/);
-  assert.match(sent[0].instructions, /pause the journaling prompts.*contact local emergency services immediately/);
+  assert.match(sent[0].instructions, /Always end that reply with this conditional instruction in the member's selected language even if they haven't mentioned danger/);
+  assert.match(sent[0].instructions, /If you’re in immediate danger or having a medical emergency, call local emergency services now/);
+  assert.match(sent[0].instructions, /pause the journaling prompts.*Lead with a direct instruction to contact local emergency services immediately/);
   assert.match(sent[0].instructions, /Do not give a verdict in either direction/);
   assert.match(sent[0].instructions, /no affiliation with or endorsement from any fellowship.*without repeating the organization's name/);
   assert.deepEqual(JSON.parse(sent[0].input), { step: "Step 4", topic: "ترس", reflection: input.note });
