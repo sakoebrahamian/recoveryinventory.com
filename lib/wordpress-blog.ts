@@ -139,7 +139,7 @@ export type BlogPost = BlogPostSummary & {
 };
 
 export function safeBlogHtml(html: string) {
-  return sanitizeHtml(html, {
+  const sanitized = sanitizeHtml(html, {
     allowedTags: ["p", "br", "hr", "h2", "h3", "h4", "h5", "h6", "strong", "em", "b", "i", "s", "ul", "ol", "li", "a", "blockquote", "pre", "code", "figure", "figcaption", "img", "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td"],
     allowedAttributes: { a: ["href", "title"], img: ["src", "alt", "width", "height", "loading", "decoding", "referrerpolicy"], ol: ["start"], th: ["scope", "colspan", "rowspan"], td: ["colspan", "rowspan"] },
     allowedSchemes: ["https", "http", "mailto"],
@@ -153,6 +153,11 @@ export function safeBlogHtml(html: string) {
       }),
     },
   });
+
+  // Tables have no permitted attributes, so the sanitized opening tag is always <table>.
+  return sanitized
+    .replaceAll("<table>", '<div class="blog-table-scroll" tabindex="0"><table>')
+    .replaceAll("</table>", "</table></div>");
 }
 
 const summaryFields = "slug,status,date_gmt,modified_gmt,title,excerpt,content.protected";

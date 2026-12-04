@@ -12094,7 +12094,7 @@ html[dir="rtl"] .pattern-map th.is-week-start, html[dir="rtl"] .pattern-map td.i
   width: min(100%, 70ch);
   margin: 2rem auto 3rem;
   line-height: 1.75;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .blog-article-content :is(h2, h3, h4, h5, h6) {
@@ -12102,7 +12102,7 @@ html[dir="rtl"] .pattern-map th.is-week-start, html[dir="rtl"] .pattern-map td.i
   line-height: 1.25;
 }
 
-.blog-article-content :is(p, figure, blockquote, pre, table, ul, ol) {
+.blog-article-content :is(p, figure, blockquote, pre, ul, ol) {
   margin-block: 1rem;
 }
 
@@ -12112,5 +12112,23 @@ html[dir="rtl"] .pattern-map th.is-week-start, html[dir="rtl"] .pattern-map td.i
 .blog-article-content img { max-width: 100%; height: auto; border-radius: .65rem; }
 .blog-article-content blockquote { border-inline-start: 3px solid currentColor; padding-inline-start: 1rem; }
 .blog-article-content pre { overflow-x: auto; padding: 1rem; border: 1px solid; border-radius: .65rem; }
+.blog-table-scroll {
+  max-inline-size: 100%;
+  margin-block: 1rem;
+  overflow-x: auto;
+}
+
+.blog-table-scroll:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .blog-article-content table { width: 100%; border-collapse: collapse; }
-.blog-article-content :is(th, td) { border: 1px solid; padding: .45rem; text-align: start; vertical-align: top; }
+.blog-article-content :is(th, td) {
+  border: 1px solid;
+  padding: .45rem;
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: normal;
+  word-break: normal;
+}
