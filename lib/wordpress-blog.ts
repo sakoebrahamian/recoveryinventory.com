@@ -4,6 +4,7 @@ import sanitizeHtml from "sanitize-html";
 import { z } from "zod";
 import { languages, localizedPath, type Language } from "./languages";
 
+const defaultBlogUrl = "https://recovery-inventory-blog-1555060.ingress-bonde.ewp.live";
 const pageSize = 12;
 const sitemapPageSize = 100;
 const maxResponseBytes = 4_000_000;
@@ -50,7 +51,7 @@ export function wordpressBlogConfigured() {
 }
 
 function blogOrigin() {
-  const configured = env.WORDPRESS_BLOG_URL?.trim();
+  const configured = (env.WORDPRESS_BLOG_URL ?? defaultBlogUrl).trim();
   if (!configured) return null;
   try {
     const url = new URL(configured);
