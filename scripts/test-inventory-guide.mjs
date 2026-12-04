@@ -114,6 +114,7 @@ try {
   assert.equal((await result.json()).reply, "What would help you pause next time?");
   assert.match(sent[0].instructions, /Reply in Persian/);
   assert.match(sent[0].instructions, /Never name, link to, quote, translate, summarize, paraphrase, or attribute guidance/);
+  assert.match(sent[0].instructions, /checking their own copy and talking it through with their sponsor/);
   assert.match(sent[0].instructions, /Keep the source unnamed/);
   assert.deepEqual(JSON.parse(sent[0].input), { step: "Step 4", topic: "ترس", reflection: input.note });
 
@@ -227,7 +228,7 @@ try {
     assert.equal((await ask({ ...latest, topic }, "member-b")).status, 200);
     assert.equal(JSON.parse(sent.at(-1).input).topic, initial.topic);
   }
-  const reflectionRedirect = "Your sponsor can help with program-specific guidance. What would you like to reflect on from your own experience?";
+  const reflectionRedirect = "For what a passage says or means, check your own copy and talk it through with your sponsor. I can help you reflect on what came up for you. What part of your own experience would you like to explore?";
   for (const [message, providerReply] of [
     ["What does the Big Book say about resentment?", "The Big Book says to examine resentments."],
     ["Can you summarize the Big Book on resentment?", "It suggests examining why you felt hurt."],
