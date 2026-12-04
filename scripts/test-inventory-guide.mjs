@@ -71,6 +71,7 @@ try {
 
   const sent = [];
   const providerFailures = [];
+  const providerReplies = [];
   globalThis.fetch = async (url, options) => {
     assert.equal(url, "https://api.openai.com/v1/responses");
     assert.equal(options.headers.authorization, "Bearer only-a-test-key");
@@ -86,7 +87,7 @@ try {
     }
     return Response.json({
       status: "completed",
-      output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text: "What would help you pause next time?" }] }],
+      output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text: providerReplies.shift() ?? "What would help you pause next time?" }] }],
     });
   };
 
@@ -112,6 +113,8 @@ try {
   assert.equal(result.headers.get("cache-control"), "no-store");
   assert.equal((await result.json()).reply, "What would help you pause next time?");
   assert.match(sent[0].instructions, /Reply in Persian/);
+  assert.match(sent[0].instructions, /Never name, link to, quote, translate, summarize, paraphrase, or attribute guidance/);
+  assert.match(sent[0].instructions, /Keep the source unnamed/);
   assert.deepEqual(JSON.parse(sent[0].input), { step: "Step 4", topic: "ترس", reflection: input.note });
 
   sqlite.prepare("UPDATE inventory_guide_usage SET request_count = 49 WHERE bucket LIKE 'day:%'").run();
@@ -224,8 +227,48 @@ try {
     assert.equal((await ask({ ...latest, topic }, "member-b")).status, 200);
     assert.equal(JSON.parse(sent.at(-1).input).topic, initial.topic);
   }
+  const reflectionRedirect = "Your sponsor can help with program-specific guidance. What would you like to reflect on from your own experience?";
+  for (const [message, providerReply] of [
+    ["What does the Big Book say about resentment?", "The Big Book says to examine resentments."],
+    ["Can you summarize the Big Book on resentment?", "It suggests examining why you felt hurt."],
+    ["What does my program's book say about fear?", "The book teaches a particular way of working with fear."],
+    ["Can you quote the group's handbook?", "Here is a quote from A.A. literature: examine your own part."],
+    ["Can you tell me about its official guidance?", "According to NA, you should review that in the Basic Text."],
+    ["Can I read an official passage?", "You'll find it on aa.org."],
+  ]) {
+    providerReplies.push(providerReply);
+    const result = await ask({ ...chat, message }, "member-a");
+    assert.equal(result.status, 200);
+    assert.equal((await result.json()).reply, reflectionRedirect);
+  }
+
+  const redirects = new Set();
+  for (const [language, leakedTitle] of [
+    ["en", "The Big Book"], ["es", "El Libro Grande"], ["fa", "کتاب‌بزرگ"], ["fr", "Le Grand Livre"],
+    ["pt-BR", "O Livro Azul"], ["ar", "الْكِتَابُ الْكَبِيرُ"], ["de", "Das Blaue Buch"],
+    ["hy", "Մեծ գիրք"], ["it", "Il Grande Libro"], ["el", "Το Μεγάλο Βιβλίο"],
+  ]) {
+    providerReplies.push(leakedTitle);
+    const result = await ask({ ...input, language }, "member-a");
+    assert.equal(result.status, 200);
+    const reply = (await result.json()).reply;
+    assert.ok(reply.length > 30);
+    assert.ok(!reply.includes(leakedTitle));
+    redirects.add(reply);
+  }
+  assert.equal(redirects.size, 10, "Each supported language needs its own reflection redirect.");
+
+  for (const personalQuestion of ["What is one small thing you can do just for today?", "How have daily reflections helped you notice what went well?"]) {
+    providerReplies.push(personalQuestion);
+    assert.equal((await (await ask(chat, "member-a")).json()).reply, personalQuestion);
+  }
+
+  const urgentHelp = "Please call local emergency services and reach out to someone you trust right now.";
+  providerReplies.push("The Big Book offers guidance. " + urgentHelp);
+  assert.equal((await (await ask(chat, "member-a")).json()).reply, urgentHelp);
+
   assert.equal((await ask({ ...chat, step: "step11" }, "member-b")).status, 400);
-  console.log("Inventory guide checks passed for all supported steps and languages, consent, short history, guided follow-ups, privacy, and shared quotas.");
+  console.log("Inventory guide checks passed for all supported steps and languages, consent, short history, guided follow-ups, privacy, shared quotas, and literature guardrails.");
 } finally {
   globalThis.fetch = realFetch;
   delete globalThis.inventoryGuideTestEnv;
