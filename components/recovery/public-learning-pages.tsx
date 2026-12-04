@@ -293,7 +293,9 @@ function ReflectionLearningPage({ language, topic }: { language: Language; topic
           <span className="public-learning-eyebrow">{copy.eyebrow}</span>
           <h1>{copy.title}</h1>
           <p>{copy.lead}</p>
+          {!labels && <p>{reflectionText(language, "resourcesIndependence")}</p>}
           <LanguageLinks language={language} slug={topic.slug} />
+          <p className="public-learning-sidebar-safety"><ShieldCheck size={15} aria-hidden="true" />{articleUi[language].safety}</p>
         </header>
         {labels ? (
           <div className="ri-learning-journal-body">

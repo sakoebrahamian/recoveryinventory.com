@@ -122,7 +122,7 @@ function reflectionSummary(language: Language, kind: ReflectionKind | "resources
   const title = reflectionText(language, labels?.guide ?? "fellowshipResources");
   const intro = reflectionText(language, labels?.intro ?? "resourcesIntro");
   return {
-    eyebrow: reflectionText(language, labels?.label ?? "officialLiterature"),
+    eyebrow: reflectionText(language, labels?.label ?? "findOfficialLiterature"),
     title,
     description: intro,
     summary: intro,

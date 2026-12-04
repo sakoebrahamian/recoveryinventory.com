@@ -1,4 +1,12 @@
 export const spanishTranslations: Record<string, string> = {
+  "I kept replaying the conversation and held back the next time we spoke.": "Seguí repasando la conversación en mi mente y me guardé lo que quería decir la siguiente vez que hablamos.",
+  "Give this reflection a short title": "Ponle un título breve a esta reflexión",
+  "What happened, in my own words?": "¿Qué pasó, en mis propias palabras?",
+  "How has this experience stayed with me?": "¿Qué efecto ha dejado en mí esta experiencia?",
+  "Which choices or responses were within my control?": "¿Qué decisiones o reacciones estaban en mis manos?",
+  "What recurring pattern do I notice?": "¿Qué patrón veo repetirse?",
+  "Recovery Inventory is independent and has no affiliation with or endorsement from any fellowship listed here.": "Recovery Inventory es independiente. No está afiliado a ninguna de las comunidades que aparecen aquí ni cuenta con su respaldo.",
+  "Find official literature": "Buscar literatura oficial",
   "Account": "Cuenta",
   "Account and subscription": "Cuenta y suscripción",
   "Improving": "Mejorando",
