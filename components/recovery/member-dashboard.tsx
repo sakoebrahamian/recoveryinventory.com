@@ -25,7 +25,7 @@ import { defaultReportPeriod, type ReportPeriod } from "@/lib/step10-report-peri
 import { recordSiteAction } from "@/lib/site-analytics";
 import { subscriptionGuidance } from "@/lib/recovery-guidance";
 import { BillingTimeoutError, requestBilling } from "@/lib/billing-client";
-import type { AnnualRenewalNotice } from "@/lib/renewal-notice-copy";
+import { annualRenewalPolicy, subscriptionManagementPath, type AnnualRenewalNotice } from "@/lib/renewal-notice-copy";
 import { RenewalConsent, SubscriptionPlanPicker } from "./subscription-plans";
 import { isBillingPlan, pendingDeletionBilling, renewalConsentRequired, renewalConsentVersion, type BillingPlan } from "@/lib/subscription-plans";
 import { useSerenityJournal } from "./serenity";
@@ -521,6 +521,7 @@ export function MemberDashboard() {
               <p className="fine-print">{subscriptionGuidance(t)}</p>
               <p>{t("Available plans: $4.99/month or $25/year.", "اشتراک‌های موجود: ماهانه ۴٫۹۹ دلار یا سالانه ۲۵ دلار.")}</p>
               <p className="fine-print">{t("View your billing period and next payment in the billing portal.", "دوره پرداخت و پرداخت بعدی خود را در پنل پرداخت ببینید.")}</p>
+              <p><a className="text-link" href={`${subscriptionManagementPath}?lang=${language}`}>{annualRenewalPolicy(language).heading}</a></p>
               {account.membershipActive || account.hasBillingProfile ? (
                 <button className="button button-outline button-full" type="button" onClick={() => openBilling("portal")} disabled={billingBusy}><RefreshCw size={16} />{t("Manage or cancel", "مدیریت یا لغو")}</button>
               ) : null}

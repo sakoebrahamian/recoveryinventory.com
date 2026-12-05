@@ -4,6 +4,7 @@ import { languageLocale } from "@/lib/languages";
 
 import { useId } from "react";
 import { useLanguage } from "./language-provider";
+import { annualRenewalPolicy } from "@/lib/renewal-notice-copy";
 import { subscriptionPricing, yearlySavings, yearlySavingsPercent, type BillingPlan } from "@/lib/subscription-plans";
 
 export function RenewalConsent({ plan, checked, onChange, disabled }: {
@@ -53,7 +54,7 @@ export function SubscriptionPlanPicker({ value, onChange, disabled = false }: {
   onChange: (plan: BillingPlan) => void;
   disabled?: boolean;
 }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const name = useId();
   return (
     <fieldset className="subscription-plan-picker" disabled={disabled}>
@@ -66,6 +67,7 @@ export function SubscriptionPlanPicker({ value, onChange, disabled = false }: {
             <span className="subscription-plan-heading"><strong>{t("Yearly", "سالانه")}</strong><span className="subscription-value-badge">{t("Best value", "بهترین ارزش")}</span></span>
             <span className="subscription-plan-price"><bdi>$25</bdi> <small>{t("per year", "در سال")}</small></span>
             <span className="subscription-plan-detail">{t("About $2.08/month, billed $25 yearly.", "معادل حدود ۲٫۰۸ دلار در ماه؛ پرداخت سالانه ۲۵ دلار.")}</span>
+            <span className="subscription-plan-detail">{annualRenewalPolicy(language).timing}</span>
           </span>
         </label>
         <label className={`subscription-plan-option${value === "monthly" ? " is-selected" : ""}`}>
