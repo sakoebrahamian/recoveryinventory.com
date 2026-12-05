@@ -3,7 +3,7 @@ import { createSession, getAccount, jsonError, signupTermsAcceptance } from "@/l
 import { hashEmailCode, type EmailPurpose } from "@/lib/email-auth";
 import { supportedLanguage } from "@/lib/languages";
 import { randomToken, sha256 } from "@/lib/server-crypto";
-import { signupTermsRequired, signupTermsVersion } from "@/lib/signup-terms";
+import { signupAdultRequired, signupTermsRequired, signupTermsVersion } from "@/lib/signup-terms";
 
 type ChallengeRow = {
   id: string;
@@ -20,7 +20,7 @@ type ChallengeRow = {
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json() as { challengeId?: unknown; code?: unknown; acceptedTermsVersion?: unknown; language?: unknown };
+    const body = await request.json() as { challengeId?: unknown; code?: unknown; acceptedTermsVersion?: unknown; language?: unknown; ageConfirmed?: unknown };
     const challengeId = typeof body.challengeId === "string" ? body.challengeId.trim() : "";
     const code = typeof body.code === "string" ? body.code.replace(/\D/g, "") : "";
     if (!challengeId || !/^\d{6}$/.test(code)) {
@@ -37,6 +37,9 @@ export async function POST(request: Request) {
       return Response.json({ error: "This code is no longer valid. Request a new one." }, { status: 401 });
     }
     const signupLanguage = challenge.purpose === "signup" ? supportedLanguage(body.language) : null;
+    if (challenge.purpose === "signup" && body.ageConfirmed !== true) {
+      return Response.json({ error: signupAdultRequired }, { status: 400 });
+    }
     if (challenge.purpose === "signup" && (body.acceptedTermsVersion !== signupTermsVersion || !signupLanguage)) {
       return Response.json({ error: signupTermsRequired }, { status: 400 });
     }

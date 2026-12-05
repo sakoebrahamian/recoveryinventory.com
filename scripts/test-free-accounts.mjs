@@ -35,7 +35,7 @@ try {
     server.ssrLoadModule("/app/api/analytics/step10/route.ts"), server.ssrLoadModule("/app/api/step4-workbooks/route.ts"), server.ssrLoadModule("/app/api/inventory-guide/route.ts"), server.ssrLoadModule("/lib/free-account.ts"),
     server.ssrLoadModule("/app/api/reflections/route.ts"), server.ssrLoadModule("/lib/reflection-journals.ts"),
   ]);
-  const [{ POST: sendEmail }, { POST: verifyEmail }, { signupTermsRequired, signupTermsVersion }] = await Promise.all([
+  const [{ POST: sendEmail }, { POST: verifyEmail }, { signupAdultRequired, signupTermsRequired, signupTermsVersion }] = await Promise.all([
     server.ssrLoadModule("/app/api/account/email/start/route.ts"),
     server.ssrLoadModule("/app/api/account/email/verify/route.ts"),
     server.ssrLoadModule("/lib/signup-terms.ts"),
@@ -62,14 +62,20 @@ try {
   const payload = (day, note = "Synthetic free-account note") => ({ questionSetVersion: 2, date: day, mood: "steady", states: { honesty: "practiced", patience: "attention" }, attentionNotes: {}, highlights: note, attention: "", patternAction: "", familyContext: "", amends: "", tomorrow: "", gratitude: "" });
   const signupPath = "/api/account/create";
   const readAcceptance = (userId) => sqlite.prepare("SELECT terms_version, language, accepted_at FROM account_terms_acceptances WHERE user_id = ?").get(userId);
+  const anonymousSignup = { alias: "Denied signup", username: "denied-signup", password: "Test-only-resilient-93!", language: "en" };
+  for (const ageConfirmed of [undefined, false, "true"]) {
+    const denied = await signup.POST(post(signupPath, { ...anonymousSignup, acceptedTermsVersion: signupTermsVersion, ageConfirmed }));
+    assert.equal(denied.status, 400);
+    assert.equal((await denied.json()).error, signupAdultRequired);
+  }
   for (const acceptedTermsVersion of [undefined, "previous-version"]) {
-    const denied = await signup.POST(post(signupPath, { alias: "Denied signup", username: "denied-signup", password: "Test-only-resilient-93!", language: "en", acceptedTermsVersion }));
+    const denied = await signup.POST(post(signupPath, { ...anonymousSignup, acceptedTermsVersion, ageConfirmed: true }));
     assert.equal(denied.status, 400);
     assert.equal((await denied.json()).error, signupTermsRequired);
   }
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS count FROM users").get().count, 0);
   async function create(name) {
-    const response = await signup.POST(post(signupPath, { alias: name, username: name.toLowerCase(), password: "Test-only-resilient-93!", language: "en", createdAt: 1, acceptedTermsVersion: signupTermsVersion }));
+    const response = await signup.POST(post(signupPath, { alias: name, username: name.toLowerCase(), password: "Test-only-resilient-93!", language: "en", createdAt: 1, acceptedTermsVersion: signupTermsVersion, ageConfirmed: true }));
     assert.equal(response.status, 201);
     const cookie = response.headers.get("set-cookie").split(";")[0];
     const user = sqlite.prepare("SELECT id, created_at, subscription_status, stripe_customer_id FROM users WHERE alias = ?").get(name);
@@ -81,22 +87,35 @@ try {
   const email = "synthetic-member@example.test";
   const emailStartPath = "/api/account/email/start";
   const emailVerifyPath = "/api/account/email/verify";
-  const started = await sendEmail(post(emailStartPath, { purpose: "signup", alias: "Email member", email, language: "en" }));
+  const emailSignup = { purpose: "signup", alias: "Email member", email, language: "en" };
+  for (const ageConfirmed of [undefined, false]) {
+    const denied = await sendEmail(post(emailStartPath, { ...emailSignup, ageConfirmed }));
+    assert.equal(denied.status, 400);
+    assert.equal((await denied.json()).error, signupAdultRequired);
+  }
+  assert.equal(sentEmails.length, 0);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS count FROM email_challenges").get().count, 0);
+  const started = await sendEmail(post(emailStartPath, { ...emailSignup, ageConfirmed: true }));
   assert.equal(started.status, 200);
   const { challengeId } = await started.json();
   const code = sentEmails.at(-1).text.match(/^\d{6}$/m)[0];
+  for (const ageConfirmed of [undefined, false]) {
+    const denied = await verifyEmail(post(emailVerifyPath, { challengeId, code, language: "es", acceptedTermsVersion: signupTermsVersion, ageConfirmed }));
+    assert.equal(denied.status, 400);
+    assert.equal((await denied.json()).error, signupAdultRequired);
+  }
   for (const acceptedTermsVersion of [undefined, "previous-version"]) {
-    const denied = await verifyEmail(post(emailVerifyPath, { challengeId, code, language: "es", acceptedTermsVersion }));
+    const denied = await verifyEmail(post(emailVerifyPath, { challengeId, code, language: "es", acceptedTermsVersion, ageConfirmed: true }));
     assert.equal(denied.status, 400);
     assert.equal((await denied.json()).error, signupTermsRequired);
   }
   assert.equal(sqlite.prepare("SELECT consumed_at FROM email_challenges WHERE id = ?").get(challengeId).consumed_at, null);
   assert.equal(sqlite.prepare("SELECT user_id FROM email_accounts WHERE email = ?").get(email), undefined);
-  const verified = await verifyEmail(post(emailVerifyPath, { challengeId, code, language: "es", acceptedTermsVersion: signupTermsVersion }));
+  const verified = await verifyEmail(post(emailVerifyPath, { challengeId, code, language: "es", acceptedTermsVersion: signupTermsVersion, ageConfirmed: true }));
   assert.equal(verified.status, 201);
   const emailUser = sqlite.prepare("SELECT user_id, created_at FROM email_accounts WHERE email = ?").get(email);
   assert.deepEqual({ ...readAcceptance(emailUser.user_id) }, { terms_version: signupTermsVersion, language: "es", accepted_at: emailUser.created_at });
-  assert.equal((await verifyEmail(post(emailVerifyPath, { challengeId, code, language: "es", acceptedTermsVersion: signupTermsVersion }))).status, 401);
+  assert.equal((await verifyEmail(post(emailVerifyPath, { challengeId, code, language: "es", acceptedTermsVersion: signupTermsVersion, ageConfirmed: true }))).status, 401);
   sqlite.prepare("UPDATE email_challenges SET created_at = ? WHERE id = ?").run(now - 61, challengeId);
   const login = await sendEmail(post(emailStartPath, { purpose: "login", email, language: "en" }));
   assert.equal(login.status, 200);

@@ -3,11 +3,14 @@ import { env } from "cloudflare:workers";
 import { createSession, jsonError, signupTermsAcceptance } from "@/lib/auth";
 import { createRecoveryCode, sha256 } from "@/lib/server-crypto";
 import { hashPassword, validatePassword, validateUsername } from "@/lib/password-auth";
-import { signupTermsRequired, signupTermsVersion } from "@/lib/signup-terms";
+import { signupAdultRequired, signupTermsRequired, signupTermsVersion } from "@/lib/signup-terms";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json() as { alias?: unknown; language?: unknown; username?: unknown; password?: unknown; acceptedTermsVersion?: unknown };
+    const body = await request.json() as { alias?: unknown; language?: unknown; username?: unknown; password?: unknown; acceptedTermsVersion?: unknown; ageConfirmed?: unknown };
+    if (body.ageConfirmed !== true) {
+      return Response.json({ error: signupAdultRequired }, { status: 400 });
+    }
     const alias = typeof body.alias === "string" ? body.alias.trim().replace(/[\u0000-\u001f]/g, "") : "";
     const language = supportedLanguage(body.language);
     if (body.acceptedTermsVersion !== signupTermsVersion || !language) {

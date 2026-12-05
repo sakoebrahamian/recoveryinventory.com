@@ -294,7 +294,7 @@ try {
 
   response = await createRoute.POST(postRequest(
     "http://test/api/account/create",
-    { alias: "New Moon", username: "@New Moon🌙", password: "MoonRise2026!", language: "fa", acceptedTermsVersion: signupTermsVersion },
+    { alias: "New Moon", username: "@New Moon🌙", password: "MoonRise2026!", language: "fa", acceptedTermsVersion: signupTermsVersion, ageConfirmed: true },
   ));
   assert.equal(response.status, 201);
   const created = await response.json();
@@ -313,7 +313,7 @@ try {
   const { emailCopy } = await server.ssrLoadModule("/lib/email-auth.ts");
   for (const language of ["fr", "pt-BR", "ar", "de", "hy", "it", "el"]) {
     const username = `locale-${language}`;
-    const response = await createRoute.POST(postRequest("http://test/api/account/create", { alias: "Locale fixture", username, password: "Test-only-resilient-93!", language, acceptedTermsVersion: signupTermsVersion }));
+    const response = await createRoute.POST(postRequest("http://test/api/account/create", { alias: "Locale fixture", username, password: "Test-only-resilient-93!", language, acceptedTermsVersion: signupTermsVersion, ageConfirmed: true }));
     assert.equal(response.status, 201);
     const row = [...state.passwords.values()].find(row => row.username === username.toLowerCase());
     assert.equal(state.users.get(row.user_id).preferred_language, language);

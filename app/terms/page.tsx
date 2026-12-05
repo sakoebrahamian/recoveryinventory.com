@@ -3,14 +3,14 @@
 import { SiteFooter } from "@/components/recovery/site-footer";
 import { SiteHeader } from "@/components/recovery/site-header";
 import { useLanguage } from "@/components/recovery/language-provider";
-import { signupTermsVersion } from "@/lib/signup-terms";
+import { signupTermsUpdatedOn } from "@/lib/signup-terms";
 import { dateTimeFormat, languageLocale } from "@/lib/languages";
 
 export default function TermsPage() {
   const { language, t } = useLanguage();
   const updated = dateTimeFormat(languageLocale(language, true), {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
-  }).format(new Date(signupTermsVersion));
+  }).format(new Date(signupTermsUpdatedOn));
   return (
     <main className="inner-page">
       <SiteHeader />
@@ -18,6 +18,7 @@ export default function TermsPage() {
         <h1>{t("Terms of use", "شرایط استفاده")}</h1>
         <p>{t("Last updated {date}", "آخرین به‌روزرسانی: {date}").replace("{date}", updated)}</p>
         <div className="legal-card dashboard-card">
+          <section><h2>{t("Age requirement", "شرط سنی")}</h2><p>{t("You must be 18 or older to create a Recovery Inventory account.", "برای ایجاد حساب در Recovery Inventory باید حداقل ۱۸ سال داشته باشید.")}</p></section>
           <section><h2>{t("Free accounts", "حساب‌های رایگان")}</h2><p>{t("Creating an account is free and requires no card. During the first 30 days after account creation, you may save up to 30 daily Step 10 entries and review their analytics. You retain access to read and export saved Step 10 after the 30-day free period. A paid subscription is optional and adds ongoing saving, Step 4 workbooks, and the AI guide. Upgrading keeps the same account and entries. Free accounts do not automatically become paid subscriptions.", "ایجاد حساب رایگان است و به کارت نیاز ندارد. در ۳۰ روز اول پس از ایجاد حساب، می‌توانید تا ۳۰ ترازنامه روزانه گام ۱۰ ذخیره و تحلیل آن‌ها را مرور کنید. پس از دوره رایگان ۳۰ روزه، دسترسی خواندن و خروجی گرفتن گام ۱۰ ذخیره‌شده را نگه می‌دارید. اشتراک پولی اختیاری است و ذخیره مداوم، دفترهای گام ۴ و راهنمای هوش مصنوعی را اضافه می‌کند. هنگام ارتقا، همان حساب و نوشته‌ها حفظ می‌شوند. حساب‌های رایگان خودکار به اشتراک پولی تبدیل نمی‌شوند.")}</p></section>
           <section><h2>{t("Purpose of the service", "هدف سرویس")}</h2><p>{t("Recovery Inventory is a private self-reflection and journaling tool. It is not treatment, medical or mental-health advice, crisis support, or a substitute for professional care.", "Recovery Inventory ابزاری خصوصی برای خوداندیشی و یادداشت‌نویسی است. این ابزار درمان، توصیه پزشکی یا سلامت روان، پشتیبانی بحران یا جایگزین مراقبت حرفه‌ای نیست.")}</p></section>
           <section><h2>{t("Independent service", "سرویس مستقل")}</h2><p>{t("Recovery Inventory is not affiliated with or endorsed by Alcoholics Anonymous, Narcotics Anonymous, AAWS, NAWS, or any other twelve-step fellowship. Our prompts, six workbook sections, selected 24 principles, explanations, and mappings are an original reflection framework. They support personal reflection alongside meetings, sponsorship, and your fellowship’s literature and guidance.", "Recovery Inventory وابسته یا مورد تأیید انجمن الکلی‌های گمنام، معتادان گمنام، AAWS، NAWS یا هیچ انجمن دوازده‌قدمی دیگری نیست. پرسش‌ها، شش بخش دفتر کار، ۲۴ اصل منتخب، توضیحات و پیوندهای میان آن‌ها، چارچوب اصلی تأمل این سرویس هستند. این ابزارها در کنار جلسات، راهنمایی حامی و منابع و راهنمایی انجمن شما از تأمل شخصی حمایت می‌کنند.")}</p></section>

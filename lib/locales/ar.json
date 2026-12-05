@@ -1,4 +1,10 @@
 {
+  "I am 18 or older.": "عمري ١٨ عامًا أو أكثر.",
+  "Confirm that you are 18 or older to create an account.": "أكّد أن عمرك ١٨ عامًا أو أكثر لإنشاء حساب.",
+  "Age requirement": "الحد الأدنى للعمر",
+  "You must be 18 or older to create a Recovery Inventory account.": "يجب أن يكون عمرك ١٨ عامًا أو أكثر لإنشاء حساب في Recovery Inventory.",
+  "At signup, we ask you to confirm this without requesting your date of birth or identification.": "عند التسجيل، نطلب منك تأكيد ذلك دون طلب تاريخ ميلادك أو وثيقة هويتك.",
+  "We record the version and language of the Terms you accepted and when you accepted them.": "نسجّل إصدار الشروط التي وافقت عليها ولغتها ووقت موافقتك.",
   "I agree to the Terms of Use.": "أوافق على شروط الاستخدام.",
   "Review and accept the current Terms of Use before creating an account.": "راجع شروط الاستخدام الحالية ووافق عليها قبل إنشاء حساب.",
   "Last updated {date}": "آخر تحديث في {date}",

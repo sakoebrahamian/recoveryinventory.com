@@ -1,6 +1,7 @@
 import { supportedLanguage } from "@/lib/languages";
 import { env } from "cloudflare:workers";
 import { getAccount, jsonError } from "@/lib/auth";
+import { signupAdultRequired } from "@/lib/signup-terms";
 import {
   createEmailCode,
   hashEmailCode,
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
       alias?: unknown;
       language?: unknown;
       purpose?: unknown;
+      ageConfirmed?: unknown;
     };
     const email = normalizeEmail(body.email);
     const alias = cleanAlias(body.alias);
@@ -37,6 +39,9 @@ export async function POST(request: Request) {
       return Response.json({ error: "Choose a valid account action." }, { status: 400 });
     }
     const purpose = body.purpose;
+    if (purpose === "signup" && body.ageConfirmed !== true) {
+      return Response.json({ error: signupAdultRequired }, { status: 400 });
+    }
     if (!isValidEmail(email)) {
       return Response.json({ error: "Enter a valid email address." }, { status: 400 });
     }

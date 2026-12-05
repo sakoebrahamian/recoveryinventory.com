@@ -1,4 +1,10 @@
 export const spanishTranslations: Record<string, string> = {
+  "I am 18 or older.": "Tengo 18 años o más.",
+  "Confirm that you are 18 or older to create an account.": "Confirma que tienes 18 años o más para crear una cuenta.",
+  "Age requirement": "Requisito de edad",
+  "You must be 18 or older to create a Recovery Inventory account.": "Debes tener 18 años o más para crear una cuenta en Recovery Inventory.",
+  "At signup, we ask you to confirm this without requesting your date of birth or identification.": "Al registrarte, te pedimos que lo confirmes sin solicitar tu fecha de nacimiento ni un documento de identidad.",
+  "We record the version and language of the Terms you accepted and when you accepted them.": "Registramos la versión y el idioma de los Términos que aceptaste y cuándo los aceptaste.",
   "I agree to the Terms of Use.": "Acepto los Términos de uso.",
   "Review and accept the current Terms of Use before creating an account.": "Lee y acepta los Términos de uso vigentes antes de crear una cuenta.",
   "Last updated {date}": "Última actualización: {date}",
