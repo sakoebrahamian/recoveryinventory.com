@@ -9938,6 +9938,11 @@ html[dir="rtl"] .ri-learning-preview {
   font-size: 1rem;
 }
 
+.public-learning-library > header .public-learning-sidebar-safety {
+  margin-block-start: 0.65rem;
+  font-size: 0.82rem;
+}
+
 .public-learning-card-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

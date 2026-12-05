@@ -1,4 +1,5 @@
 export const spanishTranslations: Record<string, string> = {
+  "In this workbook, character defects and shortcomings are familiar terms for patterns and habits you want to work on.": "En este cuaderno, los defectos de carácter y las deficiencias son términos conocidos para describir patrones y hábitos que quieres trabajar.",
   "I kept replaying the conversation and held back the next time we spoke.": "Seguí repasando la conversación en mi mente y me guardé lo que quería decir la siguiente vez que hablamos.",
   "Give this reflection a short title": "Ponle un título breve a esta reflexión",
   "What happened, in my own words?": "¿Qué pasó, en mis propias palabras?",
