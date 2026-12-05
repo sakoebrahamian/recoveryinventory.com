@@ -319,6 +319,8 @@ export function Step4Inventory({ demo = false, initialData, onSave, onExport, on
 
           <div className="step4-type-tabs" role="tablist" aria-label={t("Inventory sections", "بخش‌های ترازنامه")}>{step4Types.map((type) => <button key={type.id} type="button" className={activeType === type.id ? "is-active" : ""} onClick={() => { setActiveType(type.id); cancelEdit(); }}>{localizedText(type, language)}<span> ({data.entries.filter((entry) => entry.type === type.id).length})</span></button>)}</div>
 
+          <p className="step4-description">{t("In this workbook, character defects and shortcomings are familiar terms for patterns and habits you want to work on.", "در این دفتر، «نقص‌های شخصیتی» و «کاستی‌ها» اصطلاحاتی رایج برای الگوها و عادت‌هایی هستند که می‌خواهید روی آن‌ها کار کنید.")}</p>
+
           <div className="step4-section-guide"><div><strong>{localizedText(selectedType, language)}</strong><p>{localizedText({ en: selectedType.descriptionEn, es: selectedType.descriptionEs, fa: selectedType.descriptionFa }, language)}</p></div>{onOpenLearning && <button className="button button-outline button-small" type="button" onClick={onOpenLearning}><BookOpenText size={16} />{t("Learn about defects and principles", "یادگیری درباره نقص‌ها و اصول")}</button>}</div>
 
           <section className={`step4-form${editingId ? " is-editing" : ""}`}>

@@ -124,6 +124,7 @@ export function PublicLearningHub({ language }: { language: Language }) {
           <span><Sparkles size={16} /> {copy.libraryLabel}</span>
           <h2 id="learning-library-title">{copy.sectionTitle}</h2>
           <p>{copy.sectionIntro}</p>
+          <p className="public-learning-sidebar-safety"><ShieldCheck size={15} aria-hidden="true" />{articleUi[language].safety}</p>
         </header>
         <div className="public-learning-card-grid">
           {publicLearningTopics.map((topic, index) => {
