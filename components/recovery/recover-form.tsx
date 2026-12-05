@@ -35,8 +35,10 @@ export function RecoverForm() {
   function openWorkspace() {
     const { search, hash } = window.location;
     const query = new URLSearchParams(search);
-    if (query.get("accountDeletion") === "1") {
-      window.location.assign(`/account-deletion?lang=${language}`);
+    const privatePage = query.get("accountDeletion") === "1" ? "/account-deletion"
+      : query.get("subscription") === "1" ? "/app/subscription" : null;
+    if (privatePage) {
+      window.location.assign(`${privatePage}?lang=${language}`);
       return;
     }
     const returningToReply = query.get("contactReply") === "1" && isContactReplyToken(hash.slice(1));

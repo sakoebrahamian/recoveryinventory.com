@@ -21,11 +21,12 @@ export class BillingTimeoutError extends Error {
 export async function requestBilling(
   path: BillingPath,
   promotionCode?: string,
-  { timeoutMs = 30_000, plan = "yearly", language = "en", acceptedRenewalVersion }: {
+  { timeoutMs = 30_000, plan = "yearly", language = "en", acceptedRenewalVersion, portalAction }: {
     timeoutMs?: number;
     plan?: BillingPlan;
     language?: Language;
     acceptedRenewalVersion?: string;
+    portalAction?: "cancel";
   } = {},
 ): Promise<{ ok: boolean; result: BillingResult }> {
   const controller = new AbortController();
@@ -46,6 +47,9 @@ export async function requestBilling(
           ...(path === "checkout" ? {
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ promotionCode: promotionCode?.trim() || undefined, plan, language, acceptedRenewalVersion }),
+          } : portalAction ? {
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ action: portalAction }),
           } : {}),
         });
         const result = await response.json() as BillingResult;

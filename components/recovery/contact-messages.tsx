@@ -5,6 +5,8 @@
 import * as React from "react";
 import { contactRoutes, isContactVisitorToken, type ContactInboxItem, type ContactMessageView } from "@/lib/contact";
 import { dateTimeFormat, isRtlLanguage, languageLocale } from "@/lib/languages";
+import type { AnnualRenewalNotice } from "@/lib/renewal-notice-copy";
+import { AnnualRenewalNoticeCard } from "./annual-renewal-notice";
 import { useLanguage } from "./language-provider";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
@@ -140,6 +142,7 @@ export function VisitorContactUpdates() {
 export function MemberContactInbox() {
   const { language, t } = useLanguage();
   const [items, setItems] = React.useState<ContactInboxItem[]>([]);
+  const [renewalNotice, setRenewalNotice] = React.useState<AnnualRenewalNotice | null>(null);
   const [nextCursor, setNextCursor] = React.useState<string | null>(null);
   const [thread, setThread] = React.useState<ContactMessageView | null>(null);
   const [error, setError] = React.useState<ErrorKind | null>(null);
@@ -149,9 +152,10 @@ export function MemberContactInbox() {
     try {
       const response = await fetch(`/api/contact/inbox${cursor ? `?before=${encodeURIComponent(cursor)}` : ""}`, { signal });
       if (response.ok) {
-        const data = await response.json() as { items: ContactInboxItem[]; nextCursor: string | null };
+        const data = await response.json() as { items: ContactInboxItem[]; nextCursor: string | null; renewalNotice: AnnualRenewalNotice | null };
         if (signal?.aborted) return;
         setItems((previous) => cursor ? [...previous, ...data.items] : data.items);
+        setRenewalNotice(data.renewalNotice ?? null);
         setNextCursor(data.nextCursor);
         setError(null);
       } else if (!signal?.aborted) {
@@ -204,8 +208,9 @@ export function MemberContactInbox() {
             </>
           ) : (
             <div className="contact-card form-stack">
+              {renewalNotice && <AnnualRenewalNoticeCard notice={renewalNotice} />}
               <p className="contact-note">{t("Messages and replies are available here for 30 days.", "پیام‌ها و پاسخ‌ها تا ۳۰ روز در اینجا در دسترس هستند.")}</p>
-              {!items.length && !loading && !error && <p>{t("No messages yet.", "هنوز پیامی نیست.")}</p>}
+              {!items.length && !renewalNotice && !loading && !error && <p>{t("No messages yet.", "هنوز پیامی نیست.")}</p>}
               {items.length > 0 && <ul className="contact-inbox-list">{items.map((item) => (
                 <li key={item.id}>
                   <button type="button" disabled={loading} onClick={() => void openThread(item.id)}>
