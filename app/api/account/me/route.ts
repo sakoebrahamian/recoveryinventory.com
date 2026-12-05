@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { getAccount, hasActiveMembership, isAnalyticsOwner, jsonError } from "@/lib/auth";
 import { freeAccountWindow, FREE_STEP10_ENTRIES } from "@/lib/free-account";
+import { getAnnualRenewalNotice } from "@/lib/renewal-reminders";
 
 export async function GET(request: Request) {
   try {
@@ -8,6 +9,7 @@ export async function GET(request: Request) {
     if (!account) return Response.json({ error: "Not signed in." }, { status: 401 });
     const freeWeek = freeAccountWindow(account.createdAt);
     const count = await env.DB.prepare("SELECT COUNT(*) AS count FROM inventories WHERE user_id = ? AND type = 'step10'").bind(account.id).first<{ count: number }>();
+    const renewalNotice = account.subscriptionStatus === "active" ? await getAnnualRenewalNotice(env.DB, account.id) : null;
     return Response.json({
       alias: account.alias,
       email: account.email,
@@ -16,6 +18,7 @@ export async function GET(request: Request) {
       hasPasswordLogin: Boolean(account.username),
       subscriptionStatus: account.subscriptionStatus,
       currentPeriodEnd: account.currentPeriodEnd,
+      renewalNotice,
       membershipActive: hasActiveMembership(account),
       step10CanSave: hasActiveMembership(account) || freeWeek.active,
       freeWeekActive: !hasActiveMembership(account) && freeWeek.active,

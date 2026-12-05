@@ -91,6 +91,7 @@ async function activateFreePromotion(account: Account, promotion: PromotionCode,
       payment_behavior: "error_if_incomplete",
       "metadata[user_id]": account.id,
       "metadata[billing_plan]": plan,
+      "metadata[no_charge_membership]": "1",
     }, {
       idempotencyKey: `ri-free-${account.id}-${promotion.id}-${plan}-${account.subscriptionStatus}-${account.currentPeriodEnd ?? 0}`,
     });

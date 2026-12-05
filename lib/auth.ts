@@ -19,6 +19,7 @@ export type Account = {
   emailVerifiedAt: number | null;
   username: string | null;
   stripeCustomerId: string | null;
+  stripeSubscriptionId: string | null;
   subscriptionStatus: string;
   currentPeriodEnd: number | null;
   preferredLanguage: string;
@@ -32,6 +33,7 @@ type UserRow = {
   email_verified_at: number | null;
   username_display: string | null;
   stripe_customer_id: string | null;
+  stripe_subscription_id: string | null;
   subscription_status: string;
   current_period_end: number | null;
   preferred_language: string;
@@ -75,7 +77,7 @@ export async function getAccount(request: Request): Promise<Account | null> {
   if (!id) return null;
   const now = Math.floor(Date.now() / 1000);
   const row = await env.DB.prepare(
-    `SELECT u.id, u.alias, u.stripe_customer_id, u.subscription_status,
+    `SELECT u.id, u.alias, u.stripe_customer_id, u.stripe_subscription_id, u.subscription_status,
       u.current_period_end, u.preferred_language, u.created_at, ea.email,
       ea.verified_at AS email_verified_at, pa.username_display
      FROM sessions s
@@ -92,6 +94,7 @@ export async function getAccount(request: Request): Promise<Account | null> {
     emailVerifiedAt: row.email_verified_at,
     username: row.username_display,
     stripeCustomerId: row.stripe_customer_id,
+    stripeSubscriptionId: row.stripe_subscription_id,
     subscriptionStatus: row.subscription_status,
     currentPeriodEnd: row.current_period_end,
     preferredLanguage: row.preferred_language,

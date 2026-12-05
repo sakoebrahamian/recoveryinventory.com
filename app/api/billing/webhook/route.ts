@@ -8,9 +8,16 @@ type StripeSubscription = {
   customer: StripeReference;
   status: string;
   current_period_end?: number;
+  collection_method?: string;
+  cancel_at?: number | null;
   cancel_at_period_end?: boolean;
-  metadata?: { user_id?: string };
-  items?: { data?: Array<{ current_period_end?: number }> };
+  pause_collection?: object | null;
+  metadata?: { user_id?: string; no_charge_membership?: string };
+  items?: { has_more?: boolean; data?: Array<{
+    current_period_end?: number;
+    quantity?: number;
+    price?: { currency: string; unit_amount: number | null; recurring?: { interval: string; interval_count: number } | null };
+  }> };
 };
 type CheckoutSession = {
   id: string;
@@ -46,14 +53,28 @@ function periodEnd(subscription: StripeSubscription): number | null {
   return subscription.current_period_end ?? subscription.items?.data?.[0]?.current_period_end ?? null;
 }
 
+function annualRenewalAmount(subscription: StripeSubscription, renewalAt: number | null): number | null {
+  if (subscription.status !== "active" || subscription.collection_method !== "charge_automatically"
+    || renewalAt === null || subscription.cancel_at_period_end || subscription.pause_collection
+    || (subscription.cancel_at != null && subscription.cancel_at <= renewalAt)
+    || subscription.metadata?.no_charge_membership === "1"
+    || subscription.items?.has_more || subscription.items?.data?.length !== 1) return null;
+  const item = subscription.items.data[0];
+  const price = item.price;
+  if (price?.currency !== "usd" || price.recurring?.interval !== "year" || price.recurring.interval_count !== 1
+    || price.unit_amount === null || price.unit_amount <= 0) return null;
+  return price.unit_amount * (item.quantity ?? 1);
+}
+
 function invoiceSubscriptionId(invoice: StripeInvoice): string | null {
   return referenceId(invoice.parent?.type === "subscription_details"
     ? invoice.parent.subscription_details?.subscription : invoice.subscription);
 }
 
 async function refreshSubscription(id: string, fallbackUserId?: string | null) {
+  const observedAt = Date.now();
   const subscription = await stripeRequest<StripeSubscription>(`/subscriptions/${encodeURIComponent(id)}`);
-  await applySubscription(subscription, fallbackUserId);
+  await applySubscription(subscription, observedAt, fallbackUserId);
 }
 
 // Risk notifications are reconciled and recorded for owner review. They do not
@@ -94,22 +115,30 @@ async function reconcileRiskEvent(event: StripeEvent) {
   console.warn("Subscription billing event requires review", { eventId: event.id, type: event.type, subscriptionIds: [...subscriptionIds] });
 }
 
-async function applySubscription(subscription: StripeSubscription, fallbackUserId?: string | null) {
+async function applySubscription(subscription: StripeSubscription, observedAt: number, fallbackUserId?: string | null) {
   const customerId = referenceId(subscription.customer);
   const userId = subscription.metadata?.user_id || fallbackUserId || null;
+  const accountKey = userId || customerId;
+  if (!accountKey) return;
+  const accountColumn = userId ? "id" : "stripe_customer_id";
   const now = Math.floor(Date.now() / 1000);
-  if (userId) {
-    await env.DB.prepare(
+  const renewalAt = periodEnd(subscription);
+  await env.DB.batch([
+    env.DB.prepare(
       `UPDATE users SET stripe_customer_id = COALESCE(?, stripe_customer_id),
        stripe_subscription_id = ?, subscription_status = ?, current_period_end = ?, updated_at = ?
-       WHERE id = ?`,
-    ).bind(customerId, subscription.id, subscription.status, periodEnd(subscription), now, userId).run();
-  } else if (customerId) {
-    await env.DB.prepare(
-      `UPDATE users SET stripe_subscription_id = ?, subscription_status = ?,
-       current_period_end = ?, updated_at = ? WHERE stripe_customer_id = ?`,
-    ).bind(subscription.id, subscription.status, periodEnd(subscription), now, customerId).run();
-  }
+       WHERE ${accountColumn} = ? AND NOT EXISTS (
+         SELECT 1 FROM subscription_renewal_state WHERE subscription_id = ? AND observed_at > ?
+       )`,
+    ).bind(customerId, subscription.id, subscription.status, renewalAt, now, accountKey, subscription.id, observedAt),
+    env.DB.prepare(
+      `INSERT INTO subscription_renewal_state (subscription_id, user_id, renewal_at, annual_usd_cents, confirmed, observed_at)
+       SELECT ?, id, ?, ?, 1, ? FROM users WHERE ${accountColumn} = ? AND stripe_subscription_id = ?
+       ON CONFLICT(subscription_id) DO UPDATE SET user_id = excluded.user_id, renewal_at = excluded.renewal_at,
+         annual_usd_cents = excluded.annual_usd_cents, confirmed = excluded.confirmed, observed_at = excluded.observed_at
+       WHERE subscription_renewal_state.observed_at <= excluded.observed_at`,
+    ).bind(subscription.id, renewalAt, annualRenewalAmount(subscription, renewalAt), observedAt, accountKey, subscription.id),
+  ]);
 }
 
 export async function POST(request: Request) {

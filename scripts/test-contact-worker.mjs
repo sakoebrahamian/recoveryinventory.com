@@ -105,7 +105,7 @@ const draftReply = "Here is the answer.";
 
 try {
   const db = await runtime.getD1Database("DB");
-  for (const name of ["", "-email", "-password", "-contact"]) {
+  for (const name of ["", "-email", "-password", "-contact", "-renewal-reminders"]) {
     const sql = readFileSync(`cloudflare-d1${name}-setup.sql`, "utf8");
     for (const statement of sql.split(";").map((value) => value.trim()).filter(Boolean)) {
       await db.prepare(statement).run();

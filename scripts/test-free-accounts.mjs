@@ -11,6 +11,7 @@ sqlite.exec(readFileSync("cloudflare-d1-step4-setup.sql", "utf8"));
 sqlite.exec(readFileSync("cloudflare-d1-reflections-setup.sql", "utf8"));
 sqlite.exec(readFileSync("cloudflare-d1-terms-setup.sql", "utf8"));
 sqlite.exec(readFileSync("cloudflare-d1-privacy-setup.sql", "utf8"));
+sqlite.exec(readFileSync("cloudflare-d1-renewal-reminders-setup.sql", "utf8"));
 class Statement {
   constructor(sql, args = []) { this.sql = sql; this.args = args; }
   bind(...args) { return new Statement(this.sql, args); }

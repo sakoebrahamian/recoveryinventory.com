@@ -7,6 +7,7 @@ import { languageLocale, localizedPath } from "@/lib/languages";
 import * as React from "react";
 import { BarChart3, BookOpenText, CalendarDays, ChevronLeft, ChevronRight, CircleDollarSign, FileDown, LockKeyhole, LogOut, RefreshCw, Save, ShieldCheck, UserRound, X } from "lucide-react";
 import { AddEmailAccess } from "./add-email-access";
+import { AnnualRenewalNoticeCard } from "./annual-renewal-notice";
 import { PasswordAccess } from "./password-access";
 import { LanguageAvailability } from "./language-availability";
 import { ThemePicker } from "./theme-picker";
@@ -24,6 +25,7 @@ import { defaultReportPeriod, type ReportPeriod } from "@/lib/step10-report-peri
 import { recordSiteAction } from "@/lib/site-analytics";
 import { subscriptionGuidance } from "@/lib/recovery-guidance";
 import { BillingTimeoutError, requestBilling } from "@/lib/billing-client";
+import type { AnnualRenewalNotice } from "@/lib/renewal-notice-copy";
 import { RenewalConsent, SubscriptionPlanPicker } from "./subscription-plans";
 import { isBillingPlan, pendingDeletionBilling, renewalConsentRequired, renewalConsentVersion, type BillingPlan } from "@/lib/subscription-plans";
 import { useSerenityJournal } from "./serenity";
@@ -39,6 +41,7 @@ type AccountView = {
   hasPasswordLogin: boolean;
   subscriptionStatus: string;
   currentPeriodEnd: number | null;
+  renewalNotice?: AnnualRenewalNotice | null;
   membershipActive: boolean;
   step10CanSave: boolean;
   freeWeekActive: boolean;
@@ -397,6 +400,7 @@ export function MemberDashboard() {
         </nav>
         {message && <p className="dashboard-message" role="status">{message}</p>}
         {billingRecovery && <p className="auth-switch"><a href="/app">{t("Open your workspace", "فضای کاری خود را باز کنید")}</a></p>}
+        {account.renewalNotice && <AnnualRenewalNoticeCard notice={account.renewalNotice} />}
 
         {!account.membershipActive && (account.freeWeekActive
           ? !trialNoticeHidden && activeType !== "account" && <section className="free-account-notice is-compact" aria-label={t("Your 30-day Step 10 trial is open", "دوره رایگان ۳۰ روزه گام ۱۰ شما فعال است")}>

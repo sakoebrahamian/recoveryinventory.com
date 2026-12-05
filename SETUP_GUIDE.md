@@ -114,6 +114,8 @@ Save the changes, then retry the build. The `pnpm run deploy:cloudflare` command
 
 The project deploys a native Worker binding named `EMAIL`. It sends requested verification and login codes from `login@recoveryinventory.com`, with replies directed to `support@recoveryinventory.com`. The binding does not require an API key in the repository or browser.
 
+The same Worker checks for annual renewals hourly and posts a reminder in the private member inbox about 30 days before renewal. Members with verified email access receive the reminder by email as well. The message shows the date and annual price, and links to the signed-in cancellation flow. The normal billing webhook keeps renewal and cancellation status current. For earlier records with a known annual billing period and unconfirmed automatic renewal, the notice asks members to check their renewal setting.
+
 The same binding delivers Contact Us submissions to `info@recoveryinventory.com` or `support@recoveryinventory.com` and sends the owner's replies. Make sure both addresses receive incoming mail. Existing incoming forwarding to Gmail can continue working.
 
 Contact Us uses the existing `OPENAI_API_KEY` Worker secret to detect and translate the original message and the owner's reply. Open the email link and sign in with the verified owner account configured by `ANALYTICS_ADMIN_EMAIL` to read the original, see its English translation, and reply. If translation is temporarily unavailable, the selected mailbox still gets the original and the owner can retry translation on the message page.
