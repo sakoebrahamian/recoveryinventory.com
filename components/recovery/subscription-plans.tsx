@@ -6,6 +6,28 @@ import { useId } from "react";
 import { useLanguage } from "./language-provider";
 import { subscriptionPricing, yearlySavings, yearlySavingsPercent, type BillingPlan } from "@/lib/subscription-plans";
 
+export function RenewalConsent({ plan, checked, onChange, disabled }: {
+  plan: BillingPlan;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+}) {
+  const { language, t } = useLanguage();
+  const price = new Intl.NumberFormat(languageLocale(language), {
+    style: "currency", currency: "USD", currencyDisplay: "code",
+  }).format(subscriptionPricing[plan] / 100);
+  const interval = plan === "yearly" ? t("per year", "در سال") : t("per month", "در ماه");
+  const consent = t("I agree to automatic renewal at {price} {interval} until I cancel. Any tax or discount is shown at checkout.", "با تمدید خودکار به مبلغ {price} {interval} تا زمان لغو موافقم. مالیات یا تخفیف در صفحه پرداخت نشان داده می‌شود.")
+    .replace("{price}", "\u2068" + price + "\u2069")
+    .replace("{interval}", interval);
+  return (
+    <label className="confirmation-check">
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} disabled={disabled} />
+      <span>{consent}</span>
+    </label>
+  );
+}
+
 export function SubscriptionSavings() {
   const { language, t } = useLanguage();
   const money = (cents: number) => new Intl.NumberFormat(languageLocale(language), {

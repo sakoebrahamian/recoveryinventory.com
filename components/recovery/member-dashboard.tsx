@@ -24,8 +24,8 @@ import { defaultReportPeriod, type ReportPeriod } from "@/lib/step10-report-peri
 import { recordSiteAction } from "@/lib/site-analytics";
 import { subscriptionGuidance } from "@/lib/recovery-guidance";
 import { BillingTimeoutError, requestBilling } from "@/lib/billing-client";
-import { SubscriptionPlanPicker } from "./subscription-plans";
-import { isBillingPlan, type BillingPlan } from "@/lib/subscription-plans";
+import { RenewalConsent, SubscriptionPlanPicker } from "./subscription-plans";
+import { isBillingPlan, pendingDeletionBilling, renewalConsentRequired, renewalConsentVersion, type BillingPlan } from "@/lib/subscription-plans";
 import { useSerenityJournal } from "./serenity";
 import { ReflectionJournal } from "./reflection-journal";
 import { reflectionLabels, reflectionText } from "@/lib/reflection-copy";
@@ -89,6 +89,9 @@ export function MemberDashboard() {
   const [billingRecovery, setBillingRecovery] = React.useState(false);
   const [promotionCode, setPromotionCode] = React.useState("");
   const [billingPlan, setBillingPlan] = React.useState<BillingPlan>("yearly");
+  const [renewalConsent, setRenewalConsent] = React.useState<string | null>(null);
+  const renewalChoice = language + ":" + billingPlan;
+  const acceptedRenewalVersion = renewalConsent === renewalChoice ? renewalConsentVersion : undefined;
   const [upgradeOpen, setUpgradeOpen] = React.useState(false);
   // A per-device convenience only: hiding the trial bar never affects the account.
   const [trialNoticeHidden, setTrialNoticeHidden] = React.useState(() => {
@@ -108,6 +111,7 @@ export function MemberDashboard() {
       const plan = search.get("plan");
       const tool = search.get("tool");
       if (isBillingPlan(plan)) { setBillingPlan(plan); setActiveType("account"); setUpgradeOpen(true); }
+      if (tool === "account") setActiveType("account");
       if (isReflectionKind(tool)) setActiveType(tool);
     }, 0);
     return () => window.clearTimeout(timer);
@@ -271,8 +275,12 @@ export function MemberDashboard() {
     setBillingRecovery(false);
     setMessage("");
     try {
-      const { ok, result } = await requestBilling(path, promotionCode, { plan: billingPlan, language });
-      if (!ok) throw new Error(translation.current(result.error || "Billing is not available yet.", "پرداخت هنوز در دسترس نیست."));
+      const { ok, result } = await requestBilling(path, promotionCode, { plan: billingPlan, language, acceptedRenewalVersion });
+      if (!ok) throw new Error(result.error === renewalConsentRequired
+        ? translation.current(renewalConsentRequired, "پیش از باز کردن پرداخت، شرایط تمدید خودکار را تأیید کنید.")
+        : result.error === pendingDeletionBilling
+          ? translation.current(pendingDeletionBilling, "پیش از شروع اشتراک، درخواست حذف حساب خود را پس بگیرید.")
+          : translation.current(result.error || "Billing is not available yet.", "پرداخت هنوز در دسترس نیست."));
       if (result.activated) {
         recordSiteAction("membership_activated");
         // Open a fresh workspace without keeping the billing button busy
@@ -495,7 +503,17 @@ export function MemberDashboard() {
             <section className="dashboard-card membership-card">
               <h3>{t("Subscription", "اشتراک")}</h3>
               <p>{account.membershipActive ? t("Your inventories can be saved privately.", "ترازنامه‌های شما به‌صورت خصوصی ذخیره می‌شوند.") : t("Your free account and saved Step 10 entries stay with you. Upgrade in this same account whenever you choose.", "حساب رایگان و نوشته‌های گام ۱۰ ذخیره‌شده با شما می‌مانند. هر زمان خواستید، در همین حساب ارتقا دهید.")}</p>
-              {!account.membershipActive && <details id="upgrade-options" open={upgradeOpen} onToggle={event => setUpgradeOpen(event.currentTarget.open)}><summary>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</summary><p>{t("Both paid plans add ongoing Step 10 saving, Step 4 workbooks, and the optional AI guide. Existing entries stay in this account.", "هر دو طرح پولی، ذخیره مداوم گام ۱۰، دفترهای گام ۴ و راهنمای اختیاری هوش مصنوعی را اضافه می‌کنند. نوشته‌های موجود در همین حساب می‌مانند.")}</p><SubscriptionPlanPicker value={billingPlan} onChange={setBillingPlan} disabled={billingBusy} /><div className="promotion-code-field"><label htmlFor="membership-promotion-code">{t("Promotion code (optional)", "کد تخفیف (اختیاری)")}</label><input id="membership-promotion-code" className="form-input" value={promotionCode} onChange={event => setPromotionCode(event.target.value)} autoComplete="off" /></div><button className="button button-primary button-full" type="button" onClick={() => openBilling("checkout")} disabled={billingBusy}>{billingBusy ? t("Opening secure checkout…", "در حال باز کردن پرداخت امن…") : t("Upgrade my account", "ارتقای حساب من")}</button></details>}
+              {!account.membershipActive && <details id="upgrade-options" open={upgradeOpen} onToggle={event => setUpgradeOpen(event.currentTarget.open)}>
+                <summary>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</summary>
+                <p>{t("Both paid plans add ongoing Step 10 saving, Step 4 workbooks, and the optional AI guide. Existing entries stay in this account.", "هر دو طرح پولی، ذخیره مداوم گام ۱۰، دفترهای گام ۴ و راهنمای اختیاری هوش مصنوعی را اضافه می‌کنند. نوشته‌های موجود در همین حساب می‌مانند.")}</p>
+                <SubscriptionPlanPicker value={billingPlan} onChange={(plan) => { setBillingPlan(plan); setRenewalConsent(null); }} disabled={billingBusy} />
+                <div className="promotion-code-field">
+                  <label htmlFor="membership-promotion-code">{t("Promotion code (optional)", "کد تخفیف (اختیاری)")}</label>
+                  <input id="membership-promotion-code" className="form-input" value={promotionCode} onChange={event => setPromotionCode(event.target.value)} autoComplete="off" />
+                </div>
+                <RenewalConsent plan={billingPlan} checked={Boolean(acceptedRenewalVersion)} onChange={(checked) => setRenewalConsent(checked ? renewalChoice : null)} disabled={billingBusy} />
+                <button className="button button-primary button-full" type="button" onClick={() => openBilling("checkout")} disabled={billingBusy || (!acceptedRenewalVersion && !promotionCode.trim())}>{billingBusy ? t("Opening secure checkout…", "در حال باز کردن پرداخت امن…") : t("Upgrade my account", "ارتقای حساب من")}</button>
+              </details>}
               <p className="fine-print">{subscriptionGuidance(t)}</p>
               <p>{t("Available plans: $4.99/month or $25/year.", "اشتراک‌های موجود: ماهانه ۴٫۹۹ دلار یا سالانه ۲۵ دلار.")}</p>
               <p className="fine-print">{t("View your billing period and next payment in the billing portal.", "دوره پرداخت و پرداخت بعدی خود را در پنل پرداخت ببینید.")}</p>
@@ -506,6 +524,10 @@ export function MemberDashboard() {
             </section>
             <AddEmailAccess email={account.email} onConnected={(email) => setAccount((current) => current ? { ...current, email, hasEmailLogin: true } : current)} />
             <PasswordAccess username={account.username} onConfigured={(username) => setAccount((current) => current ? { ...current, username, hasPasswordLogin: true } : current)} />
+            <section className="dashboard-card">
+              <h3>{t("Account deletion", "حذف حساب")}</h3>
+              <a className="text-link" href={`/account-deletion?lang=${language}`}>{t("Request account deletion", "درخواست حذف حساب")}</a>
+            </section>
             </div>
           ) : activeType === "analytics" ? (
             <Step10Analytics

@@ -2,9 +2,9 @@ import { supportedLanguage } from "@/lib/languages";
 import { env } from "cloudflare:workers";
 import { hasActiveMembership, jsonError, requireAccount, type Account } from "@/lib/auth";
 import { appOrigin, stripePriceId, stripeRequest } from "@/lib/stripe";
-import { isBillingPlan, type BillingPlan } from "@/lib/subscription-plans";
+import { isBillingPlan, pendingDeletionBilling, renewalConsentRequired, renewalConsentVersion, subscriptionPricing, type BillingPlan } from "@/lib/subscription-plans";
 
-type CheckoutSession = { url: string | null };
+type CheckoutSession = { id: string; url: string | null };
 type StripeReference = string | { id: string } | null;
 type PromotionCode = {
   id: string;
@@ -116,7 +116,7 @@ export async function POST(request: Request) {
     if (hasActiveMembership(account)) {
       return Response.json({ error: "This account already has an active membership." }, { status: 409 });
     }
-    const body = await request.json().catch(() => ({})) as { promotionCode?: unknown; plan?: unknown; language?: unknown } | null;
+    const body = await request.json().catch(() => ({})) as { promotionCode?: unknown; plan?: unknown; language?: unknown; acceptedRenewalVersion?: unknown } | null;
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return Response.json({ error: "Invalid billing request." }, { status: 400 });
     }
@@ -125,15 +125,30 @@ export async function POST(request: Request) {
     }
     const plan = body.plan ?? "yearly";
     const language = supportedLanguage(body.language) ?? supportedLanguage(account.preferredLanguage) ?? "en";
-    const priceId = await stripePriceId(plan);
     const promotionCode = typeof body.promotionCode === "string" ? body.promotionCode.trim() : "";
     if (promotionCode.length > 100) {
       return Response.json({ error: "That promotion code is too long." }, { status: 400 });
     }
+    if (await env.DB.prepare("SELECT id FROM account_deletion_requests WHERE user_id = ?").bind(account.id).first()) {
+      return Response.json({ error: pendingDeletionBilling }, { status: 409 });
+    }
     const discount = promotionCode ? await promotionDetails(promotionCode) : null;
     if (discount?.coupon.percent_off === 100 && discount.coupon.duration === "forever") {
-      return await activateFreePromotion(account, discount.promotion, priceId, plan);
+      return await activateFreePromotion(account, discount.promotion, await stripePriceId(plan), plan);
     }
+    if (body.acceptedRenewalVersion !== renewalConsentVersion) {
+      return Response.json({ error: renewalConsentRequired }, { status: 400 });
+    }
+
+    const priceId = await stripePriceId(plan);
+    const acceptedAt = Math.floor(Date.now() / 1000);
+    const consentId = crypto.randomUUID();
+    const consent = await env.DB.prepare(
+      `INSERT INTO subscription_renewal_consents (id, user_id, version, plan, usd_cents, language, accepted_at)
+       SELECT ?, ?, ?, ?, ?, ?, ?
+       WHERE NOT EXISTS (SELECT 1 FROM account_deletion_requests WHERE user_id = ?)`,
+    ).bind(consentId, account.id, renewalConsentVersion, plan, subscriptionPricing[plan], language, acceptedAt, account.id).run();
+    if (consent.meta.changes !== 1) return Response.json({ error: pendingDeletionBilling }, { status: 409 });
 
     const origin = appOrigin(request);
     const values: Record<string, string> = {
@@ -144,10 +159,13 @@ export async function POST(request: Request) {
       client_reference_id: account.id,
       "metadata[user_id]": account.id,
       "metadata[billing_plan]": plan,
+      "metadata[renewal_consent_id]": consentId,
       "subscription_data[metadata][user_id]": account.id,
       "subscription_data[metadata][billing_plan]": plan,
+      "subscription_data[metadata][renewal_consent_id]": consentId,
       locale: ["en", "es", "fr", "pt-BR", "de", "it", "el"].includes(language) ? language : "auto",
       integration_identifier: `ri-subscription-${Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => String.fromCharCode(97 + n % 26)).join("")}`,
+      expires_at: String(acceptedAt + 32 * 60),
       success_url: `${origin}/app?checkout=success`,
       cancel_url: `${origin}/app?checkout=cancelled&plan=${plan}`,
     };
@@ -156,7 +174,9 @@ export async function POST(request: Request) {
     if (account.stripeCustomerId) values.customer = account.stripeCustomerId;
     else if (account.email) values.customer_email = account.email;
     const session = await stripeRequest<CheckoutSession>("/checkout/sessions", values);
-    if (!session.url) throw new Error("Stripe did not return a checkout URL.");
+    if (!session.id || !session.url) throw new Error("Stripe did not return a checkout session.");
+    await env.DB.prepare("UPDATE subscription_renewal_consents SET checkout_session_id = ? WHERE id = ?")
+      .bind(session.id, consentId).run();
     return Response.json({ url: session.url });
   } catch (error) {
     return jsonError(error);

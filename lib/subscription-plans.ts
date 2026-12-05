@@ -1,4 +1,7 @@
 export type BillingPlan = "yearly" | "monthly";
+export const renewalConsentVersion = "renewal-2026-12-04.1";
+export const renewalConsentRequired = "Confirm the automatic renewal terms before opening checkout.";
+export const pendingDeletionBilling = "Withdraw your account deletion request before starting a subscription.";
 
 export const subscriptionPricing = {
   yearly: 2500,
