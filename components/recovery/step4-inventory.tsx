@@ -73,7 +73,7 @@ function demoEntries(t: (english: string, farsi: string) => string): Step4Entry[
       type: "resentment",
       subject: t("A family conversation", "یک گفت‌وگوی خانوادگی"),
       event: t("The subject changed before I finished speaking, and I felt dismissed.", "پیش از تمام شدن حرفم موضوع عوض شد و احساس کردم نادیده گرفته شدم."),
-      effect: t("Self-esteem, security, and closeness.", "عزت نفس، امنیت و صمیمیت."),
+      effect: t("I kept replaying the conversation and held back the next time we spoke.", "مدام آن گفت‌وگو را در ذهنم مرور می‌کردم و دفعه بعد که صحبت کردیم، حرفم را نگفتم."),
       feelings: t("Hurt, anger, and embarrassment.", "رنج، خشم و شرمندگی."),
       myPart: t("I assumed the other person’s intention and withdrew instead of speaking clearly.", "قصد طرف مقابل را فرض کردم و به جای صحبت روشن، کنار کشیدم."),
       defects: t("Resentment and fear.", "رنجش و ترس."),
@@ -184,11 +184,14 @@ export function Step4Inventory({ demo = false, initialData, onSave, onExport, on
       nextAction: t("How can I practice this strength again?", "چگونه می‌توانم دوباره این توانایی را تمرین کنم؟"),
     };
     return {
-      subject: t("Person, institution, principle, or situation", "فرد، نهاد، اصل یا موقعیت"),
-      event: t("What happened? Describe the facts and the expectation that was not met.", "چه اتفاقی افتاد؟ واقعیت‌ها و انتظاری را که برآورده نشد توضیح دهید."),
-      effect: t("What areas were affected: self-esteem, security, ambitions, relationships, or finances?", "چه بخش‌هایی تحت تأثیر قرار گرفت: عزت نفس، امنیت، خواسته‌ها، روابط یا امور مالی؟"),
-      ...shared,
-      myPart: t("What was my part, motive, expectation, or repeating response?", "سهم، انگیزه، انتظار یا پاسخ تکراری من چه بود؟"),
+      subject: t("Give this reflection a short title", "برای این تأمل عنوان کوتاهی بنویسم"),
+      feelings: shared.feelings,
+      event: t("What happened, in my own words?", "به زبان خودم، چه اتفاقی افتاد؟"),
+      effect: t("How has this experience stayed with me?", "این تجربه چه اثری در من به جا گذاشته است؟"),
+      myPart: t("Which choices or responses were within my control?", "کدام انتخاب‌ها یا واکنش‌ها در اختیار من بود؟"),
+      defects: t("What recurring pattern do I notice?", "چه الگوی تکرارشونده‌ای می‌بینم؟"),
+      shortcomings: shared.shortcomings,
+      principles: shared.principles,
       nextAction: t("What principle, boundary, or action can guide my response?", "چه اصل، مرز یا اقدامی می‌تواند پاسخ من را هدایت کند؟"),
     };
   }, [t]);
