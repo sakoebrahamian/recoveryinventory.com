@@ -142,11 +142,14 @@ export function Step4Inventory({ demo = false, initialData, onSave, onExport, on
     };
     if (type === "fear") return {
       subject: t("What am I afraid of?", "از چه چیزی می‌ترسم؟"),
+      feelings: t("What do I notice in my body or thoughts when this fear shows up?", "وقتی این ترس پیدا می‌شود، در بدن یا افکارم چه چیزی حس می‌کنم؟"),
+      myPart: t("What do I usually do when this fear shows up?", "وقتی این ترس پیدا می‌شود، معمولاً چه می‌کنم؟"),
       event: t("What facts, memories, or beliefs sit underneath this fear?", "چه واقعیت‌ها، خاطره‌ها یا باورهایی پشت این ترس هستند؟"),
-      effect: t("How does this fear affect my choices, relationships, or recovery?", "این ترس چگونه بر انتخاب‌ها، روابط یا بهبودی من اثر می‌گذارد؟"),
-      ...shared,
-      myPart: t("How do I respond through avoidance, control, isolation, or defensiveness?", "چگونه با اجتناب، کنترل، انزوا یا دفاعی شدن پاسخ می‌دهم؟"),
-      nextAction: t("What careful, courageous action can I take?", "چه اقدام سنجیده و شجاعانه‌ای می‌توانم انجام دهم؟"),
+      effect: t("What does this fear make harder for me right now?", "این ترس همین حالا چه کاری را برایم سخت‌تر می‌کند؟"),
+      defects: t("What recurring pattern do I notice?", "چه الگوی تکرارشونده‌ای می‌بینم؟"),
+      shortcomings: shared.shortcomings,
+      principles: shared.principles,
+      nextAction: t("What is one small, safe step I can take?", "چه قدم کوچک و امنی می‌توانم بردارم؟"),
     };
     if (type === "relationship") return {
       subject: t("Person, relationship, or conduct pattern", "فرد، رابطه یا الگوی رفتاری"),
