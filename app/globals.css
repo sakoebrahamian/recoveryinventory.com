@@ -2197,6 +2197,10 @@ html[dir="rtl"] .auth-copy h1 {
   font-size: 0.95rem;
 }
 
+.signup-terms .confirmation-check + .confirmation-check {
+  margin-block-start: 0.5rem;
+}
+
 .signup-terms .field-help {
   display: flex;
   flex-wrap: wrap;

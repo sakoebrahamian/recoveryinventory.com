@@ -5,16 +5,25 @@ import { SiteHeader } from "@/components/recovery/site-header";
 import { useLanguage } from "@/components/recovery/language-provider";
 import { MarketingAnalyticsChoices } from "@/components/recovery/marketing-analytics-choices";
 import { reflectionText } from "@/lib/reflection-copy";
+import { dateTimeFormat, languageLocale } from "@/lib/languages";
 
 export default function PrivacyPage() {
   const { language, t } = useLanguage();
+  const updated = dateTimeFormat(languageLocale(language, true), {
+    day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+  }).format(new Date("2026-12-04"));
   return (
     <main className="inner-page">
       <SiteHeader />
       <article className="legal-shell">
         <h1>{t("Privacy policy", "سیاست حریم خصوصی")}</h1>
-        <p>{t("Last updated November 22, 2026", "آخرین به‌روزرسانی: ۲۲ نوامبر ۲۰۲۶")}</p>
+        <p>{t("Last updated {date}", "آخرین به‌روزرسانی: {date}").replace("{date}", updated)}</p>
         <div className="legal-card dashboard-card">
+          <section>
+            <h2>{t("Age requirement", "شرط سنی")}</h2>
+            <p>{t("You must be 18 or older to create a Recovery Inventory account.", "برای ایجاد حساب در Recovery Inventory باید حداقل ۱۸ سال داشته باشید.")}{" "}{t("At signup, we ask you to confirm this without requesting your date of birth or identification.", "هنگام ثبت‌نام از شما می‌خواهیم این شرط را تأیید کنید، بدون اینکه تاریخ تولد یا مدرک شناسایی بخواهیم.")}</p>
+            <p>{t("We record the version and language of the Terms you accepted and when you accepted them.", "نسخه و زبان شرایطی را که پذیرفته‌اید و زمان پذیرش آن را ثبت می‌کنیم.")}</p>
+          </section>
           <p>{reflectionText(language, "privateStorage")}</p>
           <section><h2>{t("Free-account inventories", "ترازنامه‌های حساب رایگان")}</h2><p>{t("Free Step 10 entries use the same encrypted account storage as paid entries. They are not public and are never sent to a sponsor automatically. Your account creation time determines the 30-day free saving period, and we count your saved Step 10 dates to enforce the 30-entry limit. Upgrading keeps the same account and entries. Saved Step 10 remains readable and exportable after the 30-day free period.", "نوشته‌های رایگان گام ۱۰ از همان ذخیره‌سازی رمزگذاری‌شده حساب برای نوشته‌های پولی استفاده می‌کنند. عمومی نیستند و هیچ‌گاه خودکار برای راهنما فرستاده نمی‌شوند. زمان ایجاد حساب، دوره ۳۰ روزه ذخیره رایگان را تعیین می‌کند و تاریخ‌های گام ۱۰ ذخیره‌شده برای اجرای محدودیت ۳۰ ترازنامه شمرده می‌شوند. هنگام ارتقا، همان حساب و نوشته‌ها حفظ می‌شوند. گام ۱۰ ذخیره‌شده پس از دوره رایگان ۳۰ روزه نیز قابل خواندن و خروجی گرفتن است.")}</p></section>
           <section><h2>{t("Privacy is part of the product", "حریم خصوصی بخشی از محصول است")}</h2><p>{t("Recovery Inventory lets you create an anonymous account with a private alias, username, password, and recovery code, or choose verified email access. A real name and email are not required for anonymous website subscription. Inventory content is encrypted before storage.", "Recovery Inventory به شما اجازه می‌دهد یک حساب ناشناس با نام مستعار، نام کاربری، رمز عبور و کد بازیابی خصوصی بسازید، یا ورود با ایمیل تأییدشده را انتخاب کنید. برای اشتراک وب‌سایت ناشناس نام واقعی و ایمیل لازم نیست. محتوای ترازنامه پیش از ذخیره شدن رمزگذاری می‌شود.")}</p></section>

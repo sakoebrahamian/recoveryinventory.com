@@ -1,4 +1,10 @@
 {
+  "I am 18 or older.": "Έχω συμπληρώσει τα 18 έτη.",
+  "Confirm that you are 18 or older to create an account.": "Επιβεβαίωσε ότι είσαι τουλάχιστον 18 ετών για να δημιουργήσεις λογαριασμό.",
+  "Age requirement": "Ελάχιστη ηλικία",
+  "You must be 18 or older to create a Recovery Inventory account.": "Πρέπει να είσαι τουλάχιστον 18 ετών για να δημιουργήσεις λογαριασμό στο Recovery Inventory.",
+  "At signup, we ask you to confirm this without requesting your date of birth or identification.": "Κατά την εγγραφή, σου ζητάμε να το επιβεβαιώσεις χωρίς να ζητήσουμε ημερομηνία γέννησης ή έγγραφο ταυτοποίησης.",
+  "We record the version and language of the Terms you accepted and when you accepted them.": "Καταγράφουμε την έκδοση και τη γλώσσα των Όρων που αποδέχτηκες και πότε τους αποδέχτηκες.",
   "I agree to the Terms of Use.": "Αποδέχομαι τους Όρους χρήσης.",
   "Review and accept the current Terms of Use before creating an account.": "Διάβασε και αποδέξου τους ισχύοντες Όρους χρήσης πριν δημιουργήσεις λογαριασμό.",
   "Last updated {date}": "Τελευταία ενημέρωση στις {date}",

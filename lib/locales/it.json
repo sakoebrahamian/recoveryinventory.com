@@ -1,4 +1,10 @@
 {
+  "I am 18 or older.": "Ho almeno 18 anni.",
+  "Confirm that you are 18 or older to create an account.": "Conferma di avere almeno 18 anni per creare un account.",
+  "Age requirement": "Età minima",
+  "You must be 18 or older to create a Recovery Inventory account.": "Devi avere almeno 18 anni per creare un account su Recovery Inventory.",
+  "At signup, we ask you to confirm this without requesting your date of birth or identification.": "Al momento della registrazione, ti chiediamo di confermarlo senza richiedere la tua data di nascita o un documento d’identità.",
+  "We record the version and language of the Terms you accepted and when you accepted them.": "Registriamo la versione e la lingua dei Termini che hai accettato e quando li hai accettati.",
   "I agree to the Terms of Use.": "Accetto i Termini di utilizzo.",
   "Review and accept the current Terms of Use before creating an account.": "Leggi e accetta i Termini di utilizzo in vigore prima di creare un account.",
   "Last updated {date}": "Ultimo aggiornamento il {date}",

@@ -1,4 +1,10 @@
 {
+  "I am 18 or older.": "Ես 18 տարեկան կամ ավելի մեծ եմ։",
+  "Confirm that you are 18 or older to create an account.": "Հաշիվ ստեղծելու համար հաստատեք, որ առնվազն 18 տարեկան եք։",
+  "Age requirement": "Տարիքային պահանջ",
+  "You must be 18 or older to create a Recovery Inventory account.": "Recovery Inventory-ում հաշիվ ստեղծելու համար պետք է առնվազն 18 տարեկան լինեք։",
+  "At signup, we ask you to confirm this without requesting your date of birth or identification.": "Գրանցվելիս խնդրում ենք հաստատել դա՝ առանց ծննդյան ամսաթիվը կամ անձը հաստատող փաստաթուղթ պահանջելու։",
+  "We record the version and language of the Terms you accepted and when you accepted them.": "Գրանցում ենք ձեր ընդունած պայմանների տարբերակը, լեզուն և ընդունման ժամանակը։",
   "I agree to the Terms of Use.": "Ես համաձայն եմ Օգտագործման պայմաններին։",
   "Review and accept the current Terms of Use before creating an account.": "Հաշիվ ստեղծելուց առաջ կարդացեք և ընդունեք գործող Օգտագործման պայմանները։",
   "Last updated {date}": "Վերջին թարմացումը՝ {date}",
