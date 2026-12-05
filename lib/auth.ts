@@ -1,8 +1,16 @@
 import { env } from "cloudflare:workers";
 import { randomToken, sha256 } from "./server-crypto";
+import { signupTermsVersion } from "./signup-terms";
+import type { Language } from "./languages";
 
 export const SESSION_COOKIE = "ri_session";
 const SESSION_SECONDS = 60 * 60 * 24 * 365;
+
+export function signupTermsAcceptance(userId: string, language: Language, acceptedAt: number) {
+  return env.DB.prepare(
+    "INSERT INTO account_terms_acceptances (user_id, terms_version, language, accepted_at) VALUES (?, ?, ?, ?)",
+  ).bind(userId, signupTermsVersion, language, acceptedAt);
+}
 
 export type Account = {
   id: string;

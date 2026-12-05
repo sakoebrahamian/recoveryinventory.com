@@ -2192,6 +2192,23 @@ html[dir="rtl"] .auth-copy h1 {
   accent-color: var(--ocean);
 }
 
+.signup-terms .confirmation-check {
+  margin-block: 0;
+  font-size: 0.95rem;
+}
+
+.signup-terms .field-help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  font-size: 0.87rem;
+}
+
+.signup-terms .text-link {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .fine-print svg {
   display: inline;
   margin-inline-end: 0.25rem;

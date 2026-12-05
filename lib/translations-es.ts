@@ -1,4 +1,9 @@
 export const spanishTranslations: Record<string, string> = {
+  "I agree to the Terms of Use.": "Acepto los Términos de uso.",
+  "Review and accept the current Terms of Use before creating an account.": "Lee y acepta los Términos de uso vigentes antes de crear una cuenta.",
+  "Last updated {date}": "Última actualización: {date}",
+  "Serenity is an optional AI guide for personal reflection. Its responses can be inaccurate or incomplete. It cannot provide sponsorship, professional care, or emergency support. For decisions about treatment, safety, or other important matters, seek guidance from a qualified professional or other appropriate support.": "Serenity es una guía opcional de inteligencia artificial para la reflexión personal. Sus respuestas pueden ser inexactas o incompletas. No puede ofrecer apadrinamiento, atención profesional ni ayuda de emergencia. Para tomar decisiones sobre tratamiento, seguridad u otros asuntos importantes, consulta a un profesional cualificado o busca otro apoyo adecuado.",
+  "If you are in immediate danger or having a medical emergency, call local emergency services now.": "Si estás en peligro inmediato o tienes una emergencia médica, llama ahora a los servicios de emergencia locales.",
   "In this workbook, character defects and shortcomings are familiar terms for patterns and habits you want to work on.": "En este cuaderno, los defectos de carácter y las deficiencias son términos conocidos para describir patrones y hábitos que quieres trabajar.",
   "I kept replaying the conversation and held back the next time we spoke.": "Seguí repasando la conversación en mi mente y me guardé lo que quería decir la siguiente vez que hablamos.",
   "Give this reflection a short title": "Ponle un título breve a esta reflexión",
