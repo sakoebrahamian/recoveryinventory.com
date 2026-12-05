@@ -1,6 +1,6 @@
 import { isValidEmail } from "./email-auth";
 import { supportedLanguage } from "./languages";
-import { annualRenewalText, subscriptionManagementPath, type AnnualRenewalNotice } from "./renewal-notice-copy";
+import { annualRenewalReminderDays, annualRenewalText, subscriptionManagementPath, type AnnualRenewalNotice } from "./renewal-notice-copy";
 
 const day = 86400;
 const claimLifetime = 2 * 3600;
@@ -33,7 +33,7 @@ export async function getAnnualRenewalNotice(db: D1Database, userId: string): Pr
 
 export async function sendAnnualRenewalReminders(env: Cloudflare.Env, now = Math.floor(Date.now() / 1000)): Promise<void> {
   const earliest = now + 15 * day;
-  const latest = now + 30 * day;
+  const latest = now + annualRenewalReminderDays * day;
   await env.DB.prepare(
     `INSERT OR IGNORE INTO subscription_renewal_notices (subscription_id, renewal_at)
      SELECT r.subscription_id, r.renewal_at FROM subscription_renewal_state r
