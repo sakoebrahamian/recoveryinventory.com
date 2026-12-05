@@ -35,8 +35,8 @@ try {
   assert.deepEqual(JSON.parse(calls[0].options.body), { plan: "yearly", language: "en" });
 
   mockFetch(() => Response.json({ url: "https://checkout.stripe.com/monthly" }));
-  await requestBilling("checkout", "  monthly-code  ", { plan: "monthly", language: "es", timeoutMs: 100 });
-  assert.deepEqual(JSON.parse(calls[0].options.body), { promotionCode: "monthly-code", plan: "monthly", language: "es" });
+  await requestBilling("checkout", "  monthly-code  ", { plan: "monthly", language: "es", acceptedRenewalVersion: "fixture", timeoutMs: 100 });
+  assert.deepEqual(JSON.parse(calls[0].options.body), { promotionCode: "monthly-code", plan: "monthly", language: "es", acceptedRenewalVersion: "fixture" });
 
   mockFetch(() => Response.json({ url: "https://billing.stripe.com/example" }));
   await requestBilling("portal", "ignored-code", { timeoutMs: 100 });

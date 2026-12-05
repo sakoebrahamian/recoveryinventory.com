@@ -6,8 +6,8 @@ import { useLanguage } from "./language-provider";
 import { translatePasswordError } from "./password-error";
 import { recordSiteAction } from "@/lib/site-analytics";
 import { BillingTimeoutError, requestBilling } from "@/lib/billing-client";
-import { SubscriptionPlanPicker } from "./subscription-plans";
-import { isBillingPlan, type BillingPlan } from "@/lib/subscription-plans";
+import { RenewalConsent, SubscriptionPlanPicker } from "./subscription-plans";
+import { isBillingPlan, pendingDeletionBilling, renewalConsentRequired, renewalConsentVersion, type BillingPlan } from "@/lib/subscription-plans";
 import { isReflectionKind, type ReflectionKind } from "@/lib/reflection-journals";
 import { signupAdultRequired, signupTermsRequired, signupTermsVersion } from "@/lib/signup-terms";
 import type { Language } from "@/lib/languages";
@@ -36,9 +36,12 @@ export function JoinForm() {
   const [billingError, setBillingError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [billingPlan, setBillingPlan] = React.useState<BillingPlan>("yearly");
+  const [renewalConsent, setRenewalConsent] = React.useState<string | null>(null);
   const [journal, setJournal] = React.useState<ReflectionKind | null>(null);
   const journalQuery = journal ? "tool=" + journal + "&lang=" + language : "";
   const acceptedTermsVersion = termsAcceptedLanguage === language ? signupTermsVersion : undefined;
+  const renewalChoice = language + ":" + billingPlan;
+  const acceptedRenewalVersion = renewalConsent === renewalChoice ? renewalConsentVersion : undefined;
 
   React.useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -157,8 +160,12 @@ export function JoinForm() {
     setBusy(true);
     setBillingError("");
     try {
-      const { ok, result } = await requestBilling("checkout", promotionCode, { plan: billingPlan, language });
-      if (!ok) throw new Error(t(result.error || "Checkout is not available yet.", "پرداخت هنوز در دسترس نیست."));
+      const { ok, result } = await requestBilling("checkout", promotionCode, { plan: billingPlan, language, acceptedRenewalVersion });
+      if (!ok) throw new Error(result.error === renewalConsentRequired
+        ? t(renewalConsentRequired, "پیش از باز کردن پرداخت، شرایط تمدید خودکار را تأیید کنید.")
+        : result.error === pendingDeletionBilling
+          ? t(pendingDeletionBilling, "پیش از شروع اشتراک، درخواست حذف حساب خود را پس بگیرید.")
+          : t(result.error || "Checkout is not available yet.", "پرداخت هنوز در دسترس نیست."));
       if (result.activated) {
         recordSiteAction("membership_activated");
         // Native navigation avoids the production Vinext client-router interception error.
@@ -183,14 +190,15 @@ export function JoinForm() {
         <button className="button button-primary button-full" type="button" disabled={disabled || busy} onClick={() => window.location.assign(`/app?plan=${billingPlan}`)}>{t("Open my free Step 10 journal", "باز کردن دفتر رایگان گام ۱۰ من")}</button>
         <p className="fine-print">{t("No card needed. Save up to 30 daily Step 10 entries in your first 30 days, then keep read and export access. Subscribe whenever you choose.", "نیازی به کارت نیست. در ۳۰ روز اول تا ۳۰ ترازنامه روزانه گام ۱۰ ذخیره کنید و پس از آن دسترسی خواندن و خروجی گرفتن را نگه دارید. هر زمان خواستید اشتراک بگیرید.")}</p>
         <details className="join-optional-subscription"><summary>{t("Or choose a paid subscription", "یا اشتراک پولی انتخاب کنید")}</summary>
-        <SubscriptionPlanPicker value={billingPlan} onChange={setBillingPlan} disabled={busy} />
+        <SubscriptionPlanPicker value={billingPlan} onChange={(plan) => { setBillingPlan(plan); setRenewalConsent(null); }} disabled={busy} />
         <div className="promotion-code-field join-promotion-code">
           <label htmlFor="join-promotion-code">{t("Promotion code (optional)", "کد تخفیف (اختیاری)")}</label>
           <input id="join-promotion-code" className="form-input" value={promotionCode} onChange={(event) => setPromotionCode(event.target.value)} autoComplete="off" placeholder={t("Enter code", "کد را وارد کنید")} />
           <p>{t("Enter a 100%-off forever code here to activate without payment or billing details. Other discounts open secure Stripe checkout for the remaining balance.", "برای فعال‌سازی بدون پرداخت یا اطلاعات صورتحساب، کد تخفیف دائمی ۱۰۰٪ را اینجا وارد کنید. تخفیف‌های دیگر برای پرداخت مبلغ باقی‌مانده، پرداخت امن Stripe را باز می‌کنند.")}</p>
         </div>
+        <RenewalConsent plan={billingPlan} checked={Boolean(acceptedRenewalVersion)} onChange={(checked) => setRenewalConsent(checked ? renewalChoice : null)} disabled={disabled || busy} />
         {billingError && <p className="form-error" role="alert">{billingError}</p>}
-        <button className="button button-outline button-full" type="button" onClick={beginCheckout} disabled={disabled || busy}><ShieldCheck size={18} />{busy ? (promotionCode.trim() ? t("Applying code…", "در حال اعمال کد…") : t("Opening secure checkout…", "در حال باز کردن پرداخت امن…")) : t("Activate website subscription", "فعال‌سازی اشتراک وب‌سایت")}</button>
+        <button className="button button-outline button-full" type="button" onClick={beginCheckout} disabled={disabled || busy || (!acceptedRenewalVersion && !promotionCode.trim())}><ShieldCheck size={18} />{busy ? (promotionCode.trim() ? t("Applying code…", "در حال اعمال کد…") : t("Opening secure checkout…", "در حال باز کردن پرداخت امن…")) : t("Activate website subscription", "فعال‌سازی اشتراک وب‌سایت")}</button>
         </details>
         {!disabled && <p className="auth-switch"><a href={journalQuery ? "/app?" + journalQuery : "/app"}>{t("Open your workspace", "فضای کاری خود را باز کنید")}</a></p>}
       </>

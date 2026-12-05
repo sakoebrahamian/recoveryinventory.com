@@ -287,6 +287,29 @@ Do not generate a replacement encryption key. Restore the original `DATA_ENCRYPT
 
 Run `pnpm test:billing` and `node scripts/test-subscription-billing.mjs` before deploying billing changes. The server validates plan, amount, currency, billing interval, and shared product against Stripe. Customer Portal continues to manage cancellations and payment methods. Risk events reconcile current subscription state and are recorded in `billing_events` and Worker logs for owner review; they do not automatically refund or cancel.
 
+### Renewal consent and notices
+
+- Test both plans with Stripe test mode. Verify the price and renewal interval before payment, the receipt or acknowledgment after payment, and cancellation in the Customer Portal. Check that paid access continues through the period end and saved Step 10 entries remain readable and exportable afterward.
+- In Stripe Billing settings, verify the renewal emails, customer address coverage, timing, and cancellation link for each plan and market. [Stripe’s renewal reminder documentation](https://docs.stripe.com/billing/revenue-recovery/customer-emails) describes the settings. California’s rules include an advance reminder for covered subscriptions with an initial term of one year or longer. Check coverage and timing against the [California Attorney General’s guidance](https://oag.ca.gov/node/608083).
+- Record the submitted disclosure version, price, billing interval, language and acceptance time. The local consent ID also appears in Stripe Checkout and subscription metadata. Include those records in the retention schedule. For covered California contracts, review [Business and Professions Code section 17602](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=17602.) for the verification-of-consent retention rule.
+
+### Process member deletion requests
+
+1. Assign someone to check the deletion queue regularly and to handle requests sent to the support address. The email alert has no account details and the queue survives an email failure. For requests received through support, use the verified signed-in flow when possible and follow a proportionate account-verification process otherwise. A username alone does not establish ownership. Keep passwords, recovery codes, and one-time codes inside the site's sign-in form.
+2. From a built checkout with Cloudflare access, run `node scripts/account-deletion.mjs list --remote`. Confirm the selected database is the site's active D1 database. The output contains private identifiers. Keep them within the restricted support workflow.
+3. Look up the associated Stripe customer, subscriptions and any open Checkout Sessions, including sessions created before this update or without an existing customer. Use the account ID as the Checkout client reference where needed. Expire open sessions and confirm Stripe will not bill again before deletion. Coordinate cancellation and remaining paid access with the member and reconcile any lagging Stripe webhook. The deletion request itself leaves the subscription and access in place during review. Track and meet any applicable response deadline while handling billing.
+4. Once verified, run `node scripts/account-deletion.mjs complete REQUEST_ID --billing-reviewed --remote` with the exact ID from the queue. The command refuses to remove an account with an active or unresolved local subscription, future paid access, or recent pending checkout activity. A completed request removes the account, journal rows and sessions from active D1 and updates the member's private receipt. Access the receipt only through the member's private status page. To test the commands with local fixtures, omit `--remote`.
+5. Record the request date, completion date, whether billing and processors were addressed, and any records retained under an exception. Keep the minimum information needed and keep journal content and private credentials out of support logs. Review any copies in support mail, exported data and billing providers separately according to the applicable retention schedule.
+
+[Cloudflare D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) keeps standard recovery history for 7 days on the Workers Free plan or 30 days on the Workers Paid plan. Confirm the production tier and inventory manual exports separately. Keep a restricted record of account IDs deleted within the recovery window, outside the database being backed up. If an earlier backup is restored, reapply those deletions before exposing it to traffic. Set and apply expiration schedules for exports and for the restore record.
+
+### Finalize the legal disclosures before publication
+
+- Confirm the public identity and contact details of the person or legal entity operating the service.
+- Confirm which privacy and consumer laws apply to the service and the data it handles. Review the legal bases and any conditions for sensitive data, regulator contacts, required notices and data rights, and the actual provider agreements and cross-border transfer arrangements.
+- Review any choice of law, venue, warranties, liability cap or assignment language for the applicable markets. Use the copyright contact for ordinary reports. Confirm any formal [DMCA agent designation](https://www.copyright.gov/dmca-directory/) separately.
+- Verify the support deletion procedure, production renewal notices, backup and export schedule, and the AI provider's retention settings. Keep the disclosures aligned with those settings in all ten languages.
+
 ## Publish blog articles from Penny
 
 1. Create a separate hosted WordPress installation with HTTPS and working WordPress REST API endpoints. A host-provided address is sufficient. RecoveryInventory.com continues to display articles on its own `/blog` pages.

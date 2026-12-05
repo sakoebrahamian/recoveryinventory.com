@@ -6,14 +6,17 @@ const ts = createRequire(import.meta.url)("typescript");
 const state = globalThis.__subscriptionBillingTest = {
   env: { STRIPE_SECRET_KEY: "sk_test_fixture", STRIPE_PRICE_ID: "price_year", STRIPE_WEBHOOK_SECRET: "whsec_fixture" },
   account: { id: "user_fixture", preferredLanguage: "en", subscriptionStatus: "inactive" },
-  queries: [], requests: [], duplicate: false,
+  queries: [], requests: [], duplicate: false, deletionPending: false,
 };
 state.env.DB = {
   prepare(sql) {
     return { bind(...values) {
       return {
-        async first() { return state.duplicate ? { id: "event_fixture" } : null; },
-        async run() { state.queries.push({ sql, values }); return { success: true }; },
+        async first() {
+          if (sql.includes("account_deletion_requests")) return state.deletionPending ? { id: "request_fixture" } : null;
+          return state.duplicate ? { id: "event_fixture" } : null;
+        },
+        async run() { state.queries.push({ sql, values }); return { success: true, meta: { changes: 1 } }; },
       };
     } };
   },
@@ -38,7 +41,7 @@ const stripeUrl = await load("lib/stripe.ts", { "cloudflare:workers": envModule,
 const routeImports = { "@/lib/languages": languagesUrl, "cloudflare:workers": envModule, "@/lib/auth": authModule, "@/lib/stripe": stripeUrl, "@/lib/subscription-plans": plansUrl };
 const { POST: checkout } = await import(await load("app/api/billing/checkout/route.ts", routeImports));
 const { POST: webhook } = await import(await load("app/api/billing/webhook/route.ts", routeImports));
-const { yearlySavings, yearlySavingsPercent } = await import(plansUrl);
+const { yearlySavings, yearlySavingsPercent, renewalConsentVersion, renewalConsentRequired } = await import(plansUrl);
 assert.equal(yearlySavings, 3488);
 assert.equal(yearlySavingsPercent, 58);
 
@@ -55,7 +58,7 @@ globalThis.fetch = async (url, options = {}) => {
   state.requests.push({ path, url, values, options });
   if (path === "/prices/price_year") return Response.json(yearly);
   if (path === "/prices") return Response.json({ data: [monthly] });
-  if (path === "/checkout/sessions") return Response.json({ url: "https://checkout.stripe.com/fixture" });
+  if (path === "/checkout/sessions") return Response.json({ id: "cs_fixture", url: "https://checkout.stripe.com/fixture" });
   if (path === "/promotion_codes") return Response.json({ data: [{ id: "promo_fixture", code: "FREE", active: true, coupon: { id: "coupon_fixture", valid: true, duration: "forever", percent_off: 100 } }] });
   if (path === "/customers") return Response.json({ id: "cus_fixture" });
   if (path === "/subscriptions" || path === "/subscriptions/sub_fixture") return Response.json(currentSubscription);
@@ -64,7 +67,7 @@ globalThis.fetch = async (url, options = {}) => {
   throw new Error(`Unexpected Stripe request: ${path}`);
 };
 console.warn = (...values) => warnings.push(values);
-const request = (body) => new Request("https://recoveryinventory.com/api/billing/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const request = (body) => new Request("https://recoveryinventory.com/api/billing/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body === null ? body : { acceptedRenewalVersion: renewalConsentVersion, ...body }) });
 function reset() { state.requests = []; state.queries = []; warnings = []; state.duplicate = false; }
 async function sendEvent(type, object, validSignature = true) {
   const raw = JSON.stringify({ id: "evt_fixture", type, data: { object } });
@@ -75,6 +78,17 @@ async function sendEvent(type, object, validSignature = true) {
 }
 
 try {
+  for (const acceptedRenewalVersion of [undefined, "stale"]) {
+    const result = await checkout(request({ plan: "yearly", acceptedRenewalVersion }));
+    assert.equal(result.status, 400);
+    assert.equal((await result.json()).error, renewalConsentRequired);
+  }
+  assert.equal(state.requests.length, 0);
+  assert.equal(state.queries.length, 0);
+  state.deletionPending = true;
+  assert.equal((await checkout(request({ plan: "yearly" }))).status, 409);
+  assert.equal(state.requests.length, 0);
+  state.deletionPending = false;
   for (const plan of ["monthly", "yearly", undefined]) {
     reset();
     assert.equal((await checkout(request({ plan, language: "es" }))).status, 200);
@@ -84,6 +98,11 @@ try {
     assert.equal(session.mode, "subscription");
     assert.match(session.cancel_url, new RegExp(`plan=${plan ?? "yearly"}$`));
     assert.equal(session["subscription_data[metadata][billing_plan]"], plan ?? "yearly");
+    const consent = state.queries.find((q) => q.sql.includes("INSERT INTO subscription_renewal_consents"));
+    assert.deepEqual(consent.values.slice(1, 6), ["user_fixture", renewalConsentVersion, plan ?? "yearly", plan === "monthly" ? 499 : 2500, "es"]);
+    assert.equal(session["metadata[renewal_consent_id]"], consent.values[0]);
+    assert.equal(session["subscription_data[metadata][renewal_consent_id]"], consent.values[0]);
+    assert.ok(state.queries.some((q) => q.values[0] === "cs_fixture" && q.values[1] === consent.values[0]));
   }
   for (const [language, locale] of [["fr", "fr"], ["pt-br", "pt-BR"], ["ar", "auto"], ["de", "de"], ["hy", "auto"], ["it", "it"], ["el", "el"], ["fa", "auto"]]) {
     reset();
@@ -91,9 +110,10 @@ try {
     assert.equal(state.requests.find((item) => item.path === "/checkout/sessions").values.locale, locale);
   }
   reset();
-  assert.equal((await checkout(request({ plan: "monthly", language: "fa", promotionCode: "FREE" }))).status, 200);
+  assert.equal((await checkout(request({ plan: "monthly", language: "fa", promotionCode: "FREE", acceptedRenewalVersion: undefined }))).status, 200);
   assert.equal(state.requests.find((r) => r.path === "/subscriptions").values["items[0][price]"], "price_month");
   assert.equal(state.requests.some((r) => r.path === "/checkout/sessions"), false);
+  assert.equal(state.queries.some((q) => q.sql.includes("subscription_renewal_consents")), false);
 
   for (const invalid of [null, "weekly", "price_attacker", { price: "price_attacker" }]) {
     reset();

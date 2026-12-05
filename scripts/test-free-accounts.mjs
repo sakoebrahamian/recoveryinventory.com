@@ -3,12 +3,14 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { createServer } from "vite";
+import { completeDeletionSql } from "./account-deletion.mjs";
 
 const sqlite = new DatabaseSync(":memory:");
 sqlite.exec(readFileSync("cloudflare-d1-setup.sql", "utf8"));
 sqlite.exec(readFileSync("cloudflare-d1-step4-setup.sql", "utf8"));
 sqlite.exec(readFileSync("cloudflare-d1-reflections-setup.sql", "utf8"));
 sqlite.exec(readFileSync("cloudflare-d1-terms-setup.sql", "utf8"));
+sqlite.exec(readFileSync("cloudflare-d1-privacy-setup.sql", "utf8"));
 class Statement {
   constructor(sql, args = []) { this.sql = sql; this.args = args; }
   bind(...args) { return new Statement(this.sql, args); }
@@ -122,6 +124,45 @@ try {
   const loginCode = sentEmails.at(-1).text.match(/^\d{6}$/m)[0];
   assert.equal((await verifyEmail(post(emailVerifyPath, { challengeId: (await login.json()).challengeId, code: loginCode }))).status, 200);
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS count FROM account_terms_acceptances WHERE user_id = ?").get(emailUser.user_id).count, 1);
+  const removal = await server.ssrLoadModule("/app/api/account/deletion/route.ts");
+  const removalUrl = "/api/account/deletion";
+  const closed = await create("DeletionFixture");
+  assert.equal((await removal.POST(post(removalUrl, { action: "request", confirmed: true }))).status, 401);
+  assert.equal((await removal.POST(post(removalUrl, { action: "request" }, closed.cookie))).status, 400);
+  sqlite.prepare("UPDATE sessions SET created_at = ? WHERE user_id = ?").run(now - 901, closed.id);
+  assert.equal((await removal.POST(post(removalUrl, { action: "request", confirmed: true }, closed.cookie))).status, 403);
+  sqlite.prepare("UPDATE sessions SET created_at = ? WHERE user_id = ?").run(now, closed.id);
+  async function requestDeletion() {
+    const response = await removal.POST(post(removalUrl, { action: "request", confirmed: true }, closed.cookie));
+    assert.equal(response.status, 200);
+    return (await response.json()).request.id;
+  }
+  const receipt = await requestDeletion();
+  const mailCount = sentEmails.length;
+  assert.equal(await requestDeletion(), receipt);
+  assert.equal(sentEmails.length, mailCount);
+  assert.equal(sentEmails.at(-1).subject, "New verified account deletion request");
+  assert.equal((await (await removal.GET(get(removalUrl, first.cookie))).json()).request, null);
+  assert.deepEqual(await (await removal.POST(post(removalUrl, { action: "check", receipt }))).json(), { status: "pending" });
+  assert.equal((await removal.POST(post(removalUrl, { action: "withdraw" }, closed.cookie))).status, 200);
+  assert.equal(sqlite.prepare(completeDeletionSql(receipt)).all().length, 0);
+  const finalReceipt = await requestDeletion();
+  assert.notEqual(receipt, finalReceipt);
+  assert.equal((await inventories.POST(post("/api/inventories", { type: "step10", date: date(0), payload: payload(date(0)) }, closed.cookie))).status, 200);
+  sqlite.prepare("UPDATE users SET subscription_status = 'active' WHERE id = ?").run(closed.id);
+  assert.equal(sqlite.prepare(completeDeletionSql(finalReceipt)).all().length, 0);
+  sqlite.prepare("UPDATE users SET subscription_status = 'canceled' WHERE id = ?").run(closed.id);
+  sqlite.prepare("INSERT INTO subscription_renewal_consents VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run("fixture", closed.id, "cs_fixture", "version", "yearly", 2500, "en", now);
+  assert.equal(sqlite.prepare(completeDeletionSql(finalReceipt)).all().length, 0);
+  sqlite.prepare("UPDATE subscription_renewal_consents SET accepted_at = ? WHERE id = 'fixture'").run(now - 1921);
+  assert.equal(sqlite.prepare(completeDeletionSql(finalReceipt)).all().length, 1);
+  assert.equal(sqlite.prepare(completeDeletionSql(finalReceipt)).all().length, 0);
+  assert.equal(sqlite.prepare("SELECT id FROM users WHERE id = ?").get(closed.id), undefined);
+  assert.equal(sqlite.prepare("SELECT id FROM inventories WHERE user_id = ?").get(closed.id), undefined);
+  assert.equal(readAcceptance(closed.id), undefined);
+  assert.equal(sqlite.prepare("SELECT user_id FROM subscription_renewal_consents WHERE id = 'fixture'").get().user_id, null);
+  assert.equal((await me.GET(get("/api/account/me", closed.cookie))).status, 401);
+  assert.deepEqual(await (await removal.POST(post(removalUrl, { action: "check", receipt: finalReceipt }))).json(), { status: "completed" });
   assert.equal((await inventories.GET(get(`/api/inventories?year=${year}`))).status, 401);
   assert.equal((await me.GET(get("/api/account/me", first.cookie))).status, 200);
   let account = await (await me.GET(get("/api/account/me", first.cookie))).json();
