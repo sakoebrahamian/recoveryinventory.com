@@ -144,6 +144,10 @@ class Statement {
       });
       return { meta: { changes: 1 } };
     }
+    if (query.startsWith("INSERT INTO account_terms_acceptances")) {
+      assert.ok(state.users.has(this.args[0]), "Terms acceptance belongs to the new user");
+      return { meta: { changes: 1 } };
+    }
     throw new Error(`Unhandled run query: ${query}`);
   }
 }
@@ -154,7 +158,9 @@ globalThis.__TEST_ENV__ = {
       return new Statement(sql);
     },
     async batch(statements) {
-      return Promise.all(statements.map((statement) => statement.run()));
+      const results = [];
+      for (const statement of statements) results.push(await statement.run());
+      return results;
     },
   },
 };
@@ -194,6 +200,7 @@ try {
   const createRoute = await server.ssrLoadModule("/app/api/account/create/route.ts");
   const recoverRoute = await server.ssrLoadModule("/app/api/account/recover/route.ts");
   const { validatePassword, validateUsername, hashPassword } = await server.ssrLoadModule("/lib/password-auth.ts");
+  const { signupTermsVersion } = await server.ssrLoadModule("/lib/signup-terms.ts");
 
   assert.equal(validatePassword("123456789").error, "Use at least 10 characters for your password.");
   assert.equal(validatePassword("!River2026").value, "!River2026");
@@ -287,7 +294,7 @@ try {
 
   response = await createRoute.POST(postRequest(
     "http://test/api/account/create",
-    { alias: "New Moon", username: "@New Moon🌙", password: "MoonRise2026!", language: "fa" },
+    { alias: "New Moon", username: "@New Moon🌙", password: "MoonRise2026!", language: "fa", acceptedTermsVersion: signupTermsVersion },
   ));
   assert.equal(response.status, 201);
   const created = await response.json();
@@ -306,7 +313,7 @@ try {
   const { emailCopy } = await server.ssrLoadModule("/lib/email-auth.ts");
   for (const language of ["fr", "pt-BR", "ar", "de", "hy", "it", "el"]) {
     const username = `locale-${language}`;
-    const response = await createRoute.POST(postRequest("http://test/api/account/create", { alias: "Locale fixture", username, password: "Test-only-resilient-93!", language }));
+    const response = await createRoute.POST(postRequest("http://test/api/account/create", { alias: "Locale fixture", username, password: "Test-only-resilient-93!", language, acceptedTermsVersion: signupTermsVersion }));
     assert.equal(response.status, 201);
     const row = [...state.passwords.values()].find(row => row.username === username.toLowerCase());
     assert.equal(state.users.get(row.user_id).preferred_language, language);

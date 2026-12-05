@@ -44,6 +44,7 @@ try {
     "cloudflare-d1-email-setup.sql",
     "cloudflare-d1-step4-setup.sql",
     "cloudflare-d1-password-setup.sql",
+    "cloudflare-d1-terms-setup.sql",
     "cloudflare-d1-analytics-setup.sql",
     "cloudflare-d1-inventory-guide-setup.sql",
     "cloudflare-d1-reflections-setup.sql",

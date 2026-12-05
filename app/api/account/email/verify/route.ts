@@ -1,7 +1,9 @@
 import { env } from "cloudflare:workers";
-import { createSession, getAccount, jsonError } from "@/lib/auth";
+import { createSession, getAccount, jsonError, signupTermsAcceptance } from "@/lib/auth";
 import { hashEmailCode, type EmailPurpose } from "@/lib/email-auth";
+import { supportedLanguage } from "@/lib/languages";
 import { randomToken, sha256 } from "@/lib/server-crypto";
+import { signupTermsRequired, signupTermsVersion } from "@/lib/signup-terms";
 
 type ChallengeRow = {
   id: string;
@@ -18,7 +20,7 @@ type ChallengeRow = {
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json() as { challengeId?: unknown; code?: unknown };
+    const body = await request.json() as { challengeId?: unknown; code?: unknown; acceptedTermsVersion?: unknown; language?: unknown };
     const challengeId = typeof body.challengeId === "string" ? body.challengeId.trim() : "";
     const code = typeof body.code === "string" ? body.code.replace(/\D/g, "") : "";
     if (!challengeId || !/^\d{6}$/.test(code)) {
@@ -33,6 +35,10 @@ export async function POST(request: Request) {
     const now = Math.floor(Date.now() / 1000);
     if (!challenge || challenge.consumed_at || challenge.expires_at <= now || challenge.attempts >= 5) {
       return Response.json({ error: "This code is no longer valid. Request a new one." }, { status: 401 });
+    }
+    const signupLanguage = challenge.purpose === "signup" ? supportedLanguage(body.language) : null;
+    if (challenge.purpose === "signup" && (body.acceptedTermsVersion !== signupTermsVersion || !signupLanguage)) {
+      return Response.json({ error: signupTermsRequired }, { status: 400 });
     }
 
     const codeHash = await hashEmailCode(challenge.id, code);
@@ -60,7 +66,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (challenge.purpose === "signup") {
+    if (signupLanguage) {
       const existing = await env.DB.prepare(
         "SELECT user_id FROM email_accounts WHERE email = ? LIMIT 1",
       ).bind(challenge.email).first<{ user_id: string }>();
@@ -86,6 +92,7 @@ export async function POST(request: Request) {
           `INSERT INTO email_accounts (user_id, email, verified_at, created_at, updated_at)
            VALUES (?, ?, ?, ?, ?)`,
         ).bind(userId, challenge.email, now, now, now),
+        signupTermsAcceptance(userId, signupLanguage, now),
       ]);
       const session = await createSession(userId);
       return Response.json(

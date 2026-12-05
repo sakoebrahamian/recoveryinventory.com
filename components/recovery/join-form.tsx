@@ -9,6 +9,8 @@ import { BillingTimeoutError, requestBilling } from "@/lib/billing-client";
 import { SubscriptionPlanPicker } from "./subscription-plans";
 import { isBillingPlan, type BillingPlan } from "@/lib/subscription-plans";
 import { isReflectionKind, type ReflectionKind } from "@/lib/reflection-journals";
+import { signupTermsRequired, signupTermsVersion } from "@/lib/signup-terms";
+import type { Language } from "@/lib/languages";
 
 type JoinMethod = "anonymous" | "email";
 
@@ -27,6 +29,7 @@ export function JoinForm() {
   const [maskedEmail, setMaskedEmail] = React.useState("");
   const [emailCode, setEmailCode] = React.useState("");
   const [emailVerified, setEmailVerified] = React.useState(false);
+  const [termsAcceptedLanguage, setTermsAcceptedLanguage] = React.useState<Language | null>(null);
   const [message, setMessage] = React.useState("");
   const [promotionCode, setPromotionCode] = React.useState("");
   const [billingError, setBillingError] = React.useState("");
@@ -34,6 +37,8 @@ export function JoinForm() {
   const [billingPlan, setBillingPlan] = React.useState<BillingPlan>("yearly");
   const [journal, setJournal] = React.useState<ReflectionKind | null>(null);
   const journalQuery = journal ? "tool=" + journal + "&lang=" + language : "";
+  const acceptedTermsVersion = termsAcceptedLanguage === language ? signupTermsVersion : undefined;
+  const termsRequiredText = t(signupTermsRequired, "پیش از ایجاد حساب، شرایط استفاده فعلی را بخوانید و بپذیرید.");
 
   React.useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -51,6 +56,7 @@ export function JoinForm() {
     setMessage("");
     setChallengeId("");
     setEmailCode("");
+    setTermsAcceptedLanguage(null);
   }
 
   async function createAnonymousAccount(event: React.FormEvent) {
@@ -65,10 +71,14 @@ export function JoinForm() {
       const response = await fetch("/api/account/create", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ alias, username, password, language }),
+        body: JSON.stringify({ alias, username, password, language, acceptedTermsVersion }),
       });
       const result = await response.json() as { recoveryCode?: string; error?: string };
-      if (!response.ok || !result.recoveryCode) throw new Error(translatePasswordError(t, result.error, "Could not create the account.", "حساب ایجاد نشد."));
+      if (!response.ok || !result.recoveryCode) {
+        throw new Error(result.error === signupTermsRequired
+          ? termsRequiredText
+          : translatePasswordError(t, result.error, "Could not create the account.", "حساب ایجاد نشد."));
+      }
       recordSiteAction("account_created");
       setRecoveryCode(result.recoveryCode);
     } catch (error) {
@@ -108,10 +118,12 @@ export function JoinForm() {
       const response = await fetch("/api/account/email/verify", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ challengeId, code: emailCode }),
+        body: JSON.stringify({ challengeId, code: emailCode, language, acceptedTermsVersion }),
       });
       const result = await response.json() as { error?: string };
-      if (!response.ok) throw new Error(t(result.error || "That code was not recognized.", "این کد شناخته نشد."));
+      if (!response.ok) throw new Error(result.error === signupTermsRequired
+        ? termsRequiredText
+        : t(result.error || "That code was not recognized.", "این کد شناخته نشد."));
       recordSiteAction("account_created");
       setEmailVerified(true);
       setMessage(t("Your email account is ready.", "حساب ایمیلی شما آماده است."));
@@ -183,6 +195,19 @@ export function JoinForm() {
   }
 
   const accountCreated = Boolean(recoveryCode || emailVerified);
+  const privacyLink = <a className="text-link" href={`/privacy?lang=${language}`} target="_blank" rel="noopener">{t("Privacy policy", "سیاست حریم خصوصی")}</a>;
+  const termsConfirmation = (
+    <div className="signup-terms">
+      <label className="confirmation-check">
+        <input type="checkbox" required checked={Boolean(acceptedTermsVersion)} onChange={(event) => setTermsAcceptedLanguage(event.target.checked ? language : null)} />
+        <span>{t("I agree to the Terms of Use.", "شرایط استفاده را می‌پذیرم.")}</span>
+      </label>
+      <p className="field-help">
+        <a className="text-link" href={`/terms?lang=${language}`} target="_blank" rel="noopener">{t("Terms of use", "شرایط استفاده")}</a>
+        {privacyLink}
+      </p>
+    </div>
+  );
 
   return (
     <div className="account-card dashboard-card">
@@ -228,6 +253,7 @@ export function JoinForm() {
               <label htmlFor="anonymous-password-confirmation">{t("Confirm password", "تکرار رمز عبور")}</label>
               <input id="anonymous-password-confirmation" className="form-input" type={showPassword ? "text" : "password"} value={passwordConfirmation} onChange={(event) => setPasswordConfirmation(event.target.value)} autoComplete="new-password" required />
             </div>
+            {termsConfirmation}
             {message && <p className="form-error" role="alert">{message}</p>}
             <button className="button button-primary button-full" type="submit" disabled={busy}>
               <KeyRound size={18} />{busy ? t("Creating…", "در حال ایجاد…") : t("Create anonymous account", "ایجاد حساب ناشناس")}
@@ -248,6 +274,7 @@ export function JoinForm() {
               <label htmlFor="join-email">{t("Email address", "آدرس ایمیل")}</label>
               <div className="input-with-icon"><Mail size={17} /><input id="join-email" className="form-input" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required /></div>
             </div>
+            <p className="field-help">{privacyLink}</p>
             {message && <p className="form-error" role="alert">{message}</p>}
             <button className="button button-primary button-full" type="submit" disabled={busy}>
               <Mail size={18} />{busy ? t("Sending…", "در حال ارسال…") : t("Send verification code", "ارسال کد تأیید")}
@@ -268,11 +295,12 @@ export function JoinForm() {
               <label htmlFor="join-email-code">{t("Six-digit verification code", "کد تأیید شش‌رقمی")}</label>
               <input id="join-email-code" className="form-input email-code-input" value={emailCode} onChange={(event) => setEmailCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required dir="ltr" />
             </div>
+            {termsConfirmation}
             {message && <p className={message.includes("sent") || message.includes("Enviamos") || message.includes("فرستادیم") ? "form-success" : "form-error"} role="status">{message}</p>}
             <button className="button button-primary button-full" type="submit" disabled={busy || emailCode.length !== 6}>
               <ShieldCheck size={18} />{busy ? t("Verifying…", "در حال تأیید…") : t("Verify and create account", "تأیید و ایجاد حساب")}
             </button>
-            <button className="text-button" type="button" onClick={() => { setChallengeId(""); setEmailCode(""); setMessage(""); }}><ArrowLeft size={15} />{t("Use a different email", "استفاده از ایمیل دیگر")}</button>
+            <button className="text-button" type="button" onClick={() => { setChallengeId(""); setEmailCode(""); setMessage(""); setTermsAcceptedLanguage(null); }}><ArrowLeft size={15} />{t("Use a different email", "استفاده از ایمیل دیگر")}</button>
           </form>
         </>
       )}

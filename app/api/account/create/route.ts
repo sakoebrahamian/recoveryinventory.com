@@ -1,14 +1,18 @@
 import { supportedLanguage } from "@/lib/languages";
 import { env } from "cloudflare:workers";
-import { createSession, jsonError } from "@/lib/auth";
+import { createSession, jsonError, signupTermsAcceptance } from "@/lib/auth";
 import { createRecoveryCode, sha256 } from "@/lib/server-crypto";
 import { hashPassword, validatePassword, validateUsername } from "@/lib/password-auth";
+import { signupTermsRequired, signupTermsVersion } from "@/lib/signup-terms";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json() as { alias?: unknown; language?: unknown; username?: unknown; password?: unknown };
+    const body = await request.json() as { alias?: unknown; language?: unknown; username?: unknown; password?: unknown; acceptedTermsVersion?: unknown };
     const alias = typeof body.alias === "string" ? body.alias.trim().replace(/[\u0000-\u001f]/g, "") : "";
-    const language = supportedLanguage(body.language) ?? "en";
+    const language = supportedLanguage(body.language);
+    if (body.acceptedTermsVersion !== signupTermsVersion || !language) {
+      return Response.json({ error: signupTermsRequired }, { status: 400 });
+    }
     if (alias.length < 2 || alias.length > 40) {
       return Response.json({ error: "Choose an alias between 2 and 40 characters." }, { status: 400 });
     }
@@ -52,6 +56,7 @@ export async function POST(request: Request) {
         now,
         now,
       ),
+      signupTermsAcceptance(userId, language, now),
     ]);
 
     const session = await createSession(userId);
