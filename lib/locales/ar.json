@@ -1,4 +1,10 @@
 {
+  "Account recovery": "استرداد الحساب",
+  "If you lose access to your account, use your saved recovery code or another sign-in method you set up. Support cannot restore access from an alias alone.": "إذا فقدت الوصول إلى حسابك، فاستخدم رمز الاسترداد الذي حفظته أو طريقة تسجيل دخول أخرى سبق أن أعددتها. لا يمكن للدعم استعادة الوصول بالاسم المستعار وحده.",
+  "Support messages": "رسائل الدعم",
+  "We use the details you provide in the contact form to respond. We send the subject and message text to OpenAI for translation and may send replies for translation. If you choose an email reply, we use the address you provide to send it.": "نستخدم المعلومات التي تقدّمها في نموذج الاتصال للرد عليك. نرسل عنوان الرسالة ونصها إلى OpenAI لترجمتهما، وقد نرسل الردود للترجمة أيضاً. إذا اخترت تلقّي الرد بالبريد الإلكتروني، نرسله إلى العنوان الذي تزودنا به.",
+  "Encrypted support threads and private reply links expire on the site after 30 days. Copies sent by email may be kept separately to handle your request. OpenAI may retain text sent for translation for abuse monitoring.": "تنتهي صلاحية محادثات الدعم المشفّرة وروابط الرد الخاصة على الموقع بعد 30 يوماً. قد نحتفظ بنسخ البريد الإلكتروني بشكل منفصل لمعالجة طلبك. وقد تحتفظ OpenAI بالنص المرسل للترجمة لرصد إساءة الاستخدام.",
+  "We send your subject and message to OpenAI for translation so we can answer in your language.": "نرسل عنوان رسالتك ونصها إلى OpenAI لترجمتهما حتى نتمكن من الرد بلغتك.",
   "After your paid period ends": "بعد انتهاء الفترة المدفوعة",
   "You can still read and export saved Step 10 entries. Paid features, including Step 4, the additional journals, and Serenity, become unavailable. Export any paid-journal material you want to keep before access ends.": "يظل بإمكانك قراءة إدخالات الخطوة 10 المحفوظة وتصديرها. تتوقف الميزات المدفوعة، ومنها الخطوة 4 واليوميات الإضافية وSerenity. صدّر أي يوميات مدفوعة تود الاحتفاظ بها قبل انتهاء الوصول.",
   "Account closure and suspension": "إغلاق الحساب وتعليقه",

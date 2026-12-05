@@ -306,9 +306,10 @@ Run `pnpm test:billing` and `node scripts/test-subscription-billing.mjs` before 
 ### Finalize the legal disclosures before publication
 
 - Confirm the public identity and contact details of the person or legal entity operating the service.
-- Confirm which privacy and consumer laws apply to the service and the data it handles. Review the legal bases and any conditions for sensitive data, regulator contacts, required notices and data rights, and the actual provider agreements and cross-border transfer arrangements.
+- The current marketing scope is the United States. Review the states where the service is available, including requirements for sensitive recovery information such as the [Washington My Health My Data Act](https://www.atg.wa.gov/protecting-washingtonians-personal-health-data-and-privacy). Review other countries’ privacy disclosures and transfer safeguards if the site begins targeting their residents or otherwise comes within their rules.
 - Review any choice of law, venue, warranties, liability cap or assignment language for the applicable markets. Use the copyright contact for ordinary reports. Confirm any formal [DMCA agent designation](https://www.copyright.gov/dmca-directory/) separately.
 - Verify the support deletion procedure, production renewal notices, backup and export schedule, and the AI provider's retention settings. Keep the disclosures aligned with those settings in all ten languages.
+- Review web contact messages as well as Serenity when checking OpenAI settings. Both send text to the Responses API with storage disabled for the response object. Verify the applicable abuse-monitoring and regional processing settings separately. On-site support threads expire after 30 days and are cleaned up when the site saves new contact threads. Copies in the support mailbox have their own retention schedule.
 
 ## Publish blog articles from Penny
 

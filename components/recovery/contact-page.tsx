@@ -113,7 +113,10 @@ export function ContactPage({ language }: { language: Language }) {
               <label htmlFor="contact-message">{t("Message", "پیام")}</label>
               <textarea id="contact-message" name="message" className="form-textarea" rows={6} maxLength={contactMessageLimit} dir="auto" required />
             </div>
-            <p className="contact-note">{t("OpenAI may translate messages and replies so we can answer in your language.", "ممکن است OpenAI پیام‌ها و پاسخ‌ها را ترجمه کند تا به زبان شما پاسخ دهیم.")}</p>
+            <p className="contact-note">
+              {t("We send your subject and message to OpenAI for translation so we can answer in your language.", "عنوان و متن پیام شما را برای ترجمه به OpenAI می‌فرستیم تا بتوانیم به زبان شما پاسخ دهیم.")}{" "}
+              <a href={`/privacy?lang=${language}#support-messages`}>{t("Privacy policy", "سیاست حریم خصوصی")}</a>
+            </p>
             <button className="button button-primary" type="submit" disabled={!method}>
               {sending ? t("Sending…", "در حال ارسال…") : t("Send message", "ارسال پیام")}
             </button>
