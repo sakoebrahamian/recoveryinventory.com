@@ -8,7 +8,9 @@ import { dateTimeFormat, languageLocale } from "@/lib/languages";
 
 export default function TermsPage() {
   const { language, t } = useLanguage();
-  const updated = dateTimeFormat(languageLocale(language, true), {
+  const locale = languageLocale(language, true);
+  const country = new Intl.DisplayNames(locale, { type: "region" }).of("US") ?? "United States";
+  const updated = dateTimeFormat(locale, {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
   }).format(new Date(signupTermsUpdatedOn));
   return (
@@ -54,7 +56,11 @@ export default function TermsPage() {
             <h2>{t("Copyright concerns", "مسائل حق نشر")}</h2>
             <p>{t("To report a copyright concern, email support@recoveryinventory.com with the page address, a description of the work, and a way to contact you.", "برای گزارش مسئله‌ای درباره حق نشر، نشانی صفحه، توضیحی درباره اثر و راه تماس خود را به support@recoveryinventory.com بفرستید.")}</p>
           </section>
-          <section><h2>{t("Contact", "تماس")}</h2><p>{t("Questions about these terms: support@recoveryinventory.com", "پرسش درباره این شرایط: support@recoveryinventory.com")}</p></section>
+          <section>
+            <h2>{t("Contact", "تماس")}</h2>
+            <p>{country}</p>
+            <p>{t("Questions about these terms: support@recoveryinventory.com", "پرسش درباره این شرایط: support@recoveryinventory.com")}</p>
+          </section>
         </div>
       </article>
       <SiteFooter />

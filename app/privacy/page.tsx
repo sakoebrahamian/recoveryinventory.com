@@ -9,7 +9,9 @@ import { dateTimeFormat, languageLocale } from "@/lib/languages";
 
 export default function PrivacyPage() {
   const { language, t } = useLanguage();
-  const updated = dateTimeFormat(languageLocale(language, true), {
+  const locale = languageLocale(language, true);
+  const country = new Intl.DisplayNames(locale, { type: "region" }).of("US") ?? "United States";
+  const updated = dateTimeFormat(locale, {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
   }).format(new Date("2026-12-04"));
   return (
@@ -55,7 +57,11 @@ export default function PrivacyPage() {
           </section>
           <section><h2>{t("Your choices", "انتخاب‌های شما")}</h2><p>{t("You may stay anonymous with username-and-password access and a separately saved recovery code, or add verified email access to the same account later. Adding either login method does not move or copy inventory; it keeps the same account and progress. You decide whether to share, print, or export an inventory.", "می‌توانید با ورود نام کاربری و رمز عبور و یک کد بازیابی جداگانه ذخیره‌شده ناشناس بمانید، یا بعداً ورود با ایمیل تأییدشده را به همان حساب اضافه کنید. افزودن هر روش ورود، ترازنامه را منتقل یا کپی نمی‌کند و همان حساب و پیشرفت را نگه می‌دارد. شما تصمیم می‌گیرید ترازنامه را به اشتراک بگذارید، چاپ یا صادر کنید.")}</p></section>
           <section><h2>{t("Security and limits", "امنیت و محدودیت‌ها")}</h2><p>{t("We use encryption in transit, encrypted inventory storage, salted password hashing, hashed recovery and verification codes, restricted session cookies, short code expiration, and attempt limits. No online service can promise absolute security. Anonymous members must copy or download their recovery code and keep it private as independent backup access.", "ما از رمزگذاری هنگام انتقال، ذخیره‌سازی رمزگذاری‌شده ترازنامه، هش امن رمز عبور با نمک، کدهای بازیابی و تأیید هش‌شده، کوکی‌های نشست محدود، زمان انقضای کوتاه کد و محدودیت تلاش استفاده می‌کنیم. هیچ سرویس آنلاین نمی‌تواند امنیت مطلق را تضمین کند. اعضای ناشناس باید کد بازیابی خود را کپی یا دانلود کرده و به‌عنوان دسترسی پشتیبان مستقل خصوصی نگه دارند.")}</p></section>
-          <section><h2>{t("Contact", "تماس")}</h2><p>{t("Privacy questions: support@recoveryinventory.com", "پرسش‌های مربوط به حریم خصوصی: support@recoveryinventory.com")}</p></section>
+          <section>
+            <h2>{t("Contact", "تماس")}</h2>
+            <p>{country}</p>
+            <p>{t("Privacy questions: support@recoveryinventory.com", "پرسش‌های مربوط به حریم خصوصی: support@recoveryinventory.com")}</p>
+          </section>
           <section>
             <h2>{t("Privacy rights and requests", "حقوق و درخواست‌های حریم خصوصی")}</h2>
             <p>{t("Depending on applicable law, you may request access, correction, deletion, a portable copy, or restrictions on use. You may also be able to object, withdraw consent, or complain to your data protection authority. Contact support@recoveryinventory.com for help exercising these rights.", "بسته به قانون قابل اجرا، ممکن است بتوانید دسترسی، اصلاح، حذف، نسخه قابل انتقال یا محدود کردن استفاده از اطلاعاتتان را درخواست کنید. همچنین ممکن است حق اعتراض، پس گرفتن رضایت یا شکایت به مرجع حریم خصوصی را داشته باشید. برای کمک در استفاده از این حقوق به support@recoveryinventory.com پیام بدهید.")}</p>
