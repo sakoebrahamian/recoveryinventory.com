@@ -10337,6 +10337,33 @@ html[dir="rtl"] .ri-learning-preview {
   color: var(--slate);
 }
 
+.public-learning-exercise ol {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.9rem;
+  padding-inline-start: 1.5rem;
+  list-style: decimal;
+}
+
+.public-learning-exercise ol li {
+  display: list-item;
+  font-size: 1rem;
+}
+
+.public-learning-exercise :is(ol, dl) {
+  overflow-wrap: anywhere;
+}
+
+.public-learning-exercise .public-learning-template-actions + p {
+  margin-top: 1rem;
+}
+
+.public-learning-exercise p a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 .public-learning-reflection {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

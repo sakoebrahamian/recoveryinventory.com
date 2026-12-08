@@ -14,13 +14,28 @@ export type LearningStage = {
 
 export type LearningInventoryTemplate = {
   title: string;
-  copyLabel: string;
-  copied: string;
-  copyUnavailable: string;
   exampleTitle: string;
   demoLabel: string;
   rows: { prompt: string; example: string }[];
 };
+
+export const learningTemplateLabels = expandLocalizedRecord({
+  en: {
+    copyLabel: "Copy template",
+    copied: "Template copied.",
+    copyUnavailable: "Select the questions and copy them manually.",
+  },
+  es: {
+    copyLabel: "Copiar plantilla",
+    copied: "Plantilla copiada.",
+    copyUnavailable: "Selecciona las preguntas y cópialas manualmente.",
+  },
+  fa: {
+    copyLabel: "کپی الگو",
+    copied: "الگو کپی شد.",
+    copyUnavailable: "پرسش‌ها را انتخاب و کپی کنید.",
+  },
+});
 
 export type LearningArticleCopy = {
   eyebrow: string;
@@ -154,9 +169,6 @@ export const publicLearningTopics: PublicLearningTopic[] = [
         lead: "A daily Step 10 inventory is a brief review of the day—not a trial and not a demand for perfection. Its purpose is to notice patterns while they are still fresh, take responsibility where it belongs, and keep helpful principles active in ordinary life.",
         inventoryTemplate: {
           title: "A short daily inventory you can copy",
-          copyLabel: "Copy template",
-          copied: "Template copied.",
-          copyUnavailable: "Select the questions and copy them manually.",
           exampleTitle: "Filled-in example",
           demoLabel: "Try the free Step 10 demo",
           rows: [
@@ -199,9 +211,6 @@ export const publicLearningTopics: PublicLearningTopic[] = [
         lead: "Un inventario diario del Paso 10 es una revisión breve del día, no un juicio ni una exigencia de perfección. Su propósito es observar los patrones mientras están recientes, asumir la responsabilidad que corresponde y mantener activos los principios útiles en la vida cotidiana.",
         inventoryTemplate: {
           title: "Una plantilla breve para tu inventario diario",
-          copyLabel: "Copiar plantilla",
-          copied: "Plantilla copiada.",
-          copyUnavailable: "Selecciona las preguntas y cópialas manualmente.",
           exampleTitle: "Ejemplo completado",
           demoLabel: "Probar gratis la demostración del Paso 10",
           rows: [
@@ -244,9 +253,6 @@ export const publicLearningTopics: PublicLearningTopic[] = [
         lead: "ترازنامه روزانه گام دهم مرور کوتاهی از روز است؛ نه محاکمه و نه درخواست کمال. هدف آن دیدن الگوها در زمانی است که هنوز تازه‌اند، پذیرفتن مسئولیت در جای درست و زنده نگه داشتن اصول مفید در زندگی روزمره است.",
         inventoryTemplate: {
           title: "یک الگوی کوتاه برای ترازنامه روزانه",
-          copyLabel: "کپی الگو",
-          copied: "الگو کپی شد.",
-          copyUnavailable: "پرسش‌ها را انتخاب و کپی کنید.",
           exampleTitle: "نمونهٔ تکمیل‌شده",
           demoLabel: "نسخه آزمایشی رایگان گام دهم را امتحان کنید",
           rows: [

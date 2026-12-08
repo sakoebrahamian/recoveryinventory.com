@@ -35,6 +35,8 @@ import { ComparisonLinks } from "./product-comparison-pages";
 import { comparisonUi } from "@/lib/product-comparisons";
 import { step10AppCopy, step10AppRoutes } from "@/lib/step10-app-content";
 import { reflectionLabels, reflectionText } from "@/lib/reflection-copy";
+import { learningPracticeCopy, weeklyReviewArticleHref } from "@/lib/learning-practice";
+import { LearningPracticeSection } from "./learning-practice-section";
 
 const articleUi: Record<Language, {
   back: string;
@@ -182,6 +184,7 @@ export function PublicLearningArticlePage({
   const dir = isRtlLanguage(language) ? "rtl" : "ltr";
   const t = (english: string, farsi: string) => translateForLanguage(language, english, farsi);
   const relatedTopics = publicLearningTopics.filter((candidate) => candidate.id !== topic.id);
+  const practice = learningPracticeCopy[language];
 
   return (
     <main className="inner-page public-learning-page" lang={language} dir={dir}>
@@ -200,6 +203,9 @@ export function PublicLearningArticlePage({
 
         <div className="public-learning-article-layout">
           <div className="public-learning-article-body">
+            {topic.id === "step4" && (
+              <LearningPracticeSection id="what-is-a-moral-inventory" copy={practice.moralInventory} language={language} />
+            )}
             {copy.inventoryTemplate && (
               <Step10InventoryTemplate template={copy.inventoryTemplate} language={language} />
             )}
@@ -229,6 +235,17 @@ export function PublicLearningArticlePage({
               </div>
             </section>
 
+            {topic.id === "step4" && (
+              <>
+                <LearningPracticeSection id="step-4-personal-inventory-worksheet" copy={practice.personalWorksheet} language={language} />
+                <LearningPracticeSection id="step-4-resentment-inventory" copy={practice.resentment} language={language} />
+              </>
+            )}
+            {topic.id === "step10" && (
+              <LearningPracticeSection id="step-10-weekly-review" copy={practice.weeklyReview} language={language}>
+                <p><a href={weeklyReviewArticleHref}>{practice.weeklyArticleLink}</a></p>
+              </LearningPracticeSection>
+            )}
             <section className="public-learning-practice">
               <h2>{copy.practiceTitle}</h2>
               <ul>{copy.practices.map((practice) => <li key={practice}><Check size={17} />{practice}</li>)}</ul>
@@ -275,9 +292,9 @@ export function PublicLearningArticlePage({
 }
 
 const fellowshipLinks = [
-  { name: "Alcoholics Anonymous (AA)", meetings: "https://www.aa.org/find-aa", literature: "https://www.aa.org/resources/literature" },
-  { name: "Narcotics Anonymous (NA)", meetings: "https://na.org/meetingsearch/", literature: "https://na.org/literature/" },
-  { name: "Al-Anon Family Groups", meetings: "https://al-anon.org/al-anon-meetings/", literature: "https://al-anon.org/for-members/members-resources/literature/" },
+  { name: "alcoholFellowship", meetings: "https://www.aa.org/find-aa", literature: "https://www.aa.org/resources/literature" },
+  { name: "drugFellowship", meetings: "https://na.org/meetingsearch/", literature: "https://na.org/literature/" },
+  { name: "familyFellowship", meetings: "https://al-anon.org/al-anon-meetings/", literature: "https://al-anon.org/for-members/members-resources/literature/" },
 ] as const;
 
 function ReflectionLearningPage({ language, topic }: { language: Language; topic: Extract<PublicLearningTopic, { compact: true }> }) {
@@ -300,6 +317,12 @@ function ReflectionLearningPage({ language, topic }: { language: Language; topic
         </header>
         {labels ? (
           <div className="ri-learning-journal-body">
+            {topic.id === "step89" && (
+              <LearningPracticeSection id="amends-list" copy={learningPracticeCopy[language].amends} language={language} />
+            )}
+            {topic.id === "step11" && (
+              <LearningPracticeSection id="morning-one-minute" copy={learningPracticeCopy[language].morning} language={language} />
+            )}
             <section className="public-learning-reflection"><Sparkles size={24} aria-hidden="true" />
               <div><h2>{t("Reflection prompt", "پرسش برای تأمل")}</h2><p>{reflectionText(language, labels.prompt)}</p></div>
             </section>
@@ -314,7 +337,7 @@ function ReflectionLearningPage({ language, topic }: { language: Language; topic
           <div className="public-learning-card-grid ri-fellowship-grid">
             {fellowshipLinks.map((fellowship) => (
               <section className="public-learning-card" key={fellowship.name}>
-                <h2 dir="auto">{fellowship.name}</h2>
+                <h2 dir="auto">{reflectionText(language, fellowship.name)}</h2>
                 <a href={fellowship.meetings} referrerPolicy="no-referrer">{reflectionText(language, "findMeetings")}<ExternalLink size={16} aria-hidden="true" /></a>
                 <a href={fellowship.literature} referrerPolicy="no-referrer">{reflectionText(language, "officialLiterature")}<ExternalLink size={16} aria-hidden="true" /></a>
               </section>
