@@ -4,7 +4,7 @@ import { subscriptionPricing } from "@/lib/subscription-plans";
 export function GET() {
   const content = `# Recovery Inventory
 
-> A private web journal for members of AA, NA, and other twelve-step fellowships, with Step 10 daily inventories, Step 4 workbooks, pattern analytics, and selected reports for sponsor conversations.
+> A private web journal for people who practice twelve-step recovery, with Step 10 daily inventories, Step 4 workbooks, pattern analytics, and selected reports for sponsor conversations.
 
 ## Product facts
 
@@ -42,7 +42,7 @@ export function GET() {
 - [Spanish learning center](${SITE_URL}/es/learn)
 - [Farsi learning center](${SITE_URL}/fa/learn)
 
-Recovery Inventory is independent and is not affiliated with or endorsed by AA, NA, AAWS, or NAWS. It supports reflection alongside meetings, sponsorship, and fellowship literature. It is not treatment or a substitute for professional care.
+Recovery Inventory is independent of twelve-step fellowships and their service organizations. It supports reflection alongside meetings, sponsorship, and fellowship literature. It is not treatment or a substitute for professional care.
 
 Content reviewed: November 19, 2026. Live pricing and terms are authoritative.
 `;

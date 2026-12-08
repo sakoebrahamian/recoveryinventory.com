@@ -112,10 +112,17 @@ export const blogCategories = cache(async () => {
   return categories;
 });
 
+function independentBlogWording(text: string) {
+  return text.replace(
+    /Recovery Inventory is an independent tool(?:\.\s+It is|,)\s+not affiliated with or endorsed by AA, NA, AAWS, or NAWS\./g,
+    "Recovery Inventory is an independent tool.",
+  );
+}
+
 function plaintext(html: string) {
   // Strip markup first, then decode entities as text for React and metadata.
   const escaped = sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} });
-  return escaped.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  return independentBlogWording(escaped.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ")).trim();
 }
 
 function utcDate(value: string) {
@@ -145,6 +152,7 @@ export function safeBlogHtml(html: string) {
     allowedSchemes: ["https", "http", "mailto"],
     allowedSchemesByTag: { img: ["https"] },
     allowProtocolRelative: false,
+    textFilter: independentBlogWording,
     transformTags: {
       h1: "h2",
       img: (_tag, attributes) => ({

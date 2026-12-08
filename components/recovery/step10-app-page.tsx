@@ -21,6 +21,10 @@ export function Step10AppPage({ language }: { language: Language }) {
       <section><h2>{copy.questionsTitle}</h2><p>{copy.questions}</p></section>
       <section><h2>{copy.historyTitle}</h2><p>{copy.history}</p></section>
       {template && <Step10InventoryTemplate language={language} template={template} />}
+      <section id="evening-version" aria-labelledby="evening-version-title">
+        <h2 id="evening-version-title">{copy.eveningTitle}</h2>
+        <p>{copy.evening}</p>
+      </section>
       <section><h2>{copy.freeTitle}</h2><p>{copy.free}</p><a className="button button-primary" href={`/join?lang=${language}`}>{copy.join}</a></section>
       <section><h2>{copy.scopeTitle}</h2><p>{copy.scope}</p></section>
       <nav className="step10-app-actions" aria-label={copy.guide}><a href={learningTopicPath(language,"step-10-daily-inventory")}>{copy.guide}</a><a href={learningTopicPath(language,"step-4-personal-inventory")}>{copy.related}</a></nav>

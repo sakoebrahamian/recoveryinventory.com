@@ -1,9 +1,7 @@
-"use client";
-
-import { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check } from "lucide-react";
 import type { Language } from "@/lib/inventory";
-import type { LearningInventoryTemplate } from "@/lib/public-learning";
+import { learningTemplateLabels, type LearningInventoryTemplate } from "@/lib/public-learning";
+import { CopyLearningTemplate } from "./copy-learning-template";
 
 export function Step10InventoryTemplate({
   template,
@@ -12,18 +10,6 @@ export function Step10InventoryTemplate({
   template: LearningInventoryTemplate;
   language: Language;
 }) {
-  const [message, setMessage] = useState("");
-
-  async function copyTemplate() {
-    const text = template.rows.map(({ prompt }) => prompt).join("\n\n");
-    try {
-      await navigator.clipboard.writeText(text);
-      setMessage(template.copied);
-    } catch {
-      setMessage(template.copyUnavailable);
-    }
-  }
-
   return (
     <section className="public-learning-practice public-learning-template" aria-labelledby="step10-template-title">
       <h2 id="step10-template-title">{template.title}</h2>
@@ -32,12 +18,10 @@ export function Step10InventoryTemplate({
           <li key={prompt}><Check size={17} aria-hidden="true" />{prompt}</li>
         ))}
       </ul>
-      <div className="public-learning-template-actions">
-        <button className="button button-outline" type="button" onClick={copyTemplate}>
-          <Copy size={17} aria-hidden="true" />{template.copyLabel}
-        </button>
-        <span role="status">{message}</span>
-      </div>
+      <CopyLearningTemplate
+        text={template.rows.map(({ prompt }) => prompt).join("\n\n")}
+        labels={learningTemplateLabels[language]}
+      />
 
       <h3>{template.exampleTitle}</h3>
       <dl>
