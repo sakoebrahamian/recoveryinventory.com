@@ -5,6 +5,7 @@ export type LearningPractice = {
   intro: string[];
   prompts?: string[];
   steps?: string[];
+  exampleTitle?: string;
   example?: [label: string, answer: string][];
   closing?: string;
 };
@@ -61,17 +62,21 @@ export const learningPracticeCopy = expandLocalizedRecord<LearningPracticePages>
     resentment: {
       title: "A resentment inventory you can work one line at a time",
       intro: [
-        "Use the worksheet above for one resentment you’re still carrying. Focus on what you expected, what holding on has cost you, and the action you can take now.",
+        "Choose one resentment you’re still carrying. These prompts help you see what it costs you now and what you can do about it.",
       ],
       prompts: [
         "What did I expect, and where did that expectation come from?",
-        "How has this affected my plans, relationships, or peace of mind?",
+        "When do I replay what happened, and how much of my time or attention does it take?",
+        "What have I avoided or put off because I’m still holding on to it?",
+        "How has holding on changed the way I treat this person or others?",
         "What part is mine to own, and what is one safe action I can take?",
       ],
+      exampleTitle: "Fictional example of a resentment line",
       example: [
         ["What happened", "A friend canceled dinner twice on the day we were supposed to meet."],
         ["What I expected", "I expected the plan to hold or my friend to suggest another date."],
         ["What I did", "I said it was fine both times and stopped inviting them."],
+        ["What holding on cost me", "I spent time rereading the messages and hesitated to make plans with other friends."],
         ["One next action", "Tell my friend how the last-minute change affected me, and ask if they’d like to reschedule."],
       ],
       closing: "If the situation involves trauma, abuse, danger, or legal concerns, pause and talk it through with your sponsor and a qualified professional.",
@@ -106,6 +111,7 @@ export const learningPracticeCopy = expandLocalizedRecord<LearningPracticePages>
         "Could making contact or taking this action cause further harm?",
         "What is my sponsor’s guidance, and when, if appropriate, should I act?",
       ],
+      exampleTitle: "Fictional example of an amends plan",
       example: [
         ["Who was affected", "A former housemate."],
         ["What I did", "I twice returned their car without refueling or warning them."],
@@ -167,17 +173,21 @@ export const learningPracticeCopy = expandLocalizedRecord<LearningPracticePages>
     resentment: {
       title: "Un inventario de resentimientos, línea por línea",
       intro: [
-        "Usa la hoja anterior para un resentimiento que todavía llevas contigo. Fíjate en lo que esperabas, en cómo te ha afectado seguir aferrándote a él y en lo que puedes hacer ahora.",
+        "Elige un resentimiento que todavía llevas contigo. Estas preguntas te ayudan a ver lo que te cuesta hoy y lo que puedes hacer al respecto.",
       ],
       prompts: [
         "¿Qué esperaba y de dónde venía esa expectativa?",
-        "¿Cómo ha afectado esto a mis planes, relaciones o tranquilidad?",
+        "¿Cuándo vuelvo a repasar lo ocurrido y cuánto tiempo o atención me ocupa?",
+        "¿Qué he evitado o pospuesto por seguir aferrándome a este resentimiento?",
+        "¿Cómo ha cambiado este resentimiento mi manera de tratar a esa persona o a otras?",
         "¿Qué parte me toca asumir y qué acción segura puedo tomar?",
       ],
+      exampleTitle: "Ejemplo ficticio de una entrada en el inventario de resentimientos",
       example: [
         ["Lo que pasó", "Una amistad canceló la cena dos veces el mismo día en que habíamos quedado."],
         ["Lo que esperaba", "Esperaba que se mantuviera el plan o que me propusiera otra fecha."],
         ["Lo que hice", "Dije las dos veces que no pasaba nada y dejé de invitar a esa persona."],
+        ["Lo que me costó seguir aferrándome", "Dediqué tiempo a releer los mensajes y dudé a la hora de hacer planes con otras amistades."],
         ["Próxima acción", "Contarle cómo me afectó el cambio de última hora y preguntarle si quiere quedar otro día."],
       ],
       closing: "Si hay trauma, abuso, peligro o asuntos legales, haz una pausa y habla con tu padrino o madrina y con un profesional cualificado.",
@@ -212,6 +222,7 @@ export const learningPracticeCopy = expandLocalizedRecord<LearningPracticePages>
         "¿Podría causar más daño al comunicarme o al tomar esta medida?",
         "¿Qué me aconsejó mi padrino o madrina y cuándo sería apropiado actuar?",
       ],
+      exampleTitle: "Ejemplo ficticio de un plan de enmiendas",
       example: [
         ["Quién se vio afectado", "Una persona con la que antes compartía casa."],
         ["Lo que hice", "Devolví su auto dos veces sin poner gasolina ni avisar."],
@@ -273,17 +284,21 @@ export const learningPracticeCopy = expandLocalizedRecord<LearningPracticePages>
     resentment: {
       title: "ترازنامه رنجش‌ها، خط‌به‌خط",
       intro: [
-        "کاربرگ بالا را برای یک رنجش که هنوز همراهتان است به کار ببرید. به آنچه انتظار داشتید، هزینه‌ای که ماندن در رنجش برایتان داشته و کاری که اکنون می‌توانید انجام دهید توجه کنید.",
+        "رنجشی را انتخاب کنید که هنوز همراهتان است. این پرسش‌ها کمک می‌کنند ببینید این رنجش اکنون چه هزینه‌ای برایتان دارد و چه کاری می‌توانید درباره‌اش انجام دهید.",
       ],
       prompts: [
         "چه انتظاری داشتم و این انتظار از کجا می‌آمد؟",
-        "این موضوع چه اثری بر برنامه‌ها، روابط یا آرامش من گذاشته است؟",
+        "چه وقت‌هایی اتفاقی را که افتاده در ذهنم مرور می‌کنم و این کار چقدر وقت یا توجه مرا می‌گیرد؟",
+        "به خاطر این رنجش از چه کاری دوری کرده‌ام یا چه کاری را عقب انداخته‌ام؟",
+        "نگه داشتن این رنجش رفتارم را با آن فرد یا دیگران چطور تغییر داده است؟",
         "چه بخشی به من مربوط است و چه اقدام امنی می‌توانم انجام دهم؟",
       ],
+      exampleTitle: "نمونه فرضی یک مورد در ترازنامه رنجش‌ها",
       example: [
         ["آنچه اتفاق افتاد", "دوستم دو بار در همان روزی که قرار شام داشتیم آن را لغو کرد."],
         ["انتظار من", "انتظار داشتم قرار پابرجا بماند یا دوستم روز دیگری پیشنهاد کند."],
         ["کاری که کردم", "هر دو بار گفتم اشکالی ندارد، ولی بعد دیگر دعوتش نکردم."],
+        ["هزینه نگه داشتن رنجش", "وقت گذاشتم و پیام‌ها را دوباره خواندم. برای قرار گذاشتن با دوستان دیگرم هم تردید داشتم."],
         ["اقدام بعدی", "به دوستم بگویم تغییر لحظه آخر چه اثری بر من گذاشت و بپرسم آیا می‌خواهد برای روز دیگری قرار بگذاریم."],
       ],
       closing: "اگر موقعیت با آسیب روانی، سوءاستفاده، خطر یا نگرانی حقوقی همراه است، مکث کنید و با راهنمای خود و یک متخصص واجد صلاحیت صحبت کنید.",
@@ -318,6 +333,7 @@ export const learningPracticeCopy = expandLocalizedRecord<LearningPracticePages>
         "آیا تماس یا انجام این کار ممکن است آسیب بیشتری ایجاد کند؟",
         "راهنمایم چه پیشنهادی دارد و اگر اقدام مناسب است، چه زمانی آن را انجام دهم؟",
       ],
+      exampleTitle: "نمونه فرضی یک برنامه جبران",
       example: [
         ["فردی که تحت‌تأثیر قرار گرفت", "هم‌خانه سابقم."],
         ["کاری که کردم", "دو بار ماشینش را بدون بنزین زدن و بدون اطلاع دادن پس دادم."],
