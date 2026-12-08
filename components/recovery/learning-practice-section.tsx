@@ -31,7 +31,7 @@ export function LearningPracticeSection({
       )}
       {copy.example && (
         <>
-          <h3>{reflectionText(language, "fictionalExample")}</h3>
+          <h3>{copy.exampleTitle ?? reflectionText(language, "fictionalExample")}</h3>
           <dl>
             {copy.example.map(([label, answer]) => (
               <div key={label}>
