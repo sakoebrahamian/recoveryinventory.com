@@ -101,7 +101,7 @@
   "Practiced share over time": "«Կիրառել եմ» պատասխանների բաժինը ժամանակի ընթացքում",
   "Each dot is one saved day. The line is the 7-day average, so one hard day doesn’t hide the overall direction.": "Յուրաքանչյուր կետ մեկ պահպանված օր է։ Գիծը 7-օրյա միջինն է, որպեսզի մեկ դժվար օրը չթաքցնի ընդհանուր ուղղությունը։",
   "Latest 7-day average": "Վերջին 7-օրյա միջինը",
-  "Practiced share for {count} saved days. Latest 7-day average: {average}.": "«Կիրառել եմ» պատասխանների բաժինը {count} պահպանված օրերի համար։ Վերջին 7-օրյա միջինը՝ {average}։",
+  "{scored} of {saved} saved days include scored answers.": "Պահված {saved} օրերից {scored}-ը պարունակում են հաշվարկում ներառված պատասխաններ։",
   "{date}: {rate}% Practiced ({practiced} of {answered} answers)": "{date}՝ {rate}% կիրառել եմ ({practiced}՝ {answered} պատասխանից)",
   "No Practiced or Needs attention answers": "«Կիրառել եմ» կամ «Ուշադրության կարիք ունի» պատասխաններ չկան",
   "Read what you wrote": "Կարդալ ձեր գրածը",

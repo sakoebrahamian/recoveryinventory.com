@@ -101,7 +101,7 @@
   "Practiced share over time": "Anteil „Gelebt“ im Zeitverlauf",
   "Each dot is one saved day. The line is the 7-day average, so one hard day doesn’t hide the overall direction.": "Jeder Punkt ist ein gespeicherter Tag. Die Linie ist der 7-Tage-Durchschnitt, damit ein schwerer Tag die Gesamtrichtung nicht verdeckt.",
   "Latest 7-day average": "Letzter 7-Tage-Durchschnitt",
-  "Practiced share for {count} saved days. Latest 7-day average: {average}.": "Anteil „Gelebt“ für {count} gespeicherte Tage. Letzter 7-Tage-Durchschnitt: {average}.",
+  "{scored} of {saved} saved days include scored answers.": "An {scored} von {saved} gespeicherten Tagen gab es auswertbare Antworten.",
   "{date}: {rate}% Practiced ({practiced} of {answered} answers)": "{date}: {rate} % gelebt ({practiced} von {answered} Antworten)",
   "No Practiced or Needs attention answers": "Keine Antworten mit „Gelebt“ oder „Braucht Aufmerksamkeit“",
   "Read what you wrote": "Lies, was du geschrieben hast",

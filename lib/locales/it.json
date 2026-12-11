@@ -101,7 +101,7 @@
   "Practiced share over time": "Quota di Messo in pratica nel tempo",
   "Each dot is one saved day. The line is the 7-day average, so one hard day doesn’t hide the overall direction.": "Ogni punto è un giorno salvato. La linea è la media di 7 giorni, così una giornata difficile non nasconde la direzione generale.",
   "Latest 7-day average": "Ultima media di 7 giorni",
-  "Practiced share for {count} saved days. Latest 7-day average: {average}.": "Quota di Messo in pratica su {count} giorni salvati. Ultima media di 7 giorni: {average}.",
+  "{scored} of {saved} saved days include scored answers.": "Su {saved} giorni salvati, {scored} includono risposte considerate nel calcolo.",
   "{date}: {rate}% Practiced ({practiced} of {answered} answers)": "{date}: {rate}% messo in pratica ({practiced} risposte su {answered})",
   "No Practiced or Needs attention answers": "Nessuna risposta «Messo in pratica» o «Richiede attenzione»",
   "Read what you wrote": "Leggi ciò che hai scritto",

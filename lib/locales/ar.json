@@ -101,7 +101,7 @@
   "Practiced share over time": "نسبة «مارسته» عبر الوقت",
   "Each dot is one saved day. The line is the 7-day average, so one hard day doesn’t hide the overall direction.": "كل نقطة يوم محفوظ. الخط هو متوسط 7 أيام، حتى لا يخفي يوم صعب الاتجاه العام.",
   "Latest 7-day average": "أحدث متوسط لـ 7 أيام",
-  "Practiced share for {count} saved days. Latest 7-day average: {average}.": "نسبة «مارسته» في {count} يومًا محفوظًا. أحدث متوسط لـ 7 أيام: {average}.",
+  "{scored} of {saved} saved days include scored answers.": "من أصل {saved} يومًا محفوظًا، هناك {scored} يومًا تتضمن إجابات تدخل في الحساب.",
   "{date}: {rate}% Practiced ({practiced} of {answered} answers)": "{date}: {rate}% مارسته ({practiced} من {answered} إجابة)",
   "No Practiced or Needs attention answers": "لا توجد إجابات «مارسته» أو «يحتاج إلى انتباه»",
   "Read what you wrote": "اقرأ ما كتبته",

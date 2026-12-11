@@ -39,7 +39,7 @@ export function SiteHeader({
   }, [contextLanguage, languageOverride, setLanguage]);
 
   return (
-    <header className={`site-header${transparent ? " is-transparent" : ""}`}>
+    <header data-page-language={languageOverride} className={`site-header${transparent ? " is-transparent" : ""}`}>
       <div className="site-header-inner">
         <BrandMark />
         <nav className="desktop-nav" aria-label={t("Primary navigation", "ناوبری اصلی")}>

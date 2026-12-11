@@ -37,7 +37,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = React.useState(false);
   const [languageError, setLanguageError] = React.useState(false);
   const request = React.useRef(0);
-  const setLanguage = React.useCallback(async (next: Language) => {
+  const setLanguage = React.useCallback(async (next: Language, remember = true) => {
     const currentRequest = ++request.current;
     setLoading(true);
     setLanguageError(false);
@@ -50,6 +50,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setCurrentLanguage(next);
     setReady(true);
     setLoading(false);
+    if (!remember) return;
     try {
       window.localStorage.setItem(languagePreferenceKey, next);
     } catch {
@@ -60,19 +61,23 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     const timer = window.setTimeout(() => {
       const { pathname, search } = window.location;
-      const requested = supportedLanguage(pathname.split("/")[1]) ?? supportedLanguage(new URLSearchParams(search).get("lang"));
+      const fixedLanguage = supportedLanguage(document.querySelector("header[data-page-language]")?.getAttribute("data-page-language"));
+      const requested = fixedLanguage ?? supportedLanguage(pathname.split("/")[1]) ?? supportedLanguage(new URLSearchParams(search).get("lang"));
 
       if (requested) void setLanguage(requested).catch(() => {});
       else {
         const stored = readStoredLanguage();
-        if (stored) void setLanguage(stored).catch(() => {});
+        if (stored) void setLanguage(stored, false).catch(() => {});
         else setReady(true);
       }
     }, 0);
 
     function syncStoredLanguage(event: StorageEvent) {
       if (event.key === languagePreferenceKey || event.key === null) {
-        void setLanguage(readStoredLanguage() ?? "en").catch(() => {});
+        // A translated URL stays in its own language. An open article or contact
+        // page must never undo the language someone picked in another tab.
+        if (document.querySelector("header[data-page-language]")) return;
+        void setLanguage(readStoredLanguage() ?? "en", false).catch(() => {});
       }
     }
 
