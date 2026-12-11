@@ -41,7 +41,13 @@ class Statement {
     return this;
   }
 
+  async all() {
+    if (this.sql.startsWith("SELECT entry_date FROM inventories")) return { results: state.inventories.filter(item => item.user_id === this.args[0] && item.type === "step10" && item.entry_date <= this.args[1]).sort((a,b) => b.entry_date.localeCompare(a.entry_date)).slice(0,30) };
+    throw new Error(this.sql);
+  }
+
   async first() {
+    if (this.sql.startsWith("SELECT time_zone FROM trial_calendars")) return null;
     const query = this.sql;
     if (query === "SELECT COUNT(*) AS count FROM inventories WHERE user_id = ? AND type = 'step10'") {
       return { count: state.inventories.filter((item) => item.user_id === this.args[0] && item.type === "step10").length };
@@ -145,6 +151,7 @@ class Statement {
       });
       return { meta: { changes: 1 } };
     }
+    if (query.startsWith("INSERT INTO trial_calendars")) return { meta: { changes: 1 } };
     if (query.startsWith("INSERT INTO account_terms_acceptances")) {
       assert.ok(state.users.has(this.args[0]), "Terms acceptance belongs to the new user");
       return { meta: { changes: 1 } };

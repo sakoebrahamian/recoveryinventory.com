@@ -34,10 +34,10 @@ function useMarketingChoice() {
   return { choice, ready, blocked, choose, pathname };
 }
 
-export function MarketingAnalyticsNotice() {
+export function MarketingAnalyticsNotice({ home = false }: { home?: boolean }) {
   const { t } = useLanguage();
   const { choice, ready, blocked, choose, pathname } = useMarketingChoice();
-  if (!ready || blocked || choice !== null || !pathname || !marketingPath(pathname) || pathname === "/privacy") return null;
+  if ((pathname === "/") !== home || !ready || blocked || choice !== null || !pathname || !marketingPath(pathname) || pathname === "/privacy") return null;
   return <aside className="marketing-analytics-notice" aria-label={t("Optional website analytics", "آمار اختیاری وب‌سایت")}>
     <strong>{t("Optional website analytics", "آمار اختیاری وب‌سایت")}</strong>
     <p>{t("Allow HeyCatch to measure public-page visits and clicks using random browser identifiers? Private journals, account forms and AI conversations are excluded.", "آیا اجازه می‌دهید HeyCatch بازدید و کلیک صفحه‌های عمومی را با شناسه‌های تصادفی مرورگر بررسی کند؟ دفترهای خصوصی، فرم‌های حساب و گفت‌وگوهای هوش مصنوعی شامل نمی‌شوند.")}</p>

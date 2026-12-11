@@ -34,6 +34,7 @@ export function ComparisonHub({ language }: { language: Language }) {
       <header className="comparison-header"><span className="eyebrow">{ui.eyebrow[language]}</span><h1>{ui.title[language]}</h1><p>{ui.intro[language]}</p><LanguageLinks language={language} /></header>
       <ComparisonLinks language={language} headingLevel={2} />
       <p className="comparison-disclosure">{ui.disclosure[language]}</p>
+      <div className="about-story-actions article-actions"><a className="button button-outline" href={"/demo?lang="+language}>{translateForLanguage(language,"Demo","نسخه نمایشی")}</a><a className="button button-primary" href={"/join?lang="+language}>{translateForLanguage(language,"Try it free","رایگان امتحان کنید")}</a></div>
     </article>
     <SiteFooter language={language} />
   </main>;
@@ -62,7 +63,7 @@ export function ProductComparisonPage({ language, comparison }: { language: Lang
         {comparison.sources.length > 0 && <><p>{ui.sourceNote[language]}</p><ul>{comparison.sources.map(source => <li key={source.url}><a href={source.url} hrefLang="en" rel="noopener noreferrer">{source.label[language]}</a></li>)}</ul></>}
         <p>{ui.disclosure[language]}</p>
       </aside>
-      <section className="comparison-cta"><h2>{ui.demo[language]}</h2><p>{ui.demoNote[language]}</p><div className="about-story-actions"><a className="button button-primary" href={`/demo?lang=${language}`}>{ui.demo[language]}</a><a className="button button-outline" href="/#membership">{ui.plans[language]}</a></div></section>
+      <section className="comparison-cta"><h2>{ui.demo[language]}</h2><p>{ui.demoNote[language]}</p><div className="about-story-actions"><a className="button button-primary" href={`/demo?lang=${language}`}>{ui.demo[language]}</a><a className="button button-outline" href={"/pricing?lang=" + language}>{ui.plans[language]}</a></div></section>
       <section><h2>{ui.related[language]}</h2><ComparisonLinks language={language} exclude={comparison.slug} /></section>
     </article>
     <SiteFooter language={language} />

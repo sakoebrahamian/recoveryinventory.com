@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ArrowLeft, CheckCircle2, Copy, Download, Eye, EyeOff, KeyRound, Mail, ShieldCheck, UserRound } from "lucide-react";
+import { trialRule } from "@/lib/trial-copy";
 import { useLanguage } from "./language-provider";
 import { translatePasswordError } from "./password-error";
 import { recordSiteAction } from "@/lib/site-analytics";
@@ -35,6 +36,7 @@ export function JoinForm() {
   const [promotionCode, setPromotionCode] = React.useState("");
   const [billingError, setBillingError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  const [subscribe, setSubscribe] = React.useState(false);
   const [billingPlan, setBillingPlan] = React.useState<BillingPlan>("yearly");
   const [renewalConsent, setRenewalConsent] = React.useState<string | null>(null);
   const [journal, setJournal] = React.useState<ReflectionKind | null>(null);
@@ -48,7 +50,7 @@ export function JoinForm() {
       const search = new URLSearchParams(window.location.search);
       const plan = search.get("plan");
       const tool = search.get("tool");
-      if (isBillingPlan(plan)) setBillingPlan(plan);
+      if (isBillingPlan(plan)) { setBillingPlan(plan); setSubscribe(true); }
       if (isReflectionKind(tool)) setJournal(tool);
     }, 0);
     return () => window.clearTimeout(timer);
@@ -81,7 +83,7 @@ export function JoinForm() {
       const response = await fetch("/api/account/create", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ alias, username, password, language, acceptedTermsVersion, ageConfirmed }),
+        body: JSON.stringify({ alias: alias.trim() || t("Member","عضو"), username, password, language, acceptedTermsVersion, ageConfirmed, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
       });
       const result = await response.json() as { recoveryCode?: string; error?: string };
       if (!response.ok || !result.recoveryCode) {
@@ -126,7 +128,7 @@ export function JoinForm() {
       const response = await fetch("/api/account/email/verify", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ challengeId, code: emailCode, language, acceptedTermsVersion, ageConfirmed }),
+        body: JSON.stringify({ challengeId, code: emailCode, language, acceptedTermsVersion, ageConfirmed, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
       });
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(signupError(result.error, t(result.error || "That code was not recognized.", "این کد شناخته نشد.")));
@@ -187,9 +189,9 @@ export function JoinForm() {
   function activationControls(disabled = false) {
     return (
       <>
-        <button className="button button-primary button-full" type="button" disabled={disabled || busy} onClick={() => window.location.assign(`/app?plan=${billingPlan}`)}>{t("Open my free Step 10 journal", "باز کردن دفتر رایگان گام ۱۰ من")}</button>
+        <button className="button button-primary button-full" type="button" disabled={disabled || busy} onClick={() => window.location.assign(journalQuery ? "/app?"+journalQuery : "/app")}>{t("Open my free Step 10 journal", "باز کردن دفتر رایگان گام ۱۰ من")}</button>
         <p className="fine-print">{t("No card needed. Save up to 30 daily Step 10 entries in your first 30 days, then keep read and export access. Subscribe whenever you choose.", "نیازی به کارت نیست. در ۳۰ روز اول تا ۳۰ ترازنامه روزانه گام ۱۰ ذخیره کنید و پس از آن دسترسی خواندن و خروجی گرفتن را نگه دارید. هر زمان خواستید اشتراک بگیرید.")}</p>
-        <details className="join-optional-subscription"><summary>{t("Or choose a paid subscription", "یا اشتراک پولی انتخاب کنید")}</summary>
+        <details className="join-optional-subscription" open={subscribe} onToggle={event=>setSubscribe(event.currentTarget.open)}><summary>{t("Or choose a paid subscription", "یا اشتراک پولی انتخاب کنید")}</summary>
         <SubscriptionPlanPicker value={billingPlan} onChange={(plan) => { setBillingPlan(plan); setRenewalConsent(null); }} disabled={busy} />
         <div className="promotion-code-field join-promotion-code">
           <label htmlFor="join-promotion-code">{t("Promotion code (optional)", "کد تخفیف (اختیاری)")}</label>
@@ -229,12 +231,12 @@ export function JoinForm() {
 
   return (
     <div className="account-card dashboard-card">
+      {subscribe && <p className="plan-intent"><strong>{t("Subscribe","اشتراک بگیرید")} · {billingPlan === "yearly" ? "$25 " + t("per year","در سال") : "$4.99 " + t("per month","در ماه")}</strong> · {t("Create account","ایجاد حساب")} → {t("Subscription","اشتراک")}</p>}
       <p className="free-signup-note">{t("Create a free account. No card and no automatic subscription.", "حساب رایگان بسازید. بدون کارت و بدون اشتراک خودکار.")}</p>
       {!accountCreated && (
         <>
           <div className="account-card-header">
             <h2>{t("Choose how to create your account", "روش ایجاد حساب را انتخاب کنید")}</h2>
-            <p>{t("Both sign-in options start with the same free Step 10 account. A paid subscription is optional.", "هر دو روش ورود با همان حساب رایگان گام ۱۰ شروع می‌شوند. اشتراک پولی اختیاری است.")}</p>
           </div>
           <div className="account-method-picker" role="tablist" aria-label={t("Account type", "نوع حساب")}>
             <button type="button" role="tab" aria-selected={method === "anonymous"} className={method === "anonymous" ? "is-active" : ""} onClick={() => chooseMethod("anonymous")}>
@@ -251,14 +253,16 @@ export function JoinForm() {
         <>
           <form className="form-stack" onSubmit={createAnonymousAccount}>
             <div className="form-field">
-              <label htmlFor="anonymous-alias">{t("Choose a private alias", "یک نام مستعار خصوصی انتخاب کنید")}</label>
-              <input id="anonymous-alias" className="form-input" value={alias} onChange={(event) => setAlias(event.target.value)} minLength={2} maxLength={40} autoComplete="off" placeholder={t("Example: Quiet River", "مثال: رود آرام")} required />
-            </div>
-            <div className="form-field">
               <label htmlFor="anonymous-username">{t("Choose a username", "یک نام کاربری انتخاب کنید")}</label>
               <input id="anonymous-username" className="form-input" value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder={t("Example: quiet.river", "مثال: quiet.river")} required dir="ltr" />
               <p className="field-help">{t("Use 3 to 32 characters. Letters, numbers, spaces, symbols, and emoji can be anywhere. This does not need to be your real name.", "از ۳ تا ۳۲ نویسه استفاده کنید. حروف، اعداد، فاصله، نمادها و ایموجی می‌توانند در هر جای نام باشند. لازم نیست نام واقعی شما باشد.")}</p>
             </div>
+            <details className="optional-alias"><summary>{t("Choose a private alias","انتخاب نام مستعار خصوصی")} · {t("Optional","اختیاری")}</summary>
+            <div className="form-field">
+              <label htmlFor="anonymous-alias">{t("Choose a private alias", "یک نام مستعار خصوصی انتخاب کنید")}</label>
+              <input id="anonymous-alias" className="form-input" value={alias} onChange={(event) => setAlias(event.target.value)} minLength={2} maxLength={40} autoComplete="off" placeholder={t("Example: Quiet River", "مثال: رود آرام")} />
+            </div>
+            </details>
             <div className="form-field">
               <label htmlFor="anonymous-password">{t("Create a password", "یک رمز عبور بسازید")}</label>
               <div className="password-input-wrap">
@@ -359,7 +363,8 @@ export function JoinForm() {
         </>
       )}
 
-      {!accountCreated && <p className="auth-switch">{t("Already have an account?", "از قبل حساب دارید؟")} <a href={journalQuery ? "/recover?" + journalQuery : "/recover"}>{t("Log in", "ورود")}</a></p>}
+      {!accountCreated && <p className="fine-print">{trialRule(t)}</p>}
+      {!accountCreated && <p className="auth-switch">{t("Already have an account?", "از قبل حساب دارید؟")} <a href={subscribe ? "/recover?plan="+billingPlan+"&lang="+language : journalQuery ? "/recover?" + journalQuery : "/recover"}>{t("Log in", "ورود")}</a></p>}
     </div>
   );
 }

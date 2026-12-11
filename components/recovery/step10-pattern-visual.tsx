@@ -8,11 +8,11 @@ import { isRtlLanguage, languageLocale } from "@/lib/languages";
 import * as React from "react";
 import { Share2 } from "lucide-react";
 import { formatDisplayDate, principleCategories, principles, step10Questions, type Language } from "@/lib/inventory";
+import { buildStep10Trends, type QuestionTrend } from "@/lib/step10-trends";
 import type { Step10AnalyticsData } from "@/lib/step10-analytics";
 import type { ReportBounds } from "@/lib/step10-report-period";
 import { countQuestionDays, type AnswerTotals } from "@/lib/step10-detail";
-import { buildStep10Patterns, patternSymbols as symbols, patternToneLabel as toneLabel, type PatternCell, type PrinciplePattern } from "@/lib/step10-patterns";
-import { HowWeCountLink } from "./step10-how-we-count";
+import { practiceTint, buildStep10Patterns, patternSymbols as symbols, patternToneLabel as toneLabel, type PatternCell, type PrinciplePattern } from "@/lib/step10-patterns";
 import { useLanguage } from "./language-provider";
 
 function rangeLabel(cell: { from: string; through: string }, language: Language) {
@@ -21,7 +21,7 @@ function rangeLabel(cell: { from: string; through: string }, language: Language)
 
 export function Step10PatternVisual({ analytics, bounds, onOpenDate, onExportPattern, print = false }: { analytics: Step10AnalyticsData; bounds: ReportBounds; onOpenDate?: (date: string) => void; onExportPattern?: () => void; print?: boolean }) {
   const { language, t } = useLanguage();
-  const [view, setView] = React.useState<"overview" | "map">("overview");
+  const [view, setView] = React.useState<"overview" | "map">("map");
   const [sort, setSort] = React.useState<"attention" | "practiced" | "principle">("attention");
   const [showAll, setShowAll] = React.useState(false);
   const [selected, setSelected] = React.useState<{ id: string; index: number } | null>(null);
@@ -40,15 +40,20 @@ export function Step10PatternVisual({ analytics, bounds, onOpenDate, onExportPat
   const selectedRow = selected ? data.rows.find((row) => row.id === selected.id) : undefined;
   const selectedCell = selectedRow && selected ? selectedRow.cells[selected.index] : undefined;
   const selectionTitle = (row: PrinciplePattern, cell: PatternCell, index: number) => `${name(row.id)} · ${bucketLabels[index]} · ${toneLabel(cell.tone, t)} · ${t("Saved days", "روزهای ذخیره‌شده")}: ${cell.savedDays} · ${t("Practiced", "تمرین کردم")}: ${cell.practiced}, ${t("Needs attention", "نیازمند توجه")}: ${cell.attention}, ${t("Didn’t come up today", "امروز پیش نیامد")}: ${cell.na}, ${t("Not answered", "پاسخ داده نشده")}: ${cell.unanswered}`;
-  const miniList = (rows: PrinciplePattern[], kind: "practiced" | "attention") => rows.length ? <ul>{rows.map((row) => <li key={row.id}><strong>{name(row.id)}</strong><span>{row[kind]}/{row.answered} {kind === "practiced" ? t("answers marked Practiced", "پاسخ با برچسب تمرین کردم") : t("recorded answers marked Needs attention", "پاسخ ثبت‌شده با برچسب «نیازمند توجه»")}</span><small>{row.scoredDays} {t("days with answered questions", "روز دارای پرسش‌های پاسخ‌داده‌شده")}</small></li>)}</ul> : <p>{data.rows.some((row) => row.scoredDays >= 3) ? kind === "attention" ? t("No recurring Needs attention pattern in this period.", "در این بازه الگوی تکرارشونده‌ای از «نیازمند توجه» وجود ندارد.") : t("No repeated Practiced pattern is clear yet. Review your entries with your sponsor.", "هنوز الگوی روشنی از «تمرین کردم» دیده نمی‌شود. نوشته‌هایتان را با حامی مرور کنید.") : t("More recorded days are needed to identify a repeated pattern.", "برای شناسایی الگوی تکرارشونده، روزهای ثبت‌شده بیشتری لازم است.")}</p>;
+  const printTrends = print ? buildStep10Trends(analytics.days.filter(day => day.date >= bounds.from && day.date <= bounds.through)) : null;
+  const miniList = (rows: QuestionTrend[], kind: "practiced" | "attention") => rows.length ? <ul>{rows.map(row =>
+    <li key={row.id}>
+      <strong>{name(row.principleId)}{row.id !== row.principleId && " · " + t("Follow-up question","پرسش تکمیلی")}</strong>
+      <span>{row.overall[kind]}/{row.overall.answered} {kind === "practiced" ? t("answers marked Practiced", "پاسخ با برچسب تمرین کردم") : t("recorded answers marked Needs attention", "پاسخ ثبت‌شده با برچسب «نیازمند توجه»")}</span>
+    </li>)}</ul> : <p>{t("Nothing here yet for this period.","هنوز موردی در این بازه نیست.")}</p>;
   function moveCell(event: React.KeyboardEvent<HTMLButtonElement>, id: string, index: number) {
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
     let row = data.rows.findIndex((item) => item.id === id);
     let column = index;
-    const wrapped = getComputedStyle(event.currentTarget.closest("tr")!).display === "grid";
-    if (event.key === "ArrowUp") { if (wrapped) column -= 7; else row -= 1; }
-    if (event.key === "ArrowDown") { if (wrapped) column += 7; else row += 1; }
+
+    if (event.key === "ArrowUp") { row -= 1; }
+    if (event.key === "ArrowDown") { row += 1; }
     if (event.key === "ArrowLeft") column += isRtlLanguage(language) ? 1 : -1;
     if (event.key === "ArrowRight") column += isRtlLanguage(language) ? -1 : 1;
     if (event.key === "Home") column = 0;
@@ -102,11 +107,8 @@ export function Step10PatternVisual({ analytics, bounds, onOpenDate, onExportPat
     end: (index + 1) * columnsPerTable,
   }));
   const map = (view === "map" || print) ? <>
-    <p>{data.interval === "day" ? t("Each square is one principle on one day. Look across a row for repeated colors. Select a square to inspect the actual answers.", "هر خانه یک اصل در یک روز است. تکرار رنگ‌ها را در هر ردیف ببینید. برای بررسی پاسخ‌های واقعی، یک خانه را انتخاب کنید.") : data.interval === "week" ? t("For longer ranges, each square groups one calendar week. Select a square to see its dates and answers.", "برای بازه‌های طولانی‌تر، هر خانه یک هفته تقویمی را نشان می‌دهد. برای دیدن تاریخ‌ها و پاسخ‌ها، یک خانه را انتخاب کنید.") : t("For ranges longer than a year, each square groups one calendar month. Select a square to see its dates and answers.", "برای بازه‌های طولانی‌تر از یک سال، هر خانه یک ماه تقویمی را نشان می‌دهد. برای دیدن تاریخ‌ها و پاسخ‌ها، یک خانه را انتخاب کنید.")}</p>
-    <p className="pattern-method-note">{t("Purple squares are saved answers marked Didn’t come up today. Only dotted white squares mean no saved inventory.", "خانه‌های بنفش، پاسخ‌های ذخیره‌شده با گزینه «امروز پیش نیامد» هستند. فقط خانه‌های سفید نقطه‌چین یعنی ترازنامه‌ای ذخیره نشده است.")}</p>
-    {!print && <p className="pattern-method-note">{t("Keyboard: use arrow keys to move between squares; Home and End move to the first and last date.", "صفحه‌کلید: با کلیدهای جهت‌نما بین خانه‌ها حرکت کنید؛ Home و End به نخستین و آخرین تاریخ می‌روند.")}</p>}
-    {!print && <p className="pattern-map-mobile-note">{t("On smaller screens, each principle has its own grid. Dates continue on the next row. Tap a square to see its answers below that principle.", "در صفحه‌های کوچک‌تر، هر اصل شبکه جداگانه‌ای دارد. تاریخ‌ها در ردیف بعدی ادامه پیدا می‌کنند. برای دیدن پاسخ‌ها در زیر همان اصل، یک خانه را لمس کنید.")}</p>}
     {onExportPattern && !print && <button className="button button-outline button-small" type="button" onClick={onExportPattern}><Share2 size={16} aria-hidden="true" />{t("Export pattern map", "خروجی نقشه الگوها")}</button>}
+    {!print && selectedDetail && <div className="pattern-map-detail">{selectedDetail}</div>}
     <div className="pattern-map-scroll" tabIndex={print ? undefined : 0} role="region" aria-label={t("Patterns across the selected dates", "الگوها در تاریخ‌های انتخاب‌شده")}>
       {columnGroups.map(({ start, end }) => (
         <table key={start} className="pattern-map">
@@ -131,14 +133,16 @@ export function Step10PatternVisual({ analytics, bounds, onOpenDate, onExportPat
                 <th scope="row">{name(row.id)}</th>
                 {row.cells.slice(start, end).map((cell, offset) => {
                   const index = start + offset;
-                  const label = selectionTitle(row, cell, index);
+                  const label = selectionTitle(row, cell, index) + (cell.rate === null ? "" : " · " + cell.rate + "% " + t("Practiced","تمرین کردم"));
+                  const tint = cell.rate == null ? undefined : { background: practiceTint(cell.rate), color: cell.rate < 13 || cell.rate > 87 ? "#fff" : "#173f3a" };
                   const className = "pattern-square pattern-tone-" + cell.tone;
                   return (
                     <td key={cell.from} className={columnClass(cell.from)}>
-                      {print ? <span className={className} title={label}>{symbols[cell.tone]}</span> : (
+                      {print ? <span className={className} style={tint} title={label}>{symbols[cell.tone]}</span> : (
                         <button
                           type="button"
                           className={className}
+                          style={tint}
                           title={label}
                           aria-label={label}
                           aria-pressed={selected?.id === row.id && selected.index === index}
@@ -146,15 +150,12 @@ export function Step10PatternVisual({ analytics, bounds, onOpenDate, onExportPat
                           onKeyDown={(event) => moveCell(event, row.id, index)}
                           onClick={() => setSelected({ id: row.id, index })}
                         >
-                          <span aria-hidden="true">{symbols[cell.tone]}</span>
-                          <time className="pattern-cell-date" dateTime={cell.from} aria-hidden="true">{headingDate.format(new Date(cell.from + "T12:00:00Z"))}</time>
-                          <span className="pattern-cell-entry" aria-hidden="true">{cell.tone === "na" ? t("Saved", "ذخیره‌شده") : cell.tone === "no-entry" ? t("No entry", "بدون ثبت") : ""}</span>
+                          <span aria-hidden="true">{cell.rate == null ? symbols[cell.tone] : cell.tone === "mixed" ? "•" : symbols[cell.tone]}</span>
                         </button>
                       )}
                     </td>
                   );
                 })}
-                {!print && selected?.id === row.id && <td className="pattern-inline-detail" colSpan={data.buckets.length + 1}>{selectedDetail}</td>}
               </tr>
               </React.Fragment>;
             })}
@@ -162,15 +163,24 @@ export function Step10PatternVisual({ analytics, bounds, onOpenDate, onExportPat
         </table>
       ))}
     </div>
-    {!print && <div className="pattern-map-detail">{selectedDetail}</div>}
   </> : null;
   return <section className={`analytics-pattern-visual${print ? " pattern-visual-print" : ""}`} aria-label={t("Visual pattern overview", "نمای تصویری الگوها")}>
-    <h3>{t("Your patterns at a glance", "الگوهای شما در یک نگاه")}</h3><p>{t("See what you practice consistently and where Needs attention repeats. These visuals use the same selected dates as your detailed information.", "ببینید چه اصولی را پیوسته تمرین می‌کنید و کجا «نیازمند توجه» تکرار می‌شود. این نمودارها از همان تاریخ‌های انتخاب‌شده در اطلاعات جزئی استفاده می‌کنند.")}</p>
-    {print && <div className="pattern-summary-grid"><article className="pattern-summary-strength"><h4>{t("Consistent practice", "تمرین پیوسته")}</h4>{miniList(data.strengths, "practiced")}</article><article className="pattern-summary-focus"><h4>{t("Recurring needs for attention", "نیازهای تکرارشونده به توجه")}</h4>{miniList(data.focus, "attention")}</article></div>}
-    {print && <p className="pattern-method-note">{t("These lists require answers on at least three different saved days. Consistent practice means more Practiced answers; recurring attention means at least half were Needs attention. Main and follow-up questions count separately. This is not a recovery grade.", "این فهرست‌ها به پاسخ در دست‌کم سه روز ذخیره‌شده متفاوت نیاز دارند. تمرین پیوسته یعنی پاسخ‌های «تمرین کردم» بیشترند؛ توجه تکرارشونده یعنی دست‌کم نیمی از پاسخ‌ها «نیازمند توجه» هستند. پرسش‌های اصلی و تکمیلی جداگانه شمرده می‌شوند. این نمره بهبودی نیست.")}</p>}
+    <h3>{t("Your patterns at a glance", "الگوهای شما در یک نگاه")}</h3>{print && <p>{t("See what you practice consistently and where Needs attention repeats. These visuals use the same selected dates as your detailed information.", "ببینید چه اصولی را پیوسته تمرین می‌کنید و کجا «نیازمند توجه» تکرار می‌شود. این نمودارها از همان تاریخ‌های انتخاب‌شده در اطلاعات جزئی استفاده می‌کنند.")}</p>}
+    {printTrends && <div className="pattern-summary-grid"><article className="pattern-summary-strength"><h4>{t("Consistent practice", "تمرین پیوسته")}</h4>{miniList(printTrends.strengths, "practiced")}</article><article className="pattern-summary-focus"><h4>{t("Ongoing focus","نیاز به توجه مستمر")}</h4>{miniList(printTrends.focus, "attention")}</article></div>}
+    {print && <p className="pattern-method-note">{t("First half compared with second half","مقایسه نیمه اول با نیمه دوم")}</p>}
     {!print && <div className="pattern-view-tabs" role="tablist" aria-label={t("Choose a pattern view", "انتخاب نمای الگوها")}><button id="pattern-overview-tab" type="button" role="tab" aria-selected={view === "overview"} aria-controls="pattern-overview-panel" onClick={() => setView("overview")}>{t("Principle overview", "نمای کلی اصول")}</button><button id="pattern-map-tab" type="button" role="tab" aria-selected={view === "map"} aria-controls="pattern-map-panel" onClick={() => setView("map")}>{t("Pattern map", "نقشه الگوها")}</button></div>}
-    <div className="pattern-legend">{(["practiced", "attention", "mixed", "na", "unanswered", "no-entry"] as const).map((tone) => <span key={tone}><i className={`pattern-square pattern-tone-${tone}`} aria-hidden="true">{symbols[tone]}</i>{tone === "practiced" ? t("Practiced", "تمرین کردم") : tone === "attention" ? t("Needs attention", "نیازمند توجه") : tone === "na" ? t("Didn’t come up today · saved answer", "امروز پیش نیامد · پاسخ ذخیره‌شده") : toneLabel(tone, t)}</span>)}</div>
-    <p className="pattern-method-note">{print ? t("Green and orange summarize answered questions only. Didn’t come up today, unanswered questions, and missing inventories stay separate. Mixed means both Practiced and Needs attention were recorded in that square.", "سبز و نارنجی فقط پرسش‌های پاسخ‌داده‌شده را خلاصه می‌کنند. «امروز پیش نیامد»، پرسش‌های بی‌پاسخ و روزهای بدون ترازنامه جدا می‌مانند. ترکیبی یعنی در آن خانه هم «تمرین کردم» و هم «نیازمند توجه» ثبت شده است.") : <>{t("Mixed means both Practiced and Needs attention were recorded in that square.", "ترکیبی یعنی در آن خانه هم «تمرین کردم» و هم «نیازمند توجه» ثبت شده است.")} <HowWeCountLink /></>}</p>
+    {view === "map" && !print && <div className="practice-scale">
+      <span>{t("Practiced share","سهم تمرین")}</span>
+      {[0,25,50,75,100].map(n=><span key={n}><i style={{background:practiceTint(n)}}/>{n}%</span>)}
+    </div>}
+    <details className="pattern-key" open={print || view === "overview"}>
+      <summary>{t("Patterns across the selected dates","الگوها در تاریخ‌های انتخاب‌شده")}</summary>
+    <div className="pattern-legend">{(["practiced", "attention", "mixed", "na", "unanswered", "no-entry"] as const).map((tone) => <span key={tone}><i className={`pattern-square pattern-tone-${tone}`} aria-hidden="true">{tone === "mixed" && !print ? "•" : symbols[tone]}</i>{tone === "practiced" ? t("Practiced", "تمرین کردم") : tone === "attention" ? t("Needs attention", "نیازمند توجه") : tone === "na" ? t("Didn’t come up today · saved answer", "امروز پیش نیامد · پاسخ ذخیره‌شده") : toneLabel(tone, t)}</span>)}</div>
+    <p className="pattern-method-note">{print ? t("Green and orange summarize answered questions only. Didn’t come up today, unanswered questions, and missing inventories stay separate. Mixed means both Practiced and Needs attention were recorded in that square.", "سبز و نارنجی فقط پرسش‌های پاسخ‌داده‌شده را خلاصه می‌کنند. «امروز پیش نیامد»، پرسش‌های بی‌پاسخ و روزهای بدون ترازنامه جدا می‌مانند. ترکیبی یعنی در آن خانه هم «تمرین کردم» و هم «نیازمند توجه» ثبت شده است.") : <>{t("Mixed means both Practiced and Needs attention were recorded in that square.", "ترکیبی یعنی در آن خانه هم «تمرین کردم» و هم «نیازمند توجه» ثبت شده است.")}</>}</p>
+    <p>{data.interval === "day" ? t("Each square is one principle on one day. Look across a row for repeated colors. Select a square to inspect the actual answers.", "هر خانه یک اصل در یک روز است. تکرار رنگ‌ها را در هر ردیف ببینید. برای بررسی پاسخ‌های واقعی، یک خانه را انتخاب کنید.") : data.interval === "week" ? t("For longer ranges, each square groups one calendar week. Select a square to see its dates and answers.", "برای بازه‌های طولانی‌تر، هر خانه یک هفته تقویمی را نشان می‌دهد. برای دیدن تاریخ‌ها و پاسخ‌ها، یک خانه را انتخاب کنید.") : t("For ranges longer than a year, each square groups one calendar month. Select a square to see its dates and answers.", "برای بازه‌های طولانی‌تر از یک سال، هر خانه یک ماه تقویمی را نشان می‌دهد. برای دیدن تاریخ‌ها و پاسخ‌ها، یک خانه را انتخاب کنید.")}</p>
+    <p className="pattern-method-note">{t("Purple squares are saved answers marked Didn’t come up today. Only dotted white squares mean no saved inventory.", "خانه‌های بنفش، پاسخ‌های ذخیره‌شده با گزینه «امروز پیش نیامد» هستند. فقط خانه‌های سفید نقطه‌چین یعنی ترازنامه‌ای ذخیره نشده است.")}</p>
+    {!print && <p className="pattern-method-note">{t("Keyboard: use arrow keys to move between squares; Home and End move to the first and last date.", "صفحه‌کلید: با کلیدهای جهت‌نما بین خانه‌ها حرکت کنید؛ Home و End به نخستین و آخرین تاریخ می‌روند.")}</p>}
+    </details>
     {(view === "overview" || print) && <div id={print ? undefined : "pattern-overview-panel"} role={print ? undefined : "tabpanel"} aria-labelledby={print ? undefined : "pattern-overview-tab"}>{!print && <label className="pattern-sort">{t("Sort principles by", "مرتب‌سازی اصول بر اساس")}<select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}><option value="attention">{t("Needs attention most often", "بیشترین پاسخ نیازمند توجه")}</option><option value="practiced">{t("Practiced most often", "بیشترین تمرین")}</option><option value="principle">{t("Principle name", "نام اصل")}</option></select></label>}{bars}{!print && <button type="button" className="button button-outline button-small" onClick={() => setShowAll((value) => !value)}>{showAll ? t("Show fewer principles", "نمایش اصول کمتر") : t("Show all 24 principles", "نمایش هر ۲۴ اصل")}</button>}</div>}
     {(view === "map" || print) && <div id={print ? undefined : "pattern-map-panel"} role={print ? undefined : "tabpanel"} aria-labelledby={print ? undefined : "pattern-map-tab"}>{map}</div>}
   </section>;

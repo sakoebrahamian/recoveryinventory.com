@@ -338,6 +338,9 @@ function ReflectionLearningPage({ language, topic }: { language: Language; topic
             {fellowshipLinks.map((fellowship) => (
               <section className="public-learning-card" key={fellowship.name}>
                 <h2 dir="auto">{reflectionText(language, fellowship.name)}</h2>
+                <p>{fellowship.name === "alcoholFellowship" ? t("Find peer support for stopping drinking.", "برای قطع مصرف الکل از حمایت همتایان بهره ببرید.") :
+                  fellowship.name === "familyFellowship" ? t("Meet others affected by someone else’s drinking.", "با افرادی آشنا شوید که از مصرف الکل دیگران تأثیر گرفته‌اند.") :
+                  t("Connect with people in recovery from drug use.", "با افرادی که در مسیر بهبودی از مصرف مواد هستند ارتباط بگیرید.")}</p>
                 <a href={fellowship.meetings} referrerPolicy="no-referrer">{reflectionText(language, "findMeetings")}<ExternalLink size={16} aria-hidden="true" /></a>
                 <a href={fellowship.literature} referrerPolicy="no-referrer">{reflectionText(language, "officialLiterature")}<ExternalLink size={16} aria-hidden="true" /></a>
               </section>

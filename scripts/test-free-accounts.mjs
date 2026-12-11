@@ -10,6 +10,7 @@ sqlite.exec(readFileSync("cloudflare-d1-setup.sql", "utf8"));
 sqlite.exec(readFileSync("cloudflare-d1-step4-setup.sql", "utf8"));
 sqlite.exec(readFileSync("cloudflare-d1-reflections-setup.sql", "utf8"));
 sqlite.exec(readFileSync("cloudflare-d1-terms-setup.sql", "utf8"));
+sqlite.exec(readFileSync("cloudflare-d1-trial-setup.sql", "utf8"));
 sqlite.exec(readFileSync("cloudflare-d1-privacy-setup.sql", "utf8"));
 sqlite.exec(readFileSync("cloudflare-d1-renewal-reminders-setup.sql", "utf8"));
 class Statement {
@@ -47,10 +48,19 @@ try {
   assert.equal(access.FREE_STEP10_DAYS, 30);
   assert.equal(access.FREE_STEP10_ENTRIES, 30);
   assert.equal(access.freeAccountWindow(now, now).active, true);
-  assert.equal(access.freeAccountWindow(now, now + 30 * 86400 - 1).active, true);
+  assert.equal(access.freeAccountWindow(now, Math.floor(now / 86400) * 86400 + 30 * 86400 - 1).active, true);
   assert.equal(access.freeAccountWindow(now, now + 30 * 86400).active, false);
   assert.equal(access.freeAccountWindow(undefined, now).active, false);
   assert.equal(access.freeAccountWindow(now + 1, now).active, false);
+  const spring = Date.parse("2026-03-08T07:55:00Z") / 1000;
+  const boundary = Date.parse("2026-04-06T07:00:00Z") / 1000;
+  const local = access.freeAccountWindow(spring, boundary - 1, "America/Los_Angeles");
+  assert.equal(local.start, "2026-03-07");
+  assert.equal(local.last, "2026-04-05");
+  assert.equal(local.endsAt, boundary);
+  assert.equal(local.active, true);
+  assert.equal(access.freeAccountWindow(spring, boundary, "America/Los_Angeles").active, false);
+  assert.equal(access.signupZone("invalid/timezone"), "UTC");
   const date = offset => { const day = new Date(); day.setUTCDate(day.getUTCDate() - offset); return day.toISOString().slice(0, 10); };
   const year = date(0).slice(0, 4);
   const years = [...new Set([year, date(30).slice(0, 4)])];
@@ -175,11 +185,21 @@ try {
   sqlite.prepare("UPDATE users SET created_at = ? WHERE id = ?").run(now - 8 * 86400, first.id);
   const extendedAccount = await (await me.GET(get("/api/account/me", first.cookie))).json();
   assert.equal(extendedAccount.step10CanSave, true, "An existing eight-day-old free account receives the longer period");
-  assert.equal(extendedAccount.freeWeekEndsAt, now + 22 * 86400);
+  assert.equal(extendedAccount.freeWeekEndsAt, Math.floor(now / 86400) * 86400 + 22 * 86400);
   assert.equal(extendedAccount.freeEntriesLimit, 30);
+  for (const offset of [9,-1]) {
+    const denied = await inventories.POST(post("/api/inventories", { type:"step10", date:date(offset), payload:payload(date(offset)) }, first.cookie));
+    assert.equal(denied.status, 403);
+    assert.equal((await denied.json()).code, "outside_trial");
+  }
+  assert.equal((await inventories.POST(post("/api/inventories", { type:"step10", date:date(8), payload:payload(date(8)) }, first.cookie))).status, 200);
+  sqlite.prepare("UPDATE users SET created_at = ? WHERE id = ?").run(now - 29 * 86400, first.id);
   for (let index = 0; index < 30; index++) assert.equal((await inventories.POST(post("/api/inventories", { type: "step10", date: date(index), payload: payload(date(index)) }, first.cookie))).status, 200);
+  const marked = await (await inventories.GET(get("/api/inventories?year=" + year + "&type=step10&dates=1", first.cookie))).json();
+  assert.deepEqual(Object.keys(marked), ["dates"]);
+  assert.ok(marked.dates.includes(date(0)), "cross-year calendar lookup returns only saved dates");
   const over = await inventories.POST(post("/api/inventories", { type: "step10", date: date(30), payload: payload(date(30)) }, first.cookie));
-  assert.equal(over.status, 403); assert.equal((await over.json()).code, "free_entry_limit");
+  assert.equal(over.status, 403); assert.equal((await over.json()).code, "outside_trial");
   const quickCheckIn = { ...payload(date(0), "Edited synthetic note"), states: {}, attention: "Quick concern", tomorrow: "Quick next action" };
   assert.equal((await inventories.POST(post("/api/inventories", { type: "step10", date: date(0), payload: quickCheckIn }, first.cookie))).status, 200);
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM inventories WHERE user_id = ?").get(first.id).n, 30);
@@ -241,15 +261,18 @@ try {
   const retained = await savedInventories(first.cookie); assert.equal(retained.length, 31); assert.ok(retained.every(item => item.type === "step10"));
   assert.equal((await inventories.GET(get(`/api/inventories?year=${year}&type=step4`, first.cookie))).status, 403);
   const second = await create("FreeTestTwo");
+  const unrelated = await (await inventories.GET(get("/api/inventories?year=" + year + "&type=step10&dates=1", second.cookie))).json();
+  assert.deepEqual(unrelated.dates, [], "calendar markers are private to each account");
   const secondList = await (await inventories.GET(get(`/api/inventories?year=${year}`, second.cookie))).json(); assert.equal(secondList.inventories.length, 0);
   sqlite.prepare("UPDATE users SET subscription_status = 'active' WHERE id = ?").run(second.id);
   const isolatedJournal = await reflections.GET(get("/api/reflections?kind=step11", second.cookie));
   assert.deepEqual((await isolatedJournal.json()).entries, []);
   sqlite.prepare("UPDATE users SET subscription_status = 'inactive' WHERE id = ?").run(second.id);
+  sqlite.prepare("UPDATE users SET created_at = ? WHERE id = ?").run(now - 29 * 86400, second.id);
   for (let index = 0; index < 29; index++) assert.equal((await inventories.POST(post("/api/inventories", { type: "step10", date: date(index), payload: payload(date(index)) }, second.cookie))).status, 200);
   const competing = await Promise.all([29, 30].map(index => inventories.POST(post("/api/inventories", { type: "step10", date: date(index), user_id: first.id, payload: payload(date(index)) }, second.cookie))));
   assert.deepEqual(competing.map(response => response.status).sort(), [200, 403]);
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM inventories WHERE user_id = ?").get(second.id).n, 30);
   assert.equal((await inventories.POST(post("/api/inventories", { type: "step10", date: "2026-02-30", payload: payload("2026-02-30") }, second.cookie))).status, 400);
-  console.log("Account integration checks passed: free Step 10 check-ins, 30-day expiry, atomic 30-date cap, paid upgrades, encrypted journals, saved choices, date ranges and pattern counts.");
+  console.log("Account integration checks passed: free Step 10 check-ins, 30-day expiry, signup date, timezone and calendar boundaries, paid upgrades, encrypted journals, saved choices, date ranges and pattern counts.");
 } finally { await server.close(); sqlite.close(); delete globalThis.__RI_FREE_TEST_ENV__; }

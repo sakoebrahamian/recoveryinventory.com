@@ -6,7 +6,7 @@ import { MessageCircle, Minus, Sparkles } from "lucide-react";
 import { inventoryGuideSteps, type InventoryGuideStep } from "@/lib/inventory-guide";
 import { isRtlLanguage } from "@/lib/languages";
 import { reflectionText } from "@/lib/reflection-copy";
-import { SerenityConversation } from "./inventory-guide";
+const SerenityConversation = React.lazy(() => import("./inventory-guide").then(m => ({ default: m.SerenityConversation })));
 import { useLanguage } from "./language-provider";
 
 type JournalScope = { step: InventoryGuideStep; date: string };
@@ -74,12 +74,19 @@ function SerenityWidget({ journal, notice }: { journal: JournalScope | null; not
   }, []);
 
   React.useEffect(() => {
+    function fromLink(event: MouseEvent) {
+      if (!(event.target instanceof Element) || !event.target.closest('a[href="#ai-guide"]')) return;
+      event.preventDefault();
+      launch();
+    }
+    document.addEventListener("click", fromLink);
     function openFromHash() {
       if (window.location.hash === "#ai-guide") launch();
     }
     const frame = window.requestAnimationFrame(openFromHash);
     window.addEventListener("hashchange", openFromHash);
     return () => {
+      document.removeEventListener("click", fromLink);
       window.cancelAnimationFrame(frame);
       window.removeEventListener("hashchange", openFromHash);
     };
@@ -169,7 +176,7 @@ function SerenityWidget({ journal, notice }: { journal: JournalScope | null; not
                       </select>
                     </label>
                   )}
-                  <SerenityConversation key={`${step}:${journal?.date ?? ""}`} step={step} language={language} />
+                  <React.Suspense fallback={<p role="status">Serenity…</p>}><SerenityConversation key={`${step}:${journal?.date ?? ""}`} step={step} language={language} /></React.Suspense>
                 </>
               ) : (
                 <SerenityExample
@@ -230,7 +237,7 @@ function SerenityExample({ access, step, onNavigate, onRetry }: {
           <p>{t("Serenity’s live chat is included with membership.", "گفت‌وگوی زنده با Serenity همراه با اشتراک است.")}</p>
           <div className="serenity-example-actions">
             {access === "visitor" && <Link className="text-link" href="/recover" onClick={onNavigate}>{t("Log in", "ورود")}</Link>}
-            <Link className="text-link" href="/#membership" onClick={onNavigate}>{t("See membership plans", "مشاهده طرح‌های عضویت")}</Link>
+            <Link className="text-link" href="/pricing" onClick={onNavigate}>{t("See membership plans", "مشاهده طرح‌های عضویت")}</Link>
           </div>
         </>
       )}

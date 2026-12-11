@@ -25,7 +25,7 @@ function actionFromLink(url: URL): SiteAnalyticsAction | null {
   if (url.origin !== window.location.origin) return null;
   if (url.pathname === "/demo") return "demo_open";
   if (url.pathname === "/join") return "join_open";
-  if ((url.pathname === "/" || url.pathname === "") && url.hash === "#membership") return "membership_view";
+  if (url.pathname === "/pricing" || url.pathname === "/subscribe" || ((url.pathname === "/" || url.pathname === "") && url.hash === "#membership")) return "membership_view";
   if (/^\/(?:(?:es|fa|fr|pt-br|ar|de|hy|it|el)\/)?learn(?:\/|$)/i.test(url.pathname)) return "learn_open";
   return null;
 }

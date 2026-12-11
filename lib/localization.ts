@@ -1,8 +1,7 @@
-import { spanishTranslations } from "./translations-es";
 import { addedLanguages, type Language, type OriginalLanguage } from "./languages";
 
 export type TranslationDictionary = Record<string, string>;
-const dictionaries: Partial<Record<Language, TranslationDictionary>> = { es: spanishTranslations };
+const dictionaries: Partial<Record<Language, TranslationDictionary>> = {};
 const pending: Partial<Record<Language, Promise<TranslationDictionary>>> = {};
 
 export function installTranslations(language: Language, dictionary: TranslationDictionary) {
@@ -13,6 +12,7 @@ export async function loadTranslations(language: Language): Promise<TranslationD
   if (language === "en" || language === "fa") return {};
   // Explicit imports create a separate, cacheable bundle for each chosen language.
   const loaders = {
+    es: () => import("./translations-es").then(m => ({ default: m.spanishTranslations })),
     fr: () => import("./locales/fr.json"), "pt-BR": () => import("./locales/pt-BR.json"),
     ar: () => import("./locales/ar.json"), de: () => import("./locales/de.json"),
     hy: () => import("./locales/hy.json"), it: () => import("./locales/it.json"), el: () => import("./locales/el.json"),

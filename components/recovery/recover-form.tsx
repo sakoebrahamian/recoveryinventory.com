@@ -1,5 +1,6 @@
 "use client";
 
+import { isBillingPlan } from "@/lib/subscription-plans";
 import * as React from "react";
 import { ArrowLeft, Eye, EyeOff, KeyRound, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { useLanguage } from "./language-provider";
@@ -42,7 +43,8 @@ export function RecoverForm() {
       return;
     }
     const returningToReply = query.get("contactReply") === "1" && isContactReplyToken(hash.slice(1));
-    const destination = returningToReply ? `/contact/reply${hash}` : query.get("inbox") === "1" ? "/app/inbox" : `/app${journalQuery}`;
+    const plan = query.get("plan");
+    const destination = returningToReply ? `/contact/reply${hash}` : query.get("inbox") === "1" ? "/app/inbox" : isBillingPlan(plan) ? "/app?plan="+plan : `/app${journalQuery}`;
     window.location.assign(destination);
   }
 

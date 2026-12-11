@@ -30,7 +30,7 @@ export function MemberTestimonials() {
         <p>{copy.description}</p>
       </div>
       <div className="ri-testimonial-grid">
-        {memberFeedbackIds.filter(memberId => memberId !== "nancy").map(memberId => <MemberTestimonial key={memberId} memberId={memberId} />)}
+        {memberFeedbackIds.filter(memberId => !["nancy","benAddict","lucy"].includes(memberId)).map(memberId => <MemberTestimonial key={memberId} memberId={memberId} />)}
       </div>
     </section>
   );

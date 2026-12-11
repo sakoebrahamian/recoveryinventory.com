@@ -1,3 +1,4 @@
+import { translateForLanguage } from "@/lib/localization";
 import { languages, languageNames } from "@/lib/languages";
 
 import { isRtlLanguage } from "@/lib/languages";
@@ -34,7 +35,8 @@ export function AboutPage({ language }: { language: Language }) {
           <p>{copy.contactText}</p>
           <div className="about-story-actions">
             <a href="mailto:support@recoveryinventory.com" className="button button-outline">{copy.contactLabel}</a>
-            <a href={`/demo?lang=${language}`} className="button button-primary">{copy.demoLabel}</a>
+            <a href={`/demo?lang=${language}`} className="button button-outline">{copy.demoLabel}</a>
+            <a className="button button-primary" href={"/join?lang="+language}>{translateForLanguage(language,"Try it free","رایگان امتحان کنید")}</a>
           </div>
         </footer>
       </article>

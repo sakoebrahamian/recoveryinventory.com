@@ -1,24 +1,10 @@
 "use client";
 
-import type * as React from "react";
+import { sponsorGuidance } from "@/lib/recovery-guidance";
 import { Info } from "lucide-react";
 import { useLanguage } from "./language-provider";
 
 export const howWeCountId = "analytics-how-we-count";
-
-/** Opens the single "How we count" panel and moves to it, instead of repeating the rules in every section. */
-export function HowWeCountLink() {
-  const { t } = useLanguage();
-  function open(event: React.MouseEvent<HTMLAnchorElement>) {
-    const panel = document.getElementById(howWeCountId);
-    if (!(panel instanceof HTMLDetailsElement)) return;
-    event.preventDefault();
-    panel.open = true;
-    panel.scrollIntoView({ block: "start" });
-    panel.querySelector("summary")?.focus();
-  }
-  return <a className="how-we-count-link" href={`#${howWeCountId}`} onClick={open}>{t("How we count", "چگونه می‌شماریم")}</a>;
-}
 
 export function Step10HowWeCount() {
   const { t } = useLanguage();
@@ -32,5 +18,6 @@ export function Step10HowWeCount() {
       <li>{t("The 7-day average combines the answers saved in the 7 days up to each date, and needs at least 3 saved days.", "میانگین ۷ روزه پاسخ‌های ذخیره‌شده در ۷ روز منتهی به هر تاریخ را با هم حساب می‌کند و دست‌کم به ۳ روز ذخیره‌شده نیاز دارد.")}</li>
       <li>{t("These counts describe your own answers. They are not a recovery grade or a diagnosis.", "این شمارش‌ها پاسخ‌های خود شما را توصیف می‌کنند. نمره بهبودی یا تشخیص نیستند.")}</li>
     </ul>
+    <p>{sponsorGuidance(t)}</p>
   </details>;
 }

@@ -5,7 +5,6 @@ import { questionWithPrinciple } from "@/lib/inventory";
 import type { Step10AnalyticsData } from "@/lib/step10-analytics";
 import { buildStep10Trends } from "@/lib/step10-trends";
 import { changeRows, fillTemplate } from "@/lib/step10-visuals";
-import { HowWeCountLink } from "./step10-how-we-count";
 import { statusLabel } from "./step10-trend-insights";
 import { useLanguage } from "./language-provider";
 
@@ -20,7 +19,7 @@ export function Step10WhatChanged({ analytics }: { analytics: Step10AnalyticsDat
 
   return <section className="analytics-what-changed analytics-panel" aria-labelledby="analytics-what-changed-title">
     <h3 id="analytics-what-changed-title">{t("What changed", "چه چیزی تغییر کرد")}</h3>
-    <p>{t("Each row compares the first half of the selected dates with the second half. The biggest changes are listed first.", "هر ردیف نیمه اول تاریخ‌های انتخاب‌شده را با نیمه دوم مقایسه می‌کند. بزرگ‌ترین تغییرها اول آمده‌اند.")} <HowWeCountLink /></p>
+    <p>{t("Each row compares the first half of the selected dates with the second half. The biggest changes are listed first.", "هر ردیف نیمه اول تاریخ‌های انتخاب‌شده را با نیمه دوم مقایسه می‌کند. بزرگ‌ترین تغییرها اول آمده‌اند.")}</p>
     {!trends.halves || !rows.length ? <p className="trend-note">{t("Save inventories on more days to see how your answers change over this period.", "برای دیدن تغییر پاسخ‌هایتان در این بازه، در روزهای بیشتری ترازنامه ذخیره کنید.")}</p> : <>
       <ul className="change-legend" aria-hidden="true">
         <li><i className="change-dot is-earlier" />{t("First half", "نیمه اول")}</li>

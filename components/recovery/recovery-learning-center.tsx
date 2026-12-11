@@ -97,7 +97,7 @@ export function RecoveryLearningCenter({ demo = false, initialView = "defects" }
           {visibleDefects.map((defect, index) => (
             <details className="learning-defect-card" key={defect.id} open={!normalizedQuery && index === 0}>
               <summary>
-                <span><small>{t("Pattern / character defect", "الگو / نقص شخصیتی")}</small><strong>{localized(defect.name, language)}</strong></span>
+                <span><strong>{localized(defect.name, language)}</strong></span>
                 <ChevronDown size={20} />
               </summary>
               <div className="learning-defect-body">

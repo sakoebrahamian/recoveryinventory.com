@@ -13,7 +13,7 @@ import { independenceDisclosure, sponsorGuidance, originalFrameworkGuidance } fr
 import { reflectionText } from "@/lib/reflection-copy";
 import { resourceSlug } from "@/lib/reflection-journals";
 
-export function SiteFooter({ language: languageOverride }: { language?: Language }) {
+export function SiteFooter({ language: languageOverride, hideGuidance }: { hideGuidance?: boolean; language?: Language }) {
   const { language: contextLanguage, t: contextTranslate } = useLanguage();
   const language = languageOverride ?? contextLanguage;
   const t = languageOverride
@@ -41,17 +41,17 @@ export function SiteFooter({ language: languageOverride }: { language?: Language
           <a href={aboutLanguageRoutes[language]}>{t("About", "درباره ما")}</a>
           <a href={contactRoutes[language]}>{t("Contact Us", "تماس با ما")}</a>
           <a href={comparisonBasePath(language)}>{t("Compare options", "مقایسه گزینه‌ها")}</a>
-          <a href="/join">{t("Subscription", "اشتراک")}</a>
+          <a href={"/pricing?lang=" + language}>{t("Pricing", "قیمت‌ها")}</a>
           <a href="/privacy">{t("Privacy", "حریم خصوصی")}</a>
           <a href="/privacy#analytics-choices">{t("Analytics choices", "انتخاب‌های آمارگیری")}</a>
-          <a href="/terms">{t("Terms", "شرایط استفاده")}</a>
+          <a href={"/terms?lang=" + language}>{t("Terms", "شرایط استفاده")}</a>
         </div>
       </div>
-      <aside className="footer-guidance">
+      {!hideGuidance && <aside className="footer-guidance">
         <strong>{t("Review this with your sponsor", "این گزارش را با حامی مرور کنید")}</strong>
         <p>{sponsorGuidance(t)}</p>
         <p>{originalFrameworkGuidance(t)}</p>
-      </aside>
+      </aside>}
       <div className="footer-legal">
         <p>{independenceDisclosure(t)}</p>
         <span>© {new Date().getFullYear()} RecoveryInventory.com</span>

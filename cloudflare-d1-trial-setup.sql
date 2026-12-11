@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS trial_calendars (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  time_zone TEXT NOT NULL
+);

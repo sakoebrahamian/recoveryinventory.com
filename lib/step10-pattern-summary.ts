@@ -5,7 +5,8 @@ import { localizedText } from "./localization";
 import { isRtlLanguage, languageLocale } from "@/lib/languages";
 import { formatDisplayDate, principles, type Language } from "@/lib/inventory";
 import type { Step10AnalyticsData } from "@/lib/step10-analytics";
-import { buildStep10Patterns, patternSymbols, patternToneLabel, type PatternTone } from "@/lib/step10-patterns";
+import { buildStep10Trends } from "./step10-trends";
+import { practiceTint, buildStep10Patterns, patternSymbols, patternToneLabel, type PatternTone } from "@/lib/step10-patterns";
 import type { ReportBounds } from "@/lib/step10-report-period";
 
 type Translate = (en: string, fa: string) => string;
@@ -46,7 +47,9 @@ export function patternSummaryData(analytics: Step10AnalyticsData, bounds: Repor
     const through = buckets.at(-1)!.through;
     timeline.push({ from, through, ...counts, savedDays: days.filter((day) => day.date >= from && day.date <= through).length });
   }
-  return { ...patterns, totals, timeline, savedDays: days.length, calendarDays: Math.round((Date.parse(bounds.through) - Date.parse(bounds.from)) / 86400000) + 1 };
+  const trends = buildStep10Trends(days);
+  // The same question and half-period criteria drive the dashboard and the sheet.
+  return { ...patterns, strengths: trends.strengths, focus: trends.focus, improving: trends.improving, totals, timeline, savedDays: days.length, calendarDays: Math.round((Date.parse(bounds.through) - Date.parse(bounds.from)) / 86400000) + 1 };
 }
 
 export function step10PatternSummarySvg(analytics: Step10AnalyticsData, bounds: ReportBounds, language: Language, t: Translate, demo = false) {
@@ -95,12 +98,17 @@ export function step10PatternSummarySvg(analytics: Step10AnalyticsData, bounds: 
     text(symbols[kind], rtl ? x + 346 : x, 272, 17, 24, true, false, true);
     text(labels[kind], rtl ? x : x + 34, 273, 19, 337);
   });
-  (["strengths", "focus"] as const).forEach((kind, index) => {
-    const x = 56 + (rtl ? 1 - index : index) * 756;
-    rect(x, 297, 732, 112, kind === "strengths" ? "#edf6ef" : "#fff1e8", 10);
-    text(kind === "strengths" ? t("Consistent practice", "تمرین پیوسته") : t("Recurring needs for attention", "نیازهای تکرارشونده به توجه"), x + 20, 328, 21, 692, true);
-    const fallback = data.savedDays < 3 ? t("More recorded days are needed to identify a repeated pattern.", "برای شناسایی الگوی تکرارشونده، روزهای ثبت‌شده بیشتری لازم است.") : t("No repeated pattern meets this threshold.", "هیچ الگوی تکرارشونده‌ای به این آستانه نرسیده است.");
-    lines(data[kind].length ? data[kind].map((row) => name(row.id)).join(" · ") : fallback, x + 20, 360, 692, 20);
+  const headings = { strengths: t("Steady strengths","نقاط قوت پایدار"), focus: t("Ongoing focus","نیاز به توجه مستمر"), improving: t("Most improved","بیشترین پیشرفت") };
+  (["improving", "strengths", "focus"] as const).forEach((kind, index) => {
+    const x = 56 + (rtl ? 2 - index : index) * 500;
+    rect(x, 297, 488, 120, kind === "focus" ? "#fff1e8" : "#edf6ef", 10);
+    text(headings[kind], x + 16, 324, 20, 456, true);
+    if (!data[kind].length) text(t("Nothing here yet for this period.","هنوز موردی در این بازه نیست."), x+16, 360, 17, 456);
+    data[kind].forEach((item, i) => {
+      const followUp = item.id === item.principleId ? "" : " · " + t("Follow-up question","پرسش تکمیلی");
+      const change = kind === "improving" ? " +" + number(item.change ?? 0) : "";
+      text(name(item.principleId) + followUp + change, x+16, 350+i*25, 18, 456);
+    });
   });
   text(t("24 journal principles", "۲۴ اصل این دفتر"), 56, 447, 23, 680, true);
   text(t("Counts in legend order: + / ! / – / ?", "شمارش به ترتیب راهنما: + / ! / – / ?"), 824, 447, 17, 720);
@@ -131,7 +139,7 @@ export function step10PatternSummarySvg(analytics: Step10AnalyticsData, bounds: 
     if (index % tickEvery === 0) text(shortDate.format(new Date(`${point.from}T12:00:00Z`)), x, 994, 15, Math.min(step * tickEvery - 5, 1544 - x), false, rtl);
   });
   lines(t("Bars show the mix of saved answers. Timeline labels mark the start of each period; blank periods have no saved inventory. Main and follow-up questions count separately.", "نوارها ترکیب پاسخ‌های ذخیره‌شده را نشان می‌دهند. برچسب‌های خط زمانی آغاز هر بازه‌اند؛ بازه خالی ترازنامه ذخیره‌شده ندارد. پرسش‌های اصلی و تکمیلی جداگانه شمرده می‌شوند."), 56, 1030, 1488, 16);
-  lines(t("Pattern callouts require scored answers on at least three days. Didn’t come up today, unanswered questions, and missing days are not negative answers. This is not a recovery grade.", "الگوهای برجسته به پاسخ‌های تمرین کردم یا نیازمند توجه در دست‌کم سه روز نیاز دارند. «امروز پیش نیامد»، پرسش‌های بی‌پاسخ و روزهای ثبت‌نشده پاسخ منفی نیستند. این نمره بهبودی نیست."), 56, 1070, 1488, 16);
+  lines(t("First half compared with second half", "مقایسه نیمه اول با نیمه دوم"), 56, 1070, 1488, 18);
   text(t("Summary only · no written reflections or notes", "فقط خلاصه · بدون نوشته‌ها و یادداشت‌ها"), 56, 1110, 14, 1488);
   parts.push("</g></svg>");
   return parts.join("");
@@ -187,9 +195,9 @@ export function step10PatternMapSvgs(analytics: Step10AnalyticsData, bounds: Rep
       if (index % labelEvery) return;
       text(dateLabel.format(new Date(bucket.from + "T12:00:00Z")), columnX(index) - (labelEvery - 1) * columnUnit / 2, 192, labelSize, columnUnit * labelEvery - 3, true, false, true);
     });
-    function square(tone: PatternTone, x: number, y: number, w: number, h: number) {
-      rect(x, y, w, h, mapColors[tone], 4, "#c4d1c9");
-      if (tone === "mixed") rect(x + w / 2, y + 1, w / 2 - 1, h - 2, "#f9d9bd", 2);
+    function square(tone: PatternTone, x: number, y: number, w: number, h: number, rate?: number | null) {
+      rect(x, y, w, h, rate == null ? mapColors[tone] : practiceTint(rate), 4, "#c4d1c9");
+      if (tone === "mixed" && rate == null) rect(x + w / 2, y + 1, w / 2 - 1, h - 2, "#f9d9bd", 2);
       const ink = tone === "practiced" || tone === "attention" ? "#fff" : "#173f3a";
       text(patternSymbols[tone], x, y + 18, Math.min(18, Math.round(w * .7)), w, true, false, true, ink);
     }
@@ -198,7 +206,7 @@ export function step10PatternMapSvgs(analytics: Step10AnalyticsData, bounds: Rep
       const y = 207 + index * 31;
       if (index % 2 === 0) rect(56, y, 1488, 30, "#f6f9f6", 4);
       text(names.get(row.id) ?? row.id, labelX, y + 21, 17, 248, true);
-      row.cells.slice(start, start + columns.length).forEach((cell, column) => square(cell.tone, columnX(column) + 1, y + 2, columnUnit - 3, 25));
+      row.cells.slice(start, start + columns.length).forEach((cell, column) => square(cell.tone, columnX(column) + 1, y + 2, columnUnit - 3, 25, cell.rate));
     });
     tones.forEach((tone, index) => {
       const col = rtl ? 3 - index % 4 : index % 4;

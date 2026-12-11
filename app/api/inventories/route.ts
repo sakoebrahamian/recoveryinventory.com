@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
-import { hasActiveMembership, jsonError, requireAccount } from "@/lib/auth";
+import { accountCalendar, hasActiveMembership, jsonError, requireAccount } from "@/lib/auth";
 import { decryptJson, encryptJson } from "@/lib/server-crypto";
-import { freeAccountWindow, FREE_STEP10_ENTRIES, FREE_STEP10_INSERT, isIsoCalendarDate } from "@/lib/free-account";
+import { FREE_STEP10_INSERT, isIsoCalendarDate } from "@/lib/free-account";
 
 type InventoryRow = {
   id: string;
@@ -28,6 +28,11 @@ export async function GET(request: Request) {
       type = "step10";
     }
 
+    if (type === "step10" && url.searchParams.get("dates") === "1") {
+      const result = await env.DB.prepare("SELECT entry_date FROM inventories WHERE user_id = ? AND type = 'step10' AND entry_date BETWEEN ? AND ? ORDER BY entry_date")
+        .bind(account.id, year + "-01-01", year + "-12-31").all<{ entry_date: string }>();
+      return Response.json({ dates: result.results.map(row => row.entry_date) }, { headers: { "cache-control": "no-store" } });
+    }
     const query = type
       ? env.DB.prepare(
           `SELECT id, type, entry_date, encrypted_payload, updated_at FROM inventories
@@ -59,11 +64,13 @@ export async function POST(request: Request) {
     if (!validType(body.type) || !isIsoCalendarDate(body.date)) {
       return Response.json({ error: "Inventory type or date is invalid." }, { status: 400 });
     }
-    if (!paid && (body.type !== "step10" || !freeAccountWindow(account.createdAt).active)) {
+    const trial = paid ? null : await accountCalendar(account);
+    if (trial && (body.type !== "step10" || !trial.active)) {
       return Response.json({ error: "Your 30-day free period is over or this tool requires membership. You can still read and export your saved Step 10 entries. Subscribe to save more.", code: "subscription_required" }, { status: 403 });
     }
-    const latestLocalDay = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-    if (!paid && body.date > latestLocalDay) return Response.json({ error: "Choose today or an earlier date." }, { status: 400 });
+    if (trial && (!trial.start || body.date < trial.start || body.date > trial.today || !trial.last || body.date > trial.last)) {
+      return Response.json({ error: "Choose a trial date from signup through today.", code: "outside_trial" }, { status: 403 });
+    }
     const serialized = JSON.stringify(body.payload);
     if (!body.payload || serialized.length > 200_000) {
       return Response.json({ error: "Inventory content is empty or too large." }, { status: 400 });
@@ -72,8 +79,7 @@ export async function POST(request: Request) {
     const now = Math.floor(Date.now() / 1000);
     const id = crypto.randomUUID();
     if (!paid) {
-      const result = await env.DB.prepare(FREE_STEP10_INSERT).bind(id, account.id, body.date, encrypted, now, now, account.id, account.id, body.date).run();
-      if (Number(result.meta?.changes ?? 0) === 0) return Response.json({ error: `Your free account includes ${FREE_STEP10_ENTRIES} daily Step 10 entries. You can edit those dates during your 30-day free period or subscribe to add more.`, code: "free_entry_limit" }, { status: 403 });
+      await env.DB.prepare(FREE_STEP10_INSERT).bind(id, account.id, body.date, encrypted, now, now).run();
       return Response.json({ ok: true, date: body.date, type: body.type });
     }
     await env.DB.prepare(

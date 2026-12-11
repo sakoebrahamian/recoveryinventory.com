@@ -28,6 +28,14 @@ try {
   assert.equal(data.totals.practiced, analytics.totalPracticed);
   assert.equal(data.totals.attention, analytics.totalAttention);
   assert.ok(data.timeline.every((point) => point.from >= bounds.from && point.through <= bounds.through));
+  const change = model.calculateStep10PeriodAnalytics(Array.from({ length: 30 }, (_, index) => ({
+    date: new Date(Date.UTC(2026, 8, 20 + index)).toISOString().slice(0, 10),
+    payload: { questionSetVersion: 2, states: { forgiveness: index < 15 ? "attention" : "practiced", honesty: "practiced" } },
+  })), bounds);
+  const aligned = summary.patternSummaryData(change, bounds);
+  assert.equal(aligned.improving[0].id, "forgiveness");
+  assert.equal(aligned.strengths[0].id, "honesty");
+  assert.ok(!aligned.focus.some(row => row.id === "forgiveness"));
   const legacy = model.calculateStep10PeriodAnalytics([{ date: bounds.from, payload: { states: { honesty: "na" } } }], bounds);
   const legacyData = summary.patternSummaryData(legacy, bounds);
   assert.equal(legacyData.totals.na, 1);
@@ -55,7 +63,8 @@ try {
     assert.ok(svg.includes(t("Sample data", "داده نمونه")));
     assert.ok(!svg.includes("PRIVATE_"));
     for (const principle of inventory.principles) assert.ok(svg.includes(principle[language]), `missing ${principle.id} in ${language}`);
-    const maps = summary.step10PatternMapSvgs({ ...analytics, days: [outside, ...analytics.days] }, mapBounds, language, t, true);
+    const maps = summary.step10PatternMapSvgs({ ...analytics, days: [outside, ...analytics.days] }, mapBounds, language, t, true, false);
+    assert.equal(summary.step10PatternMapSvgs(analytics, mapBounds, language, t, true).length, 1, "fit-to-page mode covers 62 days");
     assert.equal(maps.length, 3, "a 62-day map fits on three landscape sheets");
     assert.equal(summary.step10PatternMapSvgs(analytics, bounds, language, t).length, 1);
     for (const sheet of maps) {

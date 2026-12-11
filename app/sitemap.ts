@@ -12,6 +12,7 @@ import { step10AppRoutes } from "@/lib/step10-app-content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const corePages: MetadataRoute.Sitemap = [
+    { url: SITE_URL + "/pricing", changeFrequency: "monthly", priority: 0.9 },
     {
       url: SITE_URL,
       changeFrequency: "weekly",

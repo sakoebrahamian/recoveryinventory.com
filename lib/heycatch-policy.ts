@@ -5,7 +5,7 @@ export const MARKETING_CHOICE_KEY = "ri-marketing-analytics-v1";
 export const MARKETING_CHOICE_EVENT = "ri-marketing-analytics-change";
 export type MarketingChoice = "allowed" | "declined";
 const publicPaths = new Set([
-  "/", "/about", "/privacy", "/terms", "/learn", "/vs", "/step-10-daily-inventory-app",
+  "/", "/about", "/pricing", "/privacy", "/terms", "/learn", "/vs", "/step-10-daily-inventory-app",
   "/learn/step-10-daily-inventory", "/learn/step-4-personal-inventory", "/learn/dishonesty-to-honesty",
   ...[...Object.values(reflectionSlugs), resourceSlug].map((slug) => "/learn/" + slug),
   "/vs/12steps-online", "/vs/innerascent", "/vs/pen-and-paper",
@@ -17,7 +17,7 @@ export function marketingPath(pathname: string): string | null {
   const segments = path.split("/");
   const normalized = locales.has(segments[1]) ? "/" + segments.slice(2).join("/") : path;
   // Localized home/legal routes are not part of the site; do not allow unknown lookalikes.
-  if (locales.has(segments[1]) && ["/", "/privacy", "/terms"].includes(normalized)) return null;
+  if (locales.has(segments[1]) && ["/", "/pricing", "/privacy", "/terms"].includes(normalized)) return null;
   return publicPaths.has(normalized) ? path : null;
 }
 export function marketingChoice(value: unknown): MarketingChoice | null {

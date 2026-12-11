@@ -70,9 +70,10 @@ async function wordpressRecords(resource: "posts" | "categories", query: Record<
   const response = await fetch(url, {
     headers: { Accept: "application/json" },
     redirect: "manual",
-    cache: "no-store",
+    // Only the public, published WordPress REST feed is cached. Never forward cookies.
+    cf: { cacheEverything: true, cacheTtlByStatus: { "200": 120, "201-599": -1 } },
     signal: AbortSignal.timeout(5000),
-  });
+  } as RequestInit);
   if (response.status >= 300 && response.status < 400) throw new Error("The WordPress blog URL redirected.");
   if (Number(response.headers.get("content-length")) > maxResponseBytes) throw new Error("WordPress response is too large.");
   const reader = response.body?.getReader();

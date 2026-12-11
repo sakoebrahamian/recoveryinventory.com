@@ -2,7 +2,7 @@
 
 import { isRtlLanguage, localizedPath } from "@/lib/languages";
 
-import { useState } from "react";
+import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import {
   ArrowRight,
   BarChart3,
@@ -10,25 +10,21 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
-  Globe2,
   LockKeyhole,
   NotebookPen,
-  Route,
   ShieldCheck,
   Sparkles,
-  TrendingUp,
 } from "lucide-react";
 import { SiteHeader } from "@/components/recovery/site-header";
-import { subscriptionGuidance } from "@/lib/recovery-guidance";
+import { MarketingAnalyticsNotice } from "./marketing-analytics-choices";
+import { Pricing } from "./pricing";
 import { SiteFooter } from "@/components/recovery/site-footer";
 import { useLanguage } from "@/components/recovery/language-provider";
-import { questionWithPrinciple, step10Questions } from "@/lib/inventory";
-import { SubscriptionPlanPicker } from "@/components/recovery/subscription-plans";
-import type { BillingPlan } from "@/lib/subscription-plans";
+import { questionWithPrinciple } from "@/lib/inventory";
 import { aboutCopy, aboutLanguageRoutes } from "@/lib/about-content";
 import { RECOVERY_APP_STRUCTURED_DATA } from "@/lib/site-metadata";
-import { MemberTestimonials } from "@/components/recovery/member-testimonials";
-import { PatternHistoryExample } from "@/components/recovery/pattern-history-example";
+import { MemberTestimonial, MemberTestimonials } from "@/components/recovery/member-testimonials";
+const PatternHistoryExample = lazy(() => import("./pattern-history-example").then(m => ({ default: m.PatternHistoryExample })));
 import { ExternalMentions } from "@/components/recovery/external-mentions";
 import { step10AppCopy, step10AppRoutes } from "@/lib/step10-app-content";
 import { reflectionText } from "@/lib/reflection-copy";
@@ -38,7 +34,18 @@ type PreviewMode = "step10" | "step4";
 export function HomePage() {
   const { language, t } = useLanguage();
   const [previewMode, setPreviewMode] = useState<PreviewMode>("step10");
-  const [billingPlan, setBillingPlan] = useState<BillingPlan>("yearly");
+  const [showSample, setShowSample] = useState(false);
+  const [answer, setAnswer] = useState("practiced");
+  const sample = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!sample.current) return;
+    if (!("IntersectionObserver" in window)) { queueMicrotask(() => setShowSample(true)); return; }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry=>entry.isIntersecting)) { setShowSample(true); observer.disconnect(); }
+    }, {rootMargin:"350px"});
+    observer.observe(sample.current);
+    return () => observer.disconnect();
+  }, []);
   const arrowClass = isRtlLanguage(language) ? "rotate-180" : "";
   const founder = aboutCopy[language];
   const signupHref = `/join?lang=${language}`;
@@ -113,12 +120,7 @@ export function HomePage() {
             {t("A private journal for ", "دفتر خصوصی برای ")}
             <em>{heroSteps}.</em>
           </h1>
-          <p>
-            {t(
-              "Notice your patterns, one honest evening at a time. Bring a reflection from your Step 10 journal or Step 4 workbook to your next conversation with your sponsor.",
-              "هر شب با صداقت به خودتان نگاه کنید و الگوهایتان را بشناسید. تأملی از دفتر گام ۱۰ یا دفتر کار گام ۴ خود برای گفت‌وگوی بعدی با راهنمایتان آماده کنید."
-            )}
-          </p>
+          <p>{t("Work through Step 4 at your own pace. Check in each day with Step 10 and see your patterns in charts. Members can ask Serenity, the optional AI guide, for a reflection prompt.", "گام ۴ را با سرعت خودتان پیش ببرید. با گام ۱۰ روزانه وضعیت خود را مرور کنید و الگوهایتان را در نمودارها ببینید. اعضا می‌توانند از سرنیتی، راهنمای اختیاری هوش مصنوعی، برای تأمل کمک بگیرند.")}</p>
           <div className="ri-hero-actions">
             <a href={signupHref} className="button button-primary button-large ri-free-month-cta">
               <CalendarDays size={18} aria-hidden="true" />{freeMonthLabel}
@@ -126,6 +128,7 @@ export function HomePage() {
             <a href={demoHref} className="button button-outline button-large">{demoLabel}</a>
           </div>
           <p className="ri-hero-demo-note">{trialNote}</p>
+          <MemberTestimonial memberId="benAddict" />
           <nav className="ri-page-shortcuts" aria-label={t("Learn", "یادگیری")}>
             <a className="text-link" href={localizedPath(language, "/learn")}><BookOpenText size={17} aria-hidden="true" />{t("Learn", "یادگیری")}</a>
             <a className="text-link" href={"/demo?step=analytics&lang=" + language}><BarChart3 size={17} aria-hidden="true" />{reflectionText(language, "analyticsDemo")}</a>
@@ -168,27 +171,17 @@ export function HomePage() {
             <div className="ri-preview-body" key={previewMode}>
               {previewMode === "step10" ? (
                 <>
-                  <div className="ri-preview-summary">
-                    <div className="ri-score-ring"><strong>18</strong><span>/{step10Questions.length}</span></div>
-                    <div>
-                      <span>{t("Questions marked Practiced", "پرسش‌های با پاسخ تمرین کردم")}</span>
-                      <strong>{t("A thoughtful day", "روزی آگاهانه")}</strong>
-                      <p>{t("There is progress here—and room to grow.", "در اینجا پیشرفت هست و جا برای رشد.")}</p>
+                  <div className="sample-question">
+                    <span>{t("Sample","نمونه")} · {t("Step 10","گام ۱۰")}</span>
+                    <h3>{questionWithPrinciple("honesty", language)}</h3>
+                    <div role="group" aria-label={t("Daily inventory", "ترازنامه روزانه")}>
+                      {[
+                        ["practiced",t("Practiced","تمرین کردم")],
+                        ["attention",t("Needs attention","نیازمند توجه")],
+                        ["na",t("Didn’t come up today","امروز پیش نیامد")],
+                      ].map(([state,label])=><button key={state} type="button" aria-pressed={answer === state}
+                        onClick={()=>setAnswer(state)}><i aria-hidden="true" />{label}</button>)}
                     </div>
-                  </div>
-                  <div className="ri-principle-list">
-                    {[
-                      [questionWithPrinciple("honesty", language), t("Practiced", "تمرین شد"), "good"],
-                      [questionWithPrinciple("patience", language), t("Needs attention", "نیازمند توجه"), "care"],
-                      [questionWithPrinciple("boundaries", language), t("Practiced", "تمرین شد"), "good"],
-                      [questionWithPrinciple("gratitude", language), t("Practiced", "تمرین شد"), "good"],
-                    ].map(([label, status, tone]) => (
-                      <div key={label}>
-                        <span className={`ri-status-dot ${tone}`} aria-hidden="true" />
-                        <strong>{label}</strong>
-                        <small>{status}</small>
-                      </div>
-                    ))}
                   </div>
                 </>
               ) : (
@@ -222,10 +215,15 @@ export function HomePage() {
             </a>
           </div>
           </div>
-          <figcaption id="hero-preview-description" className="ri-preview-description">{previewMode === "step10" ? t("Illustrative Step 10 preview: 18 of 39 questions marked Practiced. Honesty and Gratitude are Practiced; Patience needs attention. Switch tabs to preview Step 4.", "پیش‌نمایش فرضی گام ۱۰: ۱۸ پرسش از ۳۹ پرسش با پاسخ «تمرین کردم». صداقت و قدردانی تمرین شده‌اند؛ صبر نیازمند توجه است. برای پیش‌نمایش گام ۴ زبانه را تغییر دهید.") : t("Illustrative Step 4 workbook preview with sections for resentments, fears, relationship patterns, and strengths. The displayed counts are sample data.", "پیش‌نمایش فرضی دفتر گام ۴ با بخش‌های رنجش‌ها، ترس‌ها، الگوهای رابطه و نقاط قوت. شمارش‌های نمایش‌داده‌شده نمونه هستند.")}</figcaption>
+          <figcaption id="hero-preview-description" className="ri-preview-description">{t("Sample data","داده‌های نمونه")}</figcaption>
         </figure>
       </section>
 
+      <MarketingAnalyticsNotice home />
+      <Pricing />
+      <div ref={sample} className="home-sample">
+        {showSample && <Suspense fallback={<p role="status">…</p>}><PatternHistoryExample /></Suspense>}
+      </div>
       <aside className="ri-founder-note" aria-label={founder.eyebrow}>
         <strong>{founder.eyebrow}</strong>
         <blockquote>{founder.excerpt}</blockquote>
@@ -279,29 +277,14 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="ri-section ri-learning-showcase" id="learning">
-        <div className="ri-learning-copy">
-          <span className="ri-section-label"><BookOpenText size={16} />{t("Recovery learning center", "مرکز آموزش بهبودی")}</span>
-          <h2>{t("See the whole path from pattern to principle.", "تمام مسیر از الگو تا اصل را ببینید.")}</h2>
-          <p>{t("Explore patterns, related behaviors, and principles for personal reflection using Recovery Inventory’s original guides and suggested actions.", "با راهنماهای اصلی و اقدام‌های پیشنهادی Recovery Inventory، الگوها، رفتارهای مرتبط و اصول تأمل شخصی را بررسی کنید.")}</p>
-          <a href="/demo?step=learning" className="button button-primary">
-            {t("Explore the learning demo", "مشاهده نسخه آزمایشی آموزش")}
-            <ArrowRight className={arrowClass} size={17} />
-          </a>
-        </div>
-        <div className="ri-learning-preview" aria-label={t("Example recovery learning path", "نمونه مسیر آموزش بهبودی")}>
-          <div className="ri-learning-preview-head"><span>{t("Example", "نمونه")}</span><strong>{t("Dishonesty", "عدم صداقت")}</strong></div>
-          <div className="ri-learning-preview-flow">
-            <article><span>1</span><div><small>{t("Pattern / character defect", "الگو / نقص شخصیتی")}</small><strong>{t("Dishonesty", "عدم صداقت")}</strong><p>{t("Hiding, changing, or avoiding the truth.", "پنهان کردن، تغییر دادن یا دوری از حقیقت.")}</p></div></article>
-            <Route size={18} aria-hidden="true" />
-            <article><span>2</span><div><small>{t("Behavioral examples", "نمونه‌های رفتاری")}</small><strong>{t("Lying · Omission · Denial", "دروغ · حذف حقیقت · انکار")}</strong><p>{t("Examples of how this pattern may appear in behavior.", "نمونه‌هایی از چگونگی بروز این الگو در رفتار.")}</p></div></article>
-            <Route size={18} aria-hidden="true" />
-            <article><span>3</span><div><small>{t("Principles to practice", "اصول قابل تمرین")}</small><strong>{t("Honesty · Integrity · Courage", "صداقت · درستکاری · شجاعت")}</strong><p>{t("A practical route toward a different response.", "مسیری عملی به سوی پاسخی متفاوت.")}</p></div></article>
-          </div>
-        </div>
+      <section className="ri-section guide-showcase" id="learning">
+        <div><Sparkles size={23} /><h2>{t("Serenity AI guide","راهنمای هوش مصنوعی سرنیتی")}</h2>
+        <p>{t("Serenity’s live chat is included with membership.", "گفت‌وگوی زنده با سرنیتی در اشتراک گنجانده شده است.")}</p>
+        <a className="text-link" href="#ai-guide">{t("Sample conversation","گفت‌وگوی نمونه")} <ArrowRight className={arrowClass} size={17}/></a></div>
+        <div><BookOpenText size={23} /><h2>{t("Recovery learning center","مرکز آموزش بهبودی")}</h2>
+        <p>{t("See the whole path from pattern to principle.", "مسیر الگو تا اصل را ببینید.")}</p>
+        <a className="text-link" href={localizedPath(language,"/learn")}>{t("Learn","یادگیری")} <ArrowRight className={arrowClass} size={17}/></a></div>
       </section>
-
-      <PatternHistoryExample />
 
       <section className="ri-section ri-privacy">
         <div className="ri-privacy-copy">
@@ -320,27 +303,6 @@ export function HomePage() {
         </a>
       </section>
 
-      <section className="ri-section ri-membership" id="membership">
-        <div className="ri-membership-copy">
-          <span>{t("One website subscription, two ways to pay", "یک اشتراک وب‌سایت، دو روش پرداخت")}</span>
-          <h2>{t("A full year of reflection for less than 50¢ a week.", "یک سال کامل تأمل، کمتر از ۵۰ سنت در هفته.")}</h2>
-          <p>{t("Daily Step 10, reusable Step 4 workbooks, the learning center, your ongoing history, and every sharing option are included in both monthly and yearly subscriptions.", "گام دهم روزانه، دفترهای قابل استفاده گام چهارم، مرکز آموزش، سابقه مداوم و همه گزینه‌های اشتراک‌گذاری در هر دو اشتراک ماهانه و سالانه گنجانده شده‌اند.")}</p>
-          <p>{reflectionText(language, "membership")}</p>
-        </div>
-        <div className="ri-price-card">
-          <p className="fine-print">{subscriptionGuidance(t)}</p>
-          <SubscriptionPlanPicker value={billingPlan} onChange={setBillingPlan} />
-          <a href={`/join?lang=${language}&plan=${billingPlan}`} className="button button-primary button-large button-full">
-            {t("Choose my account type", "انتخاب نوع حساب من")}
-            <ArrowRight className={arrowClass} size={18} />
-          </a>
-          <small><LockKeyhole size={13} />{t("Secure payment · Cancel anytime", "پرداخت امن · لغو در هر زمان")}</small>
-          <div className="ri-purchase-notes">
-            <p>{t("Payments are non-refundable except where required by law.", "پرداخت‌ها به‌جز موارد الزامی قانونی قابل بازپرداخت نیستند.")} <a href="/terms">{t("Read payment terms", "مطالعه شرایط پرداخت")}</a></p>
-          </div>
-        </div>
-      </section>
-
       <MemberTestimonials />
       <ExternalMentions />
 
@@ -356,20 +318,6 @@ export function HomePage() {
               <p>{item.answer}</p>
             </details>
           ))}
-        </div>
-      </section>
-
-      <section className="ri-final-cta">
-        <div className="ri-final-glow" aria-hidden="true" />
-        <div>
-          <h2>{t("Begin with one honest check-in.", "با یک مرور صادقانه شروع کنید.")}</h2>
-          <p>{trialNote}</p>
-        </div>
-        <div className="ri-final-actions">
-          <a href={signupHref} className="button button-primary button-large ri-free-month-cta">
-            <CalendarDays size={18} aria-hidden="true" />{freeMonthLabel}
-          </a>
-          <a href={demoHref} className="button button-outline button-large">{demoLabel}</a>
         </div>
       </section>
 

@@ -15,7 +15,7 @@ import { openPrintPreview } from "@/lib/print-preview";
 import type { ReportBounds } from "@/lib/step10-report-period";
 import { buildStep10Trends } from "@/lib/step10-trends";
 import { fillTemplate, practiceRateByDate, tintLevel } from "@/lib/step10-visuals";
-import { HowWeCountLink } from "./step10-how-we-count";
+import { calendarMonth } from "./journal-calendar";
 import { useLanguage } from "./language-provider";
 
 type Translate = (english: string, farsi: string) => string;
@@ -43,7 +43,7 @@ export function Step10PeriodComparison({ analytics, bounds }: { analytics: Step1
         <article><h4>{t("Second half", "نیمه دوم")}</h4><time>{dateRange({ from: halves.recentFrom, through: halves.recentThrough }, language)}</time><strong>{halves.recent.rate === null ? "—" : `${halves.recent.rate}%`}</strong><span>{halves.recent.practiced}/{halves.recent.answered} {t("answers marked Practiced", "پاسخ با برچسب تمرین کردم")}</span><small>{halves.recentDays} {t("saved days", "روز ذخیره‌شده")}</small></article>
         <article><h4>{t("Change in recorded answers", "تغییر پاسخ‌های ثبت‌شده")}</h4><strong>{halfChange === null ? "—" : `${halfChange > 0 ? "+" : ""}${halfChange}`}</strong><span>{halfChange === null ? t("Not enough answered questions to compare", "پرسش‌های پاسخ‌داده‌شده برای مقایسه کافی نیست") : t("percentage points", "واحد درصد")}</span></article>
       </div>
-      <p><HowWeCountLink /></p>
+
     </section>;
   }
   const rate = analytics.totalAnswered ? analytics.practiceRate : null;
@@ -56,7 +56,7 @@ export function Step10PeriodComparison({ analytics, bounds }: { analytics: Step1
       <article><h4>{t("Previous period", "بازه پیشین")}</h4><time>{previous ? dateRange(previous.bounds, language) : "—"}</time><strong>{previous?.practiceRate === null || previous?.practiceRate === undefined ? "—" : `${previous.practiceRate}%`}</strong><span>{previous?.totalPracticed ?? 0}/{previous?.totalAnswered ?? 0} {t("answers marked Practiced", "پاسخ با برچسب تمرین کردم")}</span><small>{previous?.totalEntries ?? 0} {t("saved days", "روز ذخیره‌شده")}</small></article>
       <article><h4>{t("Change in recorded answers", "تغییر پاسخ‌های ثبت‌شده")}</h4><strong>{change === null ? "—" : `${change > 0 ? "+" : ""}${change}`}</strong><span>{change === null ? t("Not enough answered questions to compare", "پرسش‌های پاسخ‌داده‌شده برای مقایسه کافی نیست") : t("percentage points", "واحد درصد")}</span></article>
     </div>
-    <p><HowWeCountLink /></p>
+
     {(analytics.totalEntries < 3 || (previous?.totalEntries ?? 0) < 3) && <p className="analytics-data-note">{t("One or both periods have fewer than three saved days. Treat the comparison as a small sample, not a repeated pattern.", "یک یا هر دو بازه کمتر از سه روز ذخیره‌شده دارند. این مقایسه را نمونه‌ای کوچک بدانید، نه یک الگوی تکرارشونده.")}</p>}
   </section>;
 }
@@ -73,7 +73,7 @@ export function Step10AnalyticsDetail({ analytics, bounds, demo = false, onOpenD
   const [chosen, setChosen] = React.useState<string[]>([]);
   const [expanded, setExpanded] = React.useState("");
   const [interval, setInterval] = React.useState<"day" | "week" | "month">("week");
-  const [month, setMonth] = React.useState(bounds.from.slice(0, 7));
+  const [month, setMonth] = React.useState(analytics.days.at(-1)?.date ?? bounds.from);
   const [selectedDay, setSelectedDay] = React.useState(analytics.days.at(-1)?.date ?? bounds.from);
   const [field, setField] = React.useState("all");
   const [query, setQuery] = React.useState("");
@@ -89,10 +89,10 @@ export function Step10AnalyticsDetail({ analytics, bounds, demo = false, onOpenD
   const report = formatStep10FocusedReport(analytics, bounds, chosen, selectedNotes, language, t, demo);
   const togglePrinciple = (id: string) => { setChosen((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]); setPreview(false); };
   const toggleNote = (id: string) => { setSelectedNotes((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]); setPreview(false); };
-  const moveMonth = (offset: number) => { const value = new Date(`${month}-01T12:00:00Z`); value.setUTCMonth(value.getUTCMonth() + offset); setMonth(value.toISOString().slice(0, 7)); };
-  const monthDate = new Date(`${month}-01T12:00:00Z`);
-  const lastDay = new Date(Date.UTC(monthDate.getUTCFullYear(), monthDate.getUTCMonth() + 1, 0, 12)).getUTCDate();
-  const firstWeekday = (monthDate.getUTCDay() + 6) % 7;
+  const calendar = calendarMonth(month, languageLocale(language));
+  const moveMonth = (offset: number) => setMonth(offset === 1 ? calendar.next : calendar.previous);
+  const monthDate = new Date(calendar.first + "T12:00:00Z");
+  const firstWeekday = calendar.offset;
   const currentDay = analytics.days.find((item) => item.date === selectedDay);
   const dayAction = (date: string) => onOpenDate && <button type="button" className="button button-outline button-small" onClick={() => onOpenDate(date)}>{t("Open this inventory", "باز کردن این ترازنامه")}</button>;
   const locale = languageLocale(language, true);
@@ -110,8 +110,7 @@ export function Step10AnalyticsDetail({ analytics, bounds, demo = false, onOpenD
   }
 
   return <div className="analytics-deep-dive">
-    <section className="analytics-panel">
-      <h3>{t("Explore your principles", "بررسی اصول شما")}</h3>
+    <details className="analytics-panel audit-disclosure"><summary>{t("Explore your principles", "بررسی اصول شما")}</summary>
       <p>{t("Choose principles to follow in the trend and detailed history. With none selected, all 24 are included. Main questions and follow-ups keep their own answers.", "اصول مورد نظر را برای بررسی روند و سابقه جزئی انتخاب کنید. اگر هیچ اصلی انتخاب نشود، هر ۲۴ اصل نمایش داده می‌شوند. پرسش‌های اصلی و تکمیلی پاسخ‌های جداگانه دارند.")}</p>
       <details className="analytics-principle-chooser"><summary>{t("Choose principles", "انتخاب اصول")} ({chosen.length || principles.length})</summary><fieldset><legend>{t("Principles to follow", "اصول مورد نظر")}</legend><div className="analytics-checkbox-grid">{principles.map((item) => <label key={item.id}><input type="checkbox" checked={chosen.includes(item.id)} onChange={() => togglePrinciple(item.id)} />{localizedText(item, language)}</label>)}</div><button type="button" className="button button-outline button-small" onClick={() => { setChosen([]); setPreview(false); }}>{t("Show all principles", "نمایش همه اصول")}</button></fieldset></details>
       <div className="analytics-filter-row"><label>{t("Group trend by", "گروه‌بندی روند بر اساس")}<select value={interval} onChange={(event) => setInterval(event.target.value as "day" | "week" | "month")}><option value="day">{t("Day", "روز")}</option><option value="week">{t("Calendar week", "هفته تقویمی")}</option><option value="month">{t("Calendar month", "ماه تقویمی")}</option></select></label></div>
@@ -130,32 +129,29 @@ export function Step10AnalyticsDetail({ analytics, bounds, demo = false, onOpenD
           </article>;
         })}
       </details>)}</div>
-    </section>
+    </details>
 
-    <section className="analytics-panel">
-      <h3>{t("Recorded-day calendar", "تقویم روزهای ثبت‌شده")}</h3><p>{t("A marked day has a saved inventory. An unmarked day means no inventory was saved, not a negative answer.", "روز علامت‌دار ترازنامه ذخیره‌شده دارد. روز بدون علامت یعنی ترازنامه‌ای ذخیره نشده، نه اینکه پاسخ منفی بوده است.")} {t("Darker green means a higher Practiced share that day.", "سبز تیره‌تر یعنی سهم «تمرین کردم» در آن روز بیشتر بوده است.")}</p>
-      <div className="analytics-calendar-layout"><div><div className="analytics-calendar-heading"><button type="button" className="button button-outline button-small" disabled={month <= bounds.from.slice(0, 7)} onClick={() => moveMonth(-1)}>{t("Previous month", "ماه پیشین")}</button><strong>{dateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(monthDate)}</strong><button type="button" className="button button-outline button-small" disabled={month >= bounds.through.slice(0, 7)} onClick={() => moveMonth(1)}>{t("Next month", "ماه بعد")}</button></div>
+    <details className="analytics-panel audit-disclosure"><summary>{t("Recorded-day calendar", "تقویم روزهای ثبت‌شده")}</summary><p>{t("A marked day has a saved inventory. An unmarked day means no inventory was saved, not a negative answer.", "روز علامت‌دار ترازنامه ذخیره‌شده دارد. روز بدون علامت یعنی ترازنامه‌ای ذخیره نشده، نه اینکه پاسخ منفی بوده است.")} {t("Darker green means a higher Practiced share that day.", "سبز تیره‌تر یعنی سهم «تمرین کردم» در آن روز بیشتر بوده است.")}</p>
+      <div className="analytics-calendar-layout"><div><div className="analytics-calendar-heading"><button type="button" className="button button-outline button-small" disabled={calendar.first <= bounds.from} onClick={() => moveMonth(-1)}>{t("Previous month", "ماه پیشین")}</button><strong>{dateTimeFormat(languageLocale(language), { month: "long", year: "numeric", timeZone: "UTC" }).format(monthDate)}</strong><button type="button" className="button button-outline button-small" disabled={calendar.next > bounds.through} onClick={() => moveMonth(1)}>{t("Next month", "ماه بعد")}</button></div>
         <div className="analytics-calendar-weekdays">{Array.from({ length: 7 }, (_, index) => <span key={index}>{dateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 9, 19 + index)))}</span>)}</div>
-        <div className="analytics-calendar-grid">{Array.from({ length: firstWeekday }, (_, index) => <span key={`blank-${index}`} />)}{Array.from({ length: lastDay }, (_, index) => {
-          const date = `${month}-${String(index + 1).padStart(2, "0")}`;
+        <div className="analytics-calendar-grid">{Array.from({ length: firstWeekday }, (_, index) => <span key={`blank-${index}`} />)}{calendar.days.map((date, index) => {
           const saved = date in dayRates;
           const rate = dayRates[date] ?? null;
           const rateLabel = rate === null ? "" : ` · ${fillTemplate(t("{rate}% Practiced", "{rate}% تمرین کردم"), { rate })}`;
-          return <button type="button" key={date} disabled={date < bounds.from || date > bounds.through} aria-pressed={selectedDay === date} className={`${saved ? `has-inventory tint-${tintLevel(rate)}` : ""}${selectedDay === date ? " is-selected" : ""}`} aria-label={`${formatDisplayDate(date, language)}: ${saved ? t("Saved inventory", "ترازنامه ذخیره‌شده") : t("No saved inventory", "بدون ترازنامه ذخیره‌شده")}${rateLabel}`} title={saved && rate !== null ? `${rate}%` : undefined} onClick={() => setSelectedDay(date)}>{index + 1}{saved && <span aria-hidden="true">{rate === null ? "●" : `${rate}%`}</span>}</button>;
+          return <button type="button" key={date} disabled={date < bounds.from || date > bounds.through} aria-pressed={selectedDay === date} className={`${saved ? `has-inventory tint-${tintLevel(rate)}` : ""}${selectedDay === date ? " is-selected" : ""}`} aria-label={`${formatDisplayDate(date, language)}: ${saved ? t("Saved inventory", "ترازنامه ذخیره‌شده") : t("No saved inventory", "بدون ترازنامه ذخیره‌شده")}${rateLabel}`} title={saved && rate !== null ? `${rate}%` : undefined} onClick={() => setSelectedDay(date)}>{new Intl.NumberFormat(languageLocale(language)).format(index + 1)}{saved && <span aria-hidden="true">{rate === null ? "●" : `${rate}%`}</span>}</button>;
         })}</div></div>
         <article className="analytics-calendar-day"><h4>{formatDisplayDate(selectedDay, language)}</h4>{currentDay ? <><p>{t("Saved inventory", "ترازنامه ذخیره‌شده")}</p>{dayAction(selectedDay)}<dl>{(["practiced", "attention", "na", "unanswered"] as const).map((state) => <div key={state}><dt>{stateLabel(state, t)}</dt><dd>{currentDay.questionIds.filter((id) => answerForDay(currentDay, id) === state).length}</dd></div>)}</dl></> : <p>{t("No saved inventory", "بدون ترازنامه ذخیره‌شده")}</p>}</article>
       </div>
-    </section>
+    </details>
 
-    <section className="analytics-panel">
-      <h3>{t("Your reflection history", "سابقه نوشته‌های شما")}</h3><p>{t("Browse your own saved words within the selected dates. Select individual notes below to include in your focused sponsor report. Nothing is selected automatically.", "نوشته‌های ذخیره‌شده خود را در تاریخ‌های انتخاب‌شده مرور کنید. یادداشت‌های دلخواه را برای گزارش منتخب حامی انتخاب کنید. هیچ یادداشتی خودکار انتخاب نمی‌شود.")}</p>
+    <details className="analytics-panel audit-disclosure"><summary>{t("Your reflection history", "سابقه نوشته‌های شما")}</summary><p>{t("Browse your own saved words within the selected dates. Select individual notes below to include in your focused sponsor report. Nothing is selected automatically.", "نوشته‌های ذخیره‌شده خود را در تاریخ‌های انتخاب‌شده مرور کنید. یادداشت‌های دلخواه را برای گزارش منتخب حامی انتخاب کنید. هیچ یادداشتی خودکار انتخاب نمی‌شود.")}</p>
       <div className="analytics-filter-row"><label>{t("Reflection type", "نوع نوشته")}<select value={field} onChange={(event) => { setField(event.target.value); setVisible(20); }}><option value="all">{t("All reflections and notes", "همه نوشته‌ها و یادداشت‌ها")}</option>{reflectionFields.map((key) => <option key={key} value={key}>{step10ReflectionLabel(key, t)}</option>)}<option value="note">{t("Question notes", "یادداشت‌های پرسش‌ها")}</option></select></label><label>{t("Search your writing", "جست‌وجو در نوشته‌ها")}<input type="search" value={query} onChange={(event) => { setQuery(event.target.value); setVisible(20); }} /></label></div>
       <p aria-live="polite">{writing.length} {t("matching notes", "یادداشت منطبق")}</p><div className="analytics-reflection-history">{writing.slice(0, visible).map((item) => <article key={item.id}><time>{formatDisplayDate(item.date, language)}</time><h4>{item.questionId ? principleQuestion(item.questionId, language) : step10ReflectionLabel(item.field as ReflectionField, t)}</h4><blockquote dir="auto">{item.text}</blockquote><div className="analytics-note-actions"><label><input type="checkbox" checked={selectedNotes.includes(item.id)} onChange={() => toggleNote(item.id)} />{t("Include this note in report", "افزودن این یادداشت به گزارش")}</label>{dayAction(item.date)}</div></article>)}</div>
       {!writing.length && <p>{t("No saved writing matches these filters.", "هیچ نوشته ذخیره‌شده‌ای با این فیلترها منطبق نیست.")}</p>}{writing.length > visible && <button type="button" className="button button-outline" onClick={() => setVisible((value) => value + 20)}>{t("Show more notes", "نمایش یادداشت‌های بیشتر")}</button>}
-    </section>
+    </details>
 
-    <section className="analytics-panel analytics-focused-report"><h3>{t("Focused sponsor report", "گزارش منتخب برای حامی")}</h3><p>{t("Includes the selected dates, comparisons for your chosen principles, and only the notes you select. Preview it before copying or saving a PDF. No individual inventory pages are included.", "شامل تاریخ‌های انتخاب‌شده، مقایسه اصول مورد نظر و فقط یادداشت‌هایی است که انتخاب می‌کنید. پیش از کپی یا ذخیره PDF آن را بررسی کنید. صفحه‌های ترازنامه روزانه در این گزارش نیستند.")}</p><p>{chosen.length || principles.length} {t("principles included", "اصل در گزارش")} · {selectedNotes.length} {t("notes selected", "یادداشت انتخاب‌شده")}</p><button type="button" className="button button-primary" disabled={!analytics.totalEntries} onClick={() => setPreview(true)}>{t("Preview selected report", "پیش‌نمایش گزارش منتخب")}</button>{preview && <><label className="analytics-report-text">{t("Report preview", "پیش‌نمایش گزارش")}<textarea readOnly value={report} rows={16} dir="auto" /></label><div className="analytics-report-actions"><button type="button" className="button button-outline" onClick={() => void copyReport()}>{t("Copy selected report", "کپی گزارش منتخب")}</button><button type="button" className="button button-outline" onClick={printReport}>{t("Print / Save PDF", "چاپ / ذخیره PDF")}</button></div><p role="status">{copyMessage}</p></>}
-    </section>
+    <details className="analytics-panel audit-disclosure analytics-focused-report"><summary>{t("Focused sponsor report", "گزارش منتخب برای حامی")}</summary><p>{t("Includes the selected dates, comparisons for your chosen principles, and only the notes you select. Preview it before copying or saving a PDF. No individual inventory pages are included.", "شامل تاریخ‌های انتخاب‌شده، مقایسه اصول مورد نظر و فقط یادداشت‌هایی است که انتخاب می‌کنید. پیش از کپی یا ذخیره PDF آن را بررسی کنید. صفحه‌های ترازنامه روزانه در این گزارش نیستند.")}</p><p>{chosen.length || principles.length} {t("principles included", "اصل در گزارش")} · {selectedNotes.length} {t("notes selected", "یادداشت انتخاب‌شده")}</p><button type="button" className="button button-primary" disabled={!analytics.totalEntries} onClick={() => setPreview(true)}>{t("Preview selected report", "پیش‌نمایش گزارش منتخب")}</button>{preview && <><label className="analytics-report-text">{t("Report preview", "پیش‌نمایش گزارش")}<textarea readOnly value={report} rows={16} dir="auto" /></label><div className="analytics-report-actions"><button type="button" className="button button-outline" onClick={() => void copyReport()}>{t("Copy selected report", "کپی گزارش منتخب")}</button><button type="button" className="button button-outline" onClick={printReport}>{t("Print / Save PDF", "چاپ / ذخیره PDF")}</button></div><p role="status">{copyMessage}</p></>}
+    </details>
     {domReady && createPortal(<div className="focused-print-root" dir={isRtlLanguage(language) ? "rtl" : "ltr"} lang={language}><pre>{report}</pre></div>, document.body)}
   </div>;
 }

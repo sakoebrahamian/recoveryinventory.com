@@ -5,6 +5,10 @@ import { createServer } from "vite";
 const server = await createServer({ configFile: false, appType: "custom", server: { middlewareMode: true, hmr: false, watch: null }, resolve: { alias: { "@": path.resolve(".") } } });
 try {
   const [visuals, trends, detail] = await Promise.all(["/lib/step10-visuals.ts", "/lib/step10-trends.ts", "/lib/step10-detail.ts"].map((file) => server.ssrLoadModule(file)));
+  const turn = values => visuals.firstAverageUpturn(values.map((average, index) => ({ average, rate: average, index })))?.index;
+  assert.equal(turn([80, 50, 50, 60]), 3, "a plateau can precede a turn upward");
+  assert.equal(turn([80, 50, null, 60]), undefined, "no turn is inferred across a gap");
+  assert.equal(turn([50, 60, 80]), undefined, "a rising series has no reversal");
   const ids = ["honesty", "honesty-motives", "patience", "gratitude"];
   const day = (date, states, reflections = {}) => ({ date, questionIds: ids, states, notes: {}, reflections });
   // Saved days in a 10-day range from Monday, November 16, 2026. November 18 and 21 have no inventory.
@@ -52,6 +56,11 @@ try {
   assert.equal(point("2026-11-23").note.text.length, visuals.visualRules.noteLength, "long writing is shortened for the chart");
 
   assert.deepEqual(visuals.dailyPracticeSeries(days, { from: "2026-11-25", through: "2026-11-16" }), []);
+  const sparse = visuals.chartPracticeSeries([day("2021-01-01", { honesty: "attention" }), ...days],
+    { from: "2021-01-01", through: "2026-11-23" });
+  assert.equal(sparse.filter(p => p.saved).length, days.length + 1);
+  assert.equal(sparse[1].average, null, "no invented connecting trend across years");
+  assert.equal(sparse.at(-1).average, 86, "sparse charts still weight the last 7 calendar days");
   const long = visuals.dailyPracticeSeries([], { from: "2024-01-01", through: "2026-11-25" });
   assert.equal(long.length, visuals.visualRules.maxDailyPoints, "very long ranges keep the most recent days");
   assert.equal(long.at(-1).date, "2026-11-25");
