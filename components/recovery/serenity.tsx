@@ -24,6 +24,15 @@ export function useSerenityJournal(step: InventoryGuideStep | null, date: string
   }, [step, date, setJournal]);
 }
 
+export function SerenityMenuButton({ children }: { children: React.ReactNode }) {
+  return (
+    <button type="button" className="header-menu-action" data-open-serenity aria-haspopup="dialog">
+      <MessageCircle size={17} aria-hidden="true" />
+      <span>{children}</span>
+    </button>
+  );
+}
+
 export function SerenityProvider({ children, notice }: { children: React.ReactNode; notice: React.ReactNode }) {
   const [journal, setJournal] = React.useState<JournalScope | null>(null);
   return (
@@ -59,6 +68,7 @@ function SerenityWidget({ journal, notice }: { journal: JournalScope | null; not
   const tools = React.useRef<HTMLDivElement>(null);
   const launcher = React.useRef<HTMLButtonElement>(null);
   const minimize = React.useRef<HTMLButtonElement>(null);
+  const menuTrigger = React.useRef<HTMLElement | null>(null);
   const panelId = React.useId();
   const step = journal?.step ?? selectedStep;
   const stepLabels: Record<InventoryGuideStep, string> = {
@@ -74,19 +84,26 @@ function SerenityWidget({ journal, notice }: { journal: JournalScope | null; not
   }, []);
 
   React.useEffect(() => {
-    function fromLink(event: MouseEvent) {
-      if (!(event.target instanceof Element) || !event.target.closest('a[href="#ai-guide"]')) return;
+    function fromTrigger(event: MouseEvent) {
+      if (!(event.target instanceof Element)) return;
+      const trigger = event.target.closest('a[href="#ai-guide"], button[data-open-serenity]');
+      if (!trigger) return;
       event.preventDefault();
+      const menu = trigger.closest("details");
+      if (menu) {
+        menuTrigger.current = menu.querySelector("summary");
+        menu.open = false;
+      }
       launch();
     }
-    document.addEventListener("click", fromLink);
+    document.addEventListener("click", fromTrigger);
     function openFromHash() {
       if (window.location.hash === "#ai-guide") launch();
     }
     const frame = window.requestAnimationFrame(openFromHash);
     window.addEventListener("hashchange", openFromHash);
     return () => {
-      document.removeEventListener("click", fromLink);
+      document.removeEventListener("click", fromTrigger);
       window.cancelAnimationFrame(frame);
       window.removeEventListener("hashchange", openFromHash);
     };
@@ -103,7 +120,9 @@ function SerenityWidget({ journal, notice }: { journal: JournalScope | null; not
 
   React.useLayoutEffect(() => {
     if (!hasOpened) return;
-    (open ? minimize.current : launcher.current)?.focus({ preventScroll: true });
+    const target = open ? minimize.current : menuTrigger.current ?? launcher.current;
+    target?.focus({ preventScroll: true });
+    if (!open) menuTrigger.current = null;
   }, [open, hasOpened]);
 
   React.useEffect(() => {

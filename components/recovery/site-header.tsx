@@ -8,6 +8,7 @@ import { localizedPath } from "@/lib/languages";
 import * as React from "react";
 import type { Language } from "@/lib/inventory";
 import { ThemePicker } from "./theme-picker";
+import { SerenityMenuButton } from "./serenity";
 import { BrandMark } from "./brand-mark";
 import { aboutLanguageRoutes } from "@/lib/about-content";
 import { contactRoutes } from "@/lib/contact";
@@ -63,7 +64,7 @@ export function SiteHeader({
           <a href={contactRoutes[language]}>{t("Contact Us", "تماس با ما")}</a>
         </nav>
               <ThemePicker language={language} />
-              <a className="text-link" href="#ai-guide" onClick={e=>e.currentTarget.closest("details")?.removeAttribute("open")}>{t("Chat With Serenity","گفت‌وگو با سرنیتی")}</a>
+              <SerenityMenuButton>{t("Chat With Serenity", "گفت‌وگو با سرنیتی")}</SerenityMenuButton>
             </div>
           </details>
           <a href="/recover" className="button button-small button-outline header-login">
