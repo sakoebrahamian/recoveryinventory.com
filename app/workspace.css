@@ -98,6 +98,7 @@
   .analytics-shell .analytics-hero-chart {margin:0;padding:clamp(.8rem,2.2vw,1.5rem)}
   .analytics-shell .analytics-hero-svg {min-width:0}
   .analytics-shell .analytics-hero-frame {overflow:visible}
+  .analytics-shell .analytics-hero-chart .trend-note {font-size:1rem;color:var(--text)}
   .analytics-hero-svg .hero-axis {font-size:16px}
   .analytics-shell .analytics-header-actions {flex:1;justify-content:end;align-items:center}
   .analytics-header .period-options {min-width:0;padding:.4rem .7rem;background:var(--soft);border-radius:.8rem}

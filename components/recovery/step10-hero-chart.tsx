@@ -60,7 +60,16 @@ export function Step10HeroChart({ analytics, bounds }: { analytics: Step10Analyt
     : fillTemplate(t("{date}: {rate}% Practiced ({practiced} of {answered} answers)", "{date}: {rate}% تمرین کردم ({practiced} از {answered} پاسخ)"), { date: formatDisplayDate(point.date, language), rate: numbers.format(point.rate), practiced: numbers.format(point.practiced), answered: numbers.format(point.answered) });
   const chosen = points.find((point) => point.date === selected && point.note);
   const latestAverage = [...points].reverse().find((point) => point.average !== null)?.average ?? null;
-  const summary = fillTemplate(t("Practiced share for {count} saved days. Latest 7-day average: {average}.", "سهم «تمرین کردم» برای {count} روز ذخیره‌شده. آخرین میانگین ۷ روزه: {average}."), { count: numbers.format(answeredDays.length), average: latestAverage === null ? "—" : `${percent.format(latestAverage / 100)}` });
+  const savedCount = points.filter(point => point.saved).length;
+  const coverage = fillTemplate(t("{scored} of {saved} saved days include scored answers.", "از {saved} روز ذخیره‌شده، {scored} روز پاسخ‌های قابل محاسبه دارند."), {
+    scored: numbers.format(answeredDays.length),
+    saved: numbers.format(savedCount),
+  });
+  const summary = [
+    t("Practiced share over time", "سهم «تمرین کردم» در طول زمان") + ".",
+    coverage,
+    latestAverage === null ? null : t("Latest 7-day average", "آخرین میانگین ۷ روزه") + " " + percent.format(latestAverage / 100),
+  ].filter(Boolean).join(" ");
 
   function chooseNote(event: React.KeyboardEvent<SVGGElement>, date: string) {
     if (event.key !== "Enter" && event.key !== " ") return;
@@ -77,6 +86,7 @@ export function Step10HeroChart({ analytics, bounds }: { analytics: Step10Analyt
       {latestAverage !== null && <strong className="analytics-hero-latest"><span>{percent.format(latestAverage / 100)}</span><small>{t("Latest 7-day average", "آخرین میانگین ۷ روزه")}</small></strong>}
     </div>
     {answeredDays.length < 2 ? <p className="trend-note">{t("Save inventories on more days to see how your answers change over this period.", "برای دیدن تغییر پاسخ‌هایتان در این بازه، در روزهای بیشتری ترازنامه ذخیره کنید.")}</p> : <>
+      {answeredDays.length !== savedCount && <p className="trend-note" aria-hidden="true">{coverage}</p>}
       <div className="analytics-hero-frame">
         <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={summary} className="analytics-hero-svg">
           {daily && points.map((point, index) => (point.weekday === 0 || point.weekday === 6) && <rect key={`weekend-${point.date}`} className="hero-weekend" x={xFor(index) - Math.max(step, 6) / 2} y={padTop} width={Math.max(step, 6)} height={plotHeight} />)}

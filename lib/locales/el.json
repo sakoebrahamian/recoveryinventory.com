@@ -101,7 +101,7 @@
   "Practiced share over time": "Ποσοστό εφαρμογής στον χρόνο",
   "Each dot is one saved day. The line is the 7-day average, so one hard day doesn’t hide the overall direction.": "Κάθε κουκκίδα είναι μία αποθηκευμένη ημέρα. Η γραμμή είναι ο μέσος όρος 7 ημερών, ώστε μια δύσκολη μέρα να μην κρύβει τη συνολική κατεύθυνση.",
   "Latest 7-day average": "Πιο πρόσφατος μέσος όρος 7 ημερών",
-  "Practiced share for {count} saved days. Latest 7-day average: {average}.": "Ποσοστό εφαρμογής για {count} αποθηκευμένες ημέρες. Πιο πρόσφατος μέσος όρος 7 ημερών: {average}.",
+  "{scored} of {saved} saved days include scored answers.": "Από τις {saved} αποθηκευμένες ημέρες, οι {scored} περιλαμβάνουν απαντήσεις που μετρούν στον υπολογισμό.",
   "{date}: {rate}% Practiced ({practiced} of {answered} answers)": "{date}: {rate}% Το εφάρμοσα ({practiced} από {answered} απαντήσεις)",
   "No Practiced or Needs attention answers": "Καμία απάντηση «Το εφάρμοσα» ή «Χρειάζεται προσοχή»",
   "Read what you wrote": "Διαβάστε τι γράψατε",

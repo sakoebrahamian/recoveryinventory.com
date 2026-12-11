@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
 
 const server = await createServer({ configFile: false, appType: "custom", server: { middlewareMode: true, hmr: false, watch: null }, resolve: { alias: { "@": path.resolve(".") } } });
@@ -20,6 +22,15 @@ try {
     day("2026-11-22", { honesty: "practiced", "honesty-motives": "practiced", patience: "practiced" }),
     day("2026-11-23", { honesty: "attention", "honesty-motives": "practiced", patience: "practiced", gratitude: "practiced" }, { highlights: "x".repeat(400) }),
   ];
+  const [{ Step10HeroChart }, { LanguageProvider }] = await Promise.all([
+    "/components/recovery/step10-hero-chart.tsx", "/components/recovery/language-provider.tsx",
+  ].map(file => server.ssrLoadModule(file)));
+  const chart = renderToStaticMarkup(React.createElement(LanguageProvider, null,
+    React.createElement(Step10HeroChart, {
+      analytics: { days }, bounds: { from: "2026-11-16", through: "2026-11-25" },
+    })));
+  assert.match(chart, /aria-label="[^"]*5 of 6 saved days include scored answers\./,
+    "the chart description counts unscored entries as saved and ignores missing dates");
   const snapshot = JSON.stringify(days);
   const series = visuals.dailyPracticeSeries(days, { from: "2026-11-16", through: "2026-11-25" });
   assert.equal(JSON.stringify(days), snapshot, "chart helpers must not mutate analytics days");

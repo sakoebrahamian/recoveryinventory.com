@@ -101,7 +101,7 @@ export const spanishTranslations: Record<string, string> = {
   "Practiced share over time": "Porcentaje practicado a lo largo del tiempo",
   "Each dot is one saved day. The line is the 7-day average, so one hard day doesn’t hide the overall direction.": "Cada punto es un día guardado. La línea es el promedio de 7 días, para que un día difícil no oculte la dirección general.",
   "Latest 7-day average": "Último promedio de 7 días",
-  "Practiced share for {count} saved days. Latest 7-day average: {average}.": "Porcentaje practicado en {count} días guardados. Último promedio de 7 días: {average}.",
+  "{scored} of {saved} saved days include scored answers.": "Hay respuestas puntuadas en {scored} de los {saved} días guardados.",
   "{date}: {rate}% Practiced ({practiced} of {answered} answers)": "{date}: {rate}% practicado ({practiced} de {answered} respuestas)",
   "No Practiced or Needs attention answers": "Sin respuestas «Practicado» ni «Necesita atención»",
   "Read what you wrote": "Leer lo que escribiste",
