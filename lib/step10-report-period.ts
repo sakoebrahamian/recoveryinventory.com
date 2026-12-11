@@ -14,6 +14,13 @@ function isoDay(date: Date) {
   return date.toISOString().slice(0, 10);
 }
 
+/** Inclusive of the member’s local journal day, even across daylight saving changes. */
+export function lastCalendarDays(today: string, count: 7 | 14 | 30): ReportPeriod {
+  const start = new Date(`${today}T12:00:00Z`);
+  start.setUTCDate(start.getUTCDate() - (count - 1));
+  return { mode: "range", from: isoDay(start), through: today };
+}
+
 export function reportBounds(period: ReportPeriod, selectedDay: string, today = todayIso()): ReportBounds | null {
   if (!validDay(selectedDay) || !validDay(today)) return null;
   let from = selectedDay;

@@ -20,6 +20,15 @@ try {
   checkPrevious({ mode: "range", from: "2026-11-01", through: "2026-11-03" }, { from: "2026-10-29", through: "2026-10-31" });
   checkPrevious({ mode: "day", from: "2026-01-01", through: "2026-01-01" }, { from: "2025-12-31", through: "2025-12-31" });
   assert.equal(period.reportBounds({ mode: "range", from: "2026-10-20", through: "2026-10-19" }, "2026-10-19", "2026-10-19"), null);
+  // Inclusive rolling ranges use calendar dates, even across a year, leap day, or clock change.
+  for (const [today, count, expectedFrom] of [
+    ["2027-01-02", 7, "2026-12-27"], ["2024-03-05", 14, "2024-02-21"],
+    ["2026-11-02", 14, "2026-10-20"], ["2026-03-10", 30, "2026-02-09"],
+  ]) {
+    const result = period.lastCalendarDays(today, count);
+    assert.deepEqual(result, { mode: "range", from: expectedFrom, through: today });
+    assert.deepEqual(period.reportBounds(result, "2020-01-01", today), result);
+  }
   const make = (date, states, extra = {}) => ({ date, payload: { questionSetVersion: inventory.step10QuestionSetVersion, states, ...extra } });
   const records = [
     make("2026-09-01", { honesty: "practiced", patience: "attention" }, { gratitude: "PREVIOUS_PRIVATE_WORDS" }),
@@ -100,6 +109,32 @@ try {
   assert.ok(memberHtml.includes("Your reflection history"));
   assert.ok(memberHtml.includes("INCLUDE_THIS_NOTE"));
   assert.ok(!memberHtml.includes("PREVIOUS_PRIVATE_WORDS"));
+  const { PracticeComparisons } = await server.ssrLoadModule("/components/recovery/practice-comparisons.tsx");
+  const familyRecords = Array.from({ length: 7 }, (_, index) => make(
+    "2026-10-0" + (index + 1), { honesty: "practiced", patience: index < 3 ? "attention" : "practiced", gratitude: "na" },
+    { familyContext: index < 3 ? "PRIVATE_FAMILY_REFLECTION" : index === 3 ? "  " : "", highlights: "PRIVATE_WRITING" },
+  ));
+  const comparison = (records, from = "2026-10-01", through = "2026-10-06") => {
+    const { days } = model.calculateStep10PeriodAnalytics(records, { mode: "range", from, through });
+    return renderToStaticMarkup(React.createElement(LanguageProvider, null, React.createElement(PracticeComparisons, { days })));
+  };
+  for (const small of [
+    comparison(familyRecords, "2026-10-02", "2026-10-07"), // 2 completed and 4 blank
+    comparison(familyRecords, "2026-10-01", "2026-10-05"), // 3 completed and 2 blank
+    comparison([...familyRecords.slice(1), familyRecords[1]], "2026-10-02", "2026-10-07"), // duplicate date
+    comparison(familyRecords.slice(0, 3)), comparison(familyRecords.slice(3)),
+  ]) {
+    assert.match(small, /weekday-strip/);
+    assert.doesNotMatch(small, /family-comparison|family-bars|family reflection|Family Circumstances/);
+  }
+  const enough = comparison(familyRecords);
+  assert.match(enough, /Days you completed the family reflection/);
+  assert.match(enough, /Days you left the family reflection blank/);
+  assert.match(enough, /50%.*3\/6.*100%.*6\/6/);
+  assert.doesNotMatch(enough, /PRIVATE_|With a family note|Without a family note/);
+  assert.match(comparison(familyRecords, "2026-10-01", "2026-10-07"), /family-comparison/);
+  const unscored = comparison(familyRecords.map(row => ({ ...row, payload: { ...row.payload, states: { honesty: "na" } } })));
+  assert.match(unscored, /family-bars.*—.*0\/0/);
   const patterns = await server.ssrLoadModule("/lib/step10-patterns.ts");
   const patternModule = await server.ssrLoadModule("/components/recovery/step10-pattern-visual.tsx");
   const thirtyDays = Array.from({ length: 30 }, (_, index) => make(new Date(Date.UTC(2026, 8, 20 + index)).toISOString().slice(0, 10), {
