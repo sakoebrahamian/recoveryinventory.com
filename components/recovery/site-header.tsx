@@ -11,6 +11,7 @@ import { ThemePicker } from "./theme-picker";
 import { HeaderMenu } from "./header-menu";
 import { SerenityMenuButton } from "./serenity";
 import { BrandMark } from "./brand-mark";
+import { usePublicNavigation } from "./use-public-navigation";
 import {
   LanguageToggle,
   type LanguageRouteMap,
@@ -33,6 +34,7 @@ export function SiteHeader({
     ? (english: string, farsi: string) => translateForLanguage(language, english, farsi)
     : contextTranslate;
   const learnHref = localizedPath(language, "/learn");
+  const { signedIn, loginHref } = usePublicNavigation(language);
 
   React.useEffect(() => {
     if (languageOverride && contextLanguage !== languageOverride) void setLanguage(languageOverride).catch(() => {});
@@ -66,8 +68,8 @@ export function SiteHeader({
               <SerenityMenuButton>{t("Chat With Serenity", "گفت‌وگو با سرنیتی")}</SerenityMenuButton>
             </div>
           </HeaderMenu>
-          <a href="/recover" className="button button-small button-outline header-login">
-            {t("Log in", "ورود")}
+          <a href={loginHref} className="button button-small button-outline header-login">
+            {signedIn === undefined ? t("Account", "حساب") : signedIn ? t("My workspace", "فضای کاری من") : t("Log in", "ورود")}
           </a>
         </div>
       </div>

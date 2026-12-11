@@ -108,6 +108,30 @@ try {
     return { cookie, id: user.id, recoveryCode: (await response.json()).recoveryCode };
   }
   const first = await create("FreeTestOne");
+  const navigation = await server.ssrLoadModule("/app/api/account/navigation/route.ts");
+  const navigationPath = "/api/account/navigation";
+  async function checkNavigation(cookie, signedIn, showSubscribe) {
+    const response = await navigation.GET(get(navigationPath, cookie));
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    assert.equal(response.headers.has("set-cookie"), false);
+    assert.deepEqual(await response.json(), { signedIn, showSubscribe });
+    for (const to of ["recover", "join"]) {
+      const redirect = await navigation.GET(get(navigationPath + "?to=" + to + "&lang=fa", cookie));
+      assert.equal(redirect.status, 303);
+      assert.equal(redirect.headers.get("location"), (signedIn ? "/app" : "/" + to) + "?lang=fa");
+      assert.equal(redirect.headers.get("cache-control"), "private, no-store");
+      assert.equal(redirect.headers.has("set-cookie"), false);
+    }
+  }
+  await checkNavigation(undefined, false, true);
+  await checkNavigation("ri_session=unknown", false, true);
+  await checkNavigation(first.cookie, true, true);
+  const unsafe = await navigation.GET(get(navigationPath + "?to=https://example.test/"));
+  assert.equal(unsafe.headers.has("location"), false);
+  sqlite.prepare("UPDATE sessions SET expires_at = ? WHERE user_id = ?").run(now - 1, first.id);
+  await checkNavigation(first.cookie, false, true);
+  sqlite.prepare("UPDATE sessions SET expires_at = ? WHERE user_id = ?").run(now + 86400, first.id);
   const email = "synthetic-member@example.test";
   const emailStartPath = "/api/account/email/start";
   const emailVerifyPath = "/api/account/email/verify";
@@ -184,6 +208,7 @@ try {
   assert.equal(readAcceptance(closed.id), undefined);
   assert.equal(sqlite.prepare("SELECT user_id FROM subscription_renewal_consents WHERE id = 'fixture'").get().user_id, null);
   assert.equal((await me.GET(get("/api/account/me", closed.cookie))).status, 401);
+  await checkNavigation(closed.cookie, false, true);
   assert.deepEqual(await (await removal.POST(post(removalUrl, { action: "check", receipt: finalReceipt }))).json(), { status: "completed" });
   assert.equal((await inventories.GET(get(`/api/inventories?year=${year}`))).status, 401);
   assert.equal((await me.GET(get("/api/account/me", first.cookie))).status, 200);
@@ -241,12 +266,15 @@ try {
   ]) {
     assert.equal(response.status, 200);
     const session = response.headers.get("set-cookie").split(";")[0];
+    assert.match(response.headers.get("set-cookie"), /; Path=\/;/);
+    await checkNavigation(session, true, true);
     assert.deepEqual(await savedInventories(session), list);
     const view = await (await me.GET(get("/api/account/me", session))).json();
     assert.equal(view.email, linked);
     assert.equal(view.freeEntriesUsed, 30);
     assert.equal(view.draftScope, account.draftScope);
     await logout.POST(post("/api/account/logout", {}, session));
+    await checkNavigation(session, false, true);
     assert.equal((await me.GET(get("/api/account/me", session))).status, 401);
   }
   assert.equal((await verifyEmail(post(emailVerifyPath, signIn))).status, 401);
@@ -263,6 +291,7 @@ try {
   assert.equal((await analytics.GET(get(`/api/analytics/step10?through=${date(0)}`, first.cookie))).status, 200);
   account = await (await me.GET(get("/api/account/me", first.cookie))).json(); assert.equal(account.step10CanSave, false);
   sqlite.prepare("UPDATE users SET subscription_status = 'active' WHERE id = ?").run(first.id);
+  await checkNavigation(first.cookie, true, false);
   assert.equal((await inventories.POST(post("/api/inventories", { type: "step10", date: date(30), payload: payload(date(30)) }, first.cookie))).status, 200);
   assert.equal((await inventories.POST(post("/api/inventories", { type: "step4", date: date(0), payload: { note: "Paid-only synthetic workbook" } }, first.cookie))).status, 200);
   const journalPayloads = {

@@ -11,6 +11,9 @@
   .member-page .member-topbar, .site-header .site-header-inner {display:flex;align-items:center;min-height:66px;justify-content:space-between;flex-flow:row nowrap;gap:.8rem;padding-block:.4rem}
   .site-header .header-actions, .site-header .desktop-nav {flex-wrap:nowrap;align-items:center}
   .member-settings,.public-menu {position:relative;flex:none}
+  .member-brand {container:member-brand / inline-size;flex:1;min-width:40px}
+  .member-brand a {display:inline-flex;align-items:center;min-height:44px}
+  .member-page .member-topbar .member-home {flex:none;width:auto;min-height:44px}
   .member-settings summary,.public-menu summary {list-style:none;cursor:pointer;min-height:44px}
   .member-settings summary::-webkit-details-marker,.public-menu summary::-webkit-details-marker {display:none}
   .member-settings .member-header-actions,.public-menu>div {
@@ -301,6 +304,7 @@
   .site-header .header-actions select {font-size:.9rem;min-height:42px;padding-inline:.4rem;max-width:100%}
   .site-header .header-actions .header-login {font-size:.9rem;padding-inline:.65rem}
   .site-header .brand-words {display:none}
+  .member-page .member-topbar :is(.member-home,.member-settings>summary.button) {padding-inline:.6rem;gap:.35rem;font-size:.9rem;white-space:nowrap}
   .site-header .brand-logo-icon,.member-header .brand-logo-icon {width:40px;height:40px}
   .public-menu>div {position:fixed;top:4rem;inset-inline-end:.8rem;max-height:calc(100dvh - 5rem)}
   .landing-v2 .ri-hero {padding-block:1.25rem;width:calc(100% - 2.25rem)}
@@ -385,10 +389,14 @@
   .journal-fields :is(button,textarea) {scroll-margin-bottom:calc(7rem + env(safe-area-inset-bottom))}
   .journal-fields .principle-card:focus-within {border-color:var(--text)}
 }
+/* Give translated Home and Menu labels room before showing the full wordmark. */
+@container member-brand (max-width:11rem) {
+  .member-brand .brand-words {display:none}
+}
 @media screen and (max-width:365px) {
-  .member-header .brand-lockup {gap:.4rem}
-  .member-page .member-header .brand-words span {font-size:.67rem}
-  .member-page .member-header .member-settings > summary.button {padding-inline:.5rem;gap:.35rem}
+  .site-header .header-actions .language-toggle {padding-inline:0}
+  .site-header .header-actions .language-toggle select {padding-inline:.25rem 0}
+  .member-page .member-topbar :is(.member-home,.member-settings>summary.button) {padding-inline:.4rem}
   .journal-fields .state-picker {grid-template-columns:minmax(0,1fr)}
   .login-method-picker.account-method-picker {grid-template-columns:1fr}
 }
