@@ -14,20 +14,27 @@ const toIso = (date: Date) => date.toISOString().slice(0, 10);
 const isDay = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(toDate(value).getTime()) && toIso(toDate(value)) === value;
 const addDays = (value: string, days: number) => toIso(new Date(toDate(value).getTime() + days * DAY));
 const daysBetween = (from: string, through: string) => Math.round((toDate(through).getTime() - toDate(from).getTime()) / DAY) + 1;
+// Keep keyboard navigation in the visible month on single-calendar screens.
+const singleMonthQuery = "(max-width: 600px)";
+const visibleMonths = () => window.matchMedia(singleMonthQuery).matches ? 1 : 2;
 
 /** One calendar for a whole date range: the first click sets the start, the second sets the end. */
-export function DateRangePicker({ from, through, onChange, min, max, id }: {
+export function DateRangePicker({ from, through, onChange, min, max, id, triggerLabel, describedBy, children }: {
   from: string;
   through: string;
   onChange: (range: Range) => void;
   min?: string;
   max?: string;
   id: string;
+  triggerLabel?: string;
+  describedBy?: string;
+  children?: React.ReactNode;
 }) {
   const { language, t } = useLanguage();
   const dialog = React.useRef<HTMLDialogElement>(null);
   const trigger = React.useRef<HTMLButtonElement>(null);
   const grid = React.useRef<HTMLDivElement>(null);
+  const [months, setMonths] = React.useState(0);
   const [start, setStart] = React.useState<string | null>(null);
   const [hover, setHover] = React.useState<string | null>(null);
   const [focus, setFocus] = React.useState(through || from);
@@ -35,11 +42,11 @@ export function DateRangePicker({ from, through, onChange, min, max, id }: {
   function monthStart(value: string) {
     return calendarMonth(value, locale).first;
   }
-  function addMonths(value: string, count: number) {
+  const addMonths = React.useCallback((value: string, count: number) => {
     let month = calendarMonth(value, locale);
     for (let i = 0; i < Math.abs(count); i++) month = calendarMonth(count > 0 ? month.next : month.previous, locale);
     return month.first;
-  }
+  }, [locale]);
   const [view, setView] = React.useState(() => monthStart(through || from || max || toIso(new Date())));
 
   const number = new Intl.NumberFormat(languageLocale(language));
@@ -48,17 +55,32 @@ export function DateRangePicker({ from, through, onChange, min, max, id }: {
 
   function open() {
     const end = isDay(through) ? through : max ?? toIso(new Date());
-    const first = isDay(from) && monthStart(from) !== monthStart(end) ? monthStart(from) : addMonths(monthStart(end), -1);
-    setView(daysBetween(first, end) > 62 ? addMonths(monthStart(end), -1) : first);
+    const count = visibleMonths();
+    const first = addMonths(end, 1 - count);
+    setMonths(count);
+    setView(first);
     setStart(null);
     setHover(null);
-    setFocus(isDay(from) && daysBetween(first, end) <= 62 ? from : end);
+    setFocus(valid && from >= first ? from : end);
     dialog.current?.showModal();
+    dialog.current?.scrollTo(0, 0);
   }
 
   function close() {
     dialog.current?.close();
   }
+
+  React.useEffect(() => {
+    if (!months) return;
+    const media = window.matchMedia(singleMonthQuery);
+    function resize() {
+      const count = visibleMonths();
+      setMonths(count);
+      setView(addMonths(focus, 1 - count));
+    }
+    media.addEventListener("change", resize);
+    return () => media.removeEventListener("change", resize);
+  }, [months, focus, addMonths]);
 
   function pick(day: string) {
     if (!allowed(day)) return;
@@ -70,6 +92,17 @@ export function DateRangePicker({ from, through, onChange, min, max, id }: {
     onChange({ from: start, through: day });
     setStart(null);
     close();
+  }
+
+  function browseMonth(step: number) {
+    const first = addMonths(view, step);
+    const after = addMonths(first, months);
+    setView(first);
+    if (focus < first || focus >= after) {
+      const day = step < 0 ? addDays(after, -1) : first;
+      setFocus(min && day < min ? min : max && day > max ? max : day);
+    }
+    setHover(null);
   }
 
   React.useEffect(() => {
@@ -90,9 +123,9 @@ export function DateRangePicker({ from, through, onChange, min, max, id }: {
     if (!next) return;
     event.preventDefault();
     if (!allowed(next)) return;
-    const lastShown = addDays(addMonths(view, 2), -1);
+    const lastShown = addDays(addMonths(view, months), -1);
     if (next < view) setView(monthStart(next));
-    else if (next > lastShown) setView(addMonths(monthStart(next), -1));
+    else if (next > lastShown) setView(addMonths(monthStart(next), 1 - months));
     setFocus(next);
   }
 
@@ -149,31 +182,31 @@ export function DateRangePicker({ from, through, onChange, min, max, id }: {
 
   return (
     <div className="date-range-picker">
-      <button ref={trigger} id={id} type="button" className="date-range-trigger" aria-haspopup="dialog" onClick={open}>
-        <CalendarDays size={17} aria-hidden="true" />
-        <span>{summary}</span>
-        {valid && <small>{dayCount(days)}</small>}
+      <button ref={trigger} id={id} type="button" className="date-range-trigger" aria-haspopup="dialog" aria-describedby={describedBy} onClick={open}>
+        <CalendarDays size={triggerLabel ? 20 : 17} aria-hidden="true" />
+        <span>{triggerLabel ?? summary}</span>
+        {!triggerLabel && valid && <small>{dayCount(days)}</small>}
       </button>
       <dialog ref={dialog} className="date-range-dialog" aria-labelledby={titleId}
-        onClose={() => { setStart(null); setHover(null); trigger.current?.focus(); }}
+        onClose={() => { setMonths(0); setStart(null); setHover(null); trigger.current?.focus(); }}
         onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
         <div className="date-range-content">
           <div className="date-range-heading">
             <h2 id={titleId}>{t("Choose dates", "انتخاب تاریخ‌ها")}</h2>
             <button type="button" className="date-range-close" aria-label={t("Close", "بستن")} onClick={close}><X size={20} aria-hidden="true" /></button>
           </div>
+          {children}
           <p className="date-range-step" role="status">
             {start
               ? `${t("Choose the last day", "روز پایانی را انتخاب کنید")} · ${label(start, { month: "short", day: "numeric" })} – …`
               : t("Choose the first day", "روز آغاز را انتخاب کنید")}
           </p>
           <div className="date-range-nav">
-            <button type="button" aria-label={t("Previous month", "ماه قبل")} disabled={Boolean(min) && view <= monthStart(min!)} onClick={() => setView(addMonths(view, -1))}><ChevronLeft size={18} aria-hidden="true" /></button>
-            <button type="button" aria-label={t("Next month", "ماه بعد")} disabled={Boolean(max) && view >= monthStart(max!)} onClick={() => setView(addMonths(view, 1))}><ChevronRight size={18} aria-hidden="true" /></button>
+            <button type="button" aria-label={t("Previous month", "ماه قبل")} disabled={Boolean(min) && view <= monthStart(min!)} onClick={() => browseMonth(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
+            <button type="button" aria-label={t("Next month", "ماه بعد")} disabled={!!max && months > 0 && addMonths(view, months) > max} onClick={() => browseMonth(1)}><ChevronRight size={18} aria-hidden="true" /></button>
           </div>
           <div className="date-range-months" ref={grid} onMouseLeave={() => setHover(null)}>
-            {month(0)}
-            {month(1)}
+            {Array.from({ length: months }, (_, index) => month(index))}
           </div>
         </div>
       </dialog>

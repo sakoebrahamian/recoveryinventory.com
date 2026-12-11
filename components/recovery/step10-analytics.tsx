@@ -8,9 +8,9 @@ import { localizedText } from "@/lib/localization";
 import { languageLocale } from "@/lib/languages";
 
 import * as React from "react";
-import { BarChart3, CalendarCheck2, Copy, FileDown, Flame, RefreshCw, Share2, ShieldCheck, Target, TrendingUp, } from "lucide-react";
+import { BarChart3, CalendarCheck2, Copy, FileDown, Flame, Share2, ShieldCheck, Target, TrendingUp } from "lucide-react";
 import { formatDisplayDate, principleCategories, questionWithPrinciple, step10Questions } from "@/lib/inventory";
-import { createDemoAnalytics, dateBefore } from "./demo-analytics";
+import { createDemoAnalytics } from "./demo-analytics";
 import { PracticeComparisons } from "./practice-comparisons";
 import { step10Trends } from "@/lib/step10-detail";
 import { buildStep10Trends } from "@/lib/step10-trends";
@@ -27,7 +27,7 @@ import type { Step10Data } from "./step10-inventory";
 import { Step10PatternSummary } from "./step10-pattern-summary";
 import { Step10PatternVisual } from "./step10-pattern-visual";
 import { Step10WeeklyInsights } from "./step10-weekly-insights";
-import { ReportPeriodPicker } from "./report-period-picker";
+import { AnalyticsPeriodPicker } from "./report-period-picker";
 import { Step10ReportChart } from "./step10-report-chart";
 import { useReportAnalytics } from "./use-report-analytics";
 import { defaultReportPeriod, reportBounds, type ReportPeriod } from "@/lib/step10-report-period";
@@ -100,12 +100,52 @@ export function Step10Analytics({ demo = false, recentPeriod, selectedDay, onOpe
     }
   }
 
-  const recent = recentPeriod ?? { mode: "range" as const, from: dateBefore(today,29), through: today };
-  const controls = <ReportPeriodPicker period={period} onChange={choosePeriod} selectedDay={anchorDay} id="analytics-report-period" />;
-  if (!bounds || loading || error || !analytics) return <section className="analytics-shell analytics-empty" data-inventory="analytics">
-    <h2>{t("Step 10 analytics", "تحلیل گام ۱۰")}</h2>{controls}
-    <p role={error ? "alert" : "status"}>{error ? t("We could not load your analytics.", "نتوانستیم تحلیل شما را بارگذاری کنیم.") : loading ? t("Refreshing your analytics…", "در حال به‌روزرسانی تحلیل شما…") : t("Choose a valid date range ending today or earlier.", "بازه تاریخی معتبری انتخاب کنید که تا امروز یا پیش از آن پایان یابد.")}</p>
-    {error && <button className="button button-outline" type="button" onClick={scoped.retry}>{t("Try again", "تلاش دوباره")}</button>}
+  const header = <header className="analytics-header">
+    <div>
+      <span className="analytics-eyebrow"><BarChart3 size={15} />{t("Private pattern summary", "خلاصه خصوصی الگوها")}</span>
+      <h2>{t("Step 10 analytics", "تحلیل گام ۱۰")}</h2>
+      <p>{t("Every summary below follows the selected dates and saved inventories only.", "همه خلاصه‌های زیر فقط از تاریخ‌های انتخاب‌شده و ترازنامه‌های ذخیره‌شده استفاده می‌کنند.")}</p>
+    </div>
+    <div className="analytics-header-actions">
+      <AnalyticsPeriodPicker period={period} recent={recentPeriod} onChange={choosePeriod}
+        selectedDay={anchorDay} id="analytics-report-period" />
+      {demo && <span className="analytics-sample-badge">{t("Sample data", "داده نمونه")}</span>}
+      {bounds && analytics && !loading && !error && <>
+        {onOpenExport ? (
+          analytics.totalEntries > 0 && <div className="analytics-share-actions">
+            <button className="button button-primary" type="button" onClick={onOpenExport}><Share2 size={16} />{t("Share and export", "اشتراک و خروجی")}</button>
+          </div>
+        ) : reportInventory ? (
+          <>
+
+            {!draftDay && !demo && <p className="analytics-share-context">{t("Range analytics count saved entries only. Save changes before sharing if you want them counted.", "تحلیل بازه فقط نوشته‌های ذخیره‌شده را می‌شمارد. اگر می‌خواهید تغییرات محاسبه شوند، پیش از اشتراک ذخیره کنید.")}</p>}
+            <div className="analytics-share-actions">
+              <button className="button button-primary" type="button" onClick={() => void shareCombinedReport()}><Share2 size={16} />{t("Share with sponsor", "اشتراک با حامی")}</button>
+              <button className="button button-outline" type="button" onClick={() => void copyCombinedReport()}><Copy size={16} />{t("Copy inventory and analytics", "کپی ترازنامه و تحلیل")}</button>
+            </div>
+            <p className="analytics-share-context">{t("Includes the inventory for", "شامل ترازنامه روز")} {formatDisplayDate(reportInventory.date, language)}. {t("The chart and analytics use the chosen period.", "نمودار و تحلیل از بازه انتخاب‌شده استفاده می‌کنند.")} <span dir="auto">({bounds.from === bounds.through ? formatDisplayDate(bounds.from, language) : `${formatDisplayDate(bounds.from, language)} – ${formatDisplayDate(bounds.through, language)}`})</span></p>
+          </>
+        ) : (
+          <>
+            <p className="analytics-share-context">{t("Choose a saved Step 10 day to share it with analytics.", "برای اشتراک همراه با تحلیل، یک روز ذخیره‌شده گام دهم را انتخاب کنید.")}</p>
+            {onOpenStep10 && <button className="button button-outline button-small" type="button" onClick={onOpenStep10}>{t("Open Step 10", "باز کردن گام ۱۰")}</button>}
+          </>
+        )}
+        {!onOpenExport && analytics.totalEntries > 0 && (onExportChart || onExportPattern) && <div className="analytics-share-actions">
+          {onExportChart && <button className="button button-outline" type="button" onClick={onExportChart}><FileDown size={16} />{t("Export chart only", "خروجی فقط نمودار")}</button>}
+          {onExportPattern && <button className="button button-outline" type="button" onClick={onExportPattern}><Share2 size={16} />{t("Share pattern map", "اشتراک نقشه الگوها")}</button>}
+        </div>}
+      </>}
+      {shareMessage && <p className="analytics-share-message" role="status">{shareMessage}</p>}
+    </div>
+  </header>;
+
+  if (!bounds || loading || error || !analytics) return <section className="analytics-shell" data-inventory="analytics">
+    {header}
+    <div className="analytics-empty">
+      <p role={error ? "alert" : "status"}>{error ? t("We could not load your analytics.", "نتوانستیم تحلیل شما را بارگذاری کنیم.") : loading ? t("Refreshing your analytics…", "در حال به‌روزرسانی تحلیل شما…") : t("Choose a valid date range ending today or earlier.", "بازه تاریخی معتبری انتخاب کنید که تا امروز یا پیش از آن پایان یابد.")}</p>
+      {error && <button className="button button-outline" type="button" onClick={scoped.retry}>{t("Try again", "تلاش دوباره")}</button>}
+    </div>
   </section>;
 
   const maxMonthlyEntries = Math.max(...analytics.months.map((month) => month.entries), 1);
@@ -118,52 +158,7 @@ export function Step10Analytics({ demo = false, recentPeriod, selectedDay, onOpe
 
   return (
     <section className="analytics-shell" data-inventory="analytics">
-      <header className="analytics-header">
-        <div>
-          <span className="analytics-eyebrow"><BarChart3 size={15} />{t("Private pattern summary", "خلاصه خصوصی الگوها")}</span>
-          <h2>{t("Step 10 analytics", "تحلیل گام ۱۰")}</h2>
-          <p>{t("Every summary below follows the selected dates and saved inventories only.", "همه خلاصه‌های زیر فقط از تاریخ‌های انتخاب‌شده و ترازنامه‌های ذخیره‌شده استفاده می‌کنند.")}</p>
-        </div>
-        <div className="analytics-header-actions">
-          <details className="period-options">
-            <summary>{period.mode === "range" && period.from === recent.from && period.through === recent.through
-              ? t("Last 30 saved days","۳۰ روز ذخیره‌شده اخیر") : t("Analytics period", "بازه تحلیل")}
-              <small>{formatDisplayDate(bounds.from,language)} – {formatDisplayDate(bounds.through,language)}</small>
-            </summary>
-            {controls}
-          <button type="button" className="button button-outline button-small" aria-pressed={period.mode === "range" && period.from === recent.from && period.through === recent.through} onClick={() => choosePeriod(recent)}>{t("Last 30 saved days","۳۰ روز ذخیره‌شده اخیر")}</button>
-          <button type="button" className="button button-outline button-small" onClick={() => choosePeriod({ mode: "range", from: dateBefore(today, 29), through: today })}>{t("Last 30 days", "۳۰ روز گذشته")}</button>
-          </details>
-          {demo && <span className="analytics-sample-badge">{t("Sample data", "داده نمونه")}</span>}
-          {onOpenExport ? (
-            analytics.totalEntries > 0 && <div className="analytics-share-actions">
-              <button className="button button-primary" type="button" onClick={onOpenExport}><Share2 size={16} />{t("Share and export", "اشتراک و خروجی")}</button>
-            </div>
-          ) : reportInventory ? (
-            <>
-
-              {!draftDay && !demo && <p className="analytics-share-context">{t("Range analytics count saved entries only. Save changes before sharing if you want them counted.", "تحلیل بازه فقط نوشته‌های ذخیره‌شده را می‌شمارد. اگر می‌خواهید تغییرات محاسبه شوند، پیش از اشتراک ذخیره کنید.")}</p>}
-              {scoped.loading && <p className="analytics-share-context">{t("Preparing analytics for sharing…", "در حال آماده‌سازی تحلیل برای اشتراک…")}</p>}
-              {scoped.error && <button className="button button-outline button-small" type="button" onClick={scoped.retry}><RefreshCw size={16} />{t("Retry analytics", "تلاش دوباره برای تحلیل")}</button>}
-              <div className="analytics-share-actions">
-                <button className="button button-primary" type="button" onClick={() => void shareCombinedReport()}><Share2 size={16} />{t("Share with sponsor", "اشتراک با حامی")}</button>
-                <button className="button button-outline" type="button" onClick={() => void copyCombinedReport()}><Copy size={16} />{t("Copy inventory and analytics", "کپی ترازنامه و تحلیل")}</button>
-              </div>
-              <p className="analytics-share-context">{t("Includes the inventory for", "شامل ترازنامه روز")} {formatDisplayDate(reportInventory.date, language)}. {t("The chart and analytics use the chosen period.", "نمودار و تحلیل از بازه انتخاب‌شده استفاده می‌کنند.")} <span dir="auto">({bounds.from === bounds.through ? formatDisplayDate(bounds.from, language) : `${formatDisplayDate(bounds.from, language)} – ${formatDisplayDate(bounds.through, language)}`})</span></p>
-            </>
-          ) : (
-            <>
-              <p className="analytics-share-context">{t("Choose a saved Step 10 day to share it with analytics.", "برای اشتراک همراه با تحلیل، یک روز ذخیره‌شده گام دهم را انتخاب کنید.")}</p>
-              {onOpenStep10 && <button className="button button-outline button-small" type="button" onClick={onOpenStep10}>{t("Open Step 10", "باز کردن گام ۱۰")}</button>}
-            </>
-          )}
-          {!onOpenExport && analytics.totalEntries > 0 && (onExportChart || onExportPattern) && <div className="analytics-share-actions">
-            {onExportChart && <button className="button button-outline" type="button" onClick={onExportChart}><FileDown size={16} />{t("Export chart only", "خروجی فقط نمودار")}</button>}
-            {onExportPattern && <button className="button button-outline" type="button" onClick={onExportPattern}><Share2 size={16} />{t("Share pattern map", "اشتراک نقشه الگوها")}</button>}
-          </div>}
-          {shareMessage && <p className="analytics-share-message" role="status">{shareMessage}</p>}
-        </div>
-      </header>
+      {header}
 
       <Step10HeroChart key={`hero:${bounds.from}:${bounds.through}`} analytics={analytics} bounds={bounds} />
       <Step10HowWeCount />

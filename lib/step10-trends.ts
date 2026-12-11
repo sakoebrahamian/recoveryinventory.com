@@ -46,6 +46,7 @@ export type Step10Trends = {
 /** Every threshold is a plain, explainable rule. Patterns describe answers; they never claim a cause. */
 export const trendRules = {
   minAnswers: 3,
+  minFamilyDays: 3,
   minWeekdayAnswers: 4,
   change: 25,
   improvingFloor: 70,
@@ -55,6 +56,19 @@ export const trendRules = {
   listSize: 3,
   observations: 3,
 } as const;
+
+/** Count saved dates, independent of how many questions were answered that day. */
+export function familyReflectionGroups(days: AnalyticsDay[]) {
+  const completed: AnalyticsDay[] = [];
+  const blank: AnalyticsDay[] = [];
+  const byDate = new Map(days.map(day => [day.date, day]));
+  for (const day of byDate.values()) {
+    if (day.reflections.familyContext?.trim()) completed.push(day);
+    else blank.push(day);
+  }
+  return completed.length >= trendRules.minFamilyDays && blank.length >= trendRules.minFamilyDays
+    ? { completed, blank } : null;
+}
 
 const dayMilliseconds = 86_400_000;
 
@@ -111,8 +125,12 @@ export function practicedStreak(days: AnalyticsDay[], id: string): number {
 }
 
 function observe(days: AnalyticsDay[], id: string, kind: PatternKind, inGroup: (day: AnalyticsDay) => boolean, weekday?: number): PatternObservation | null {
-  const group = countAnswers(days.filter(inGroup), [id]);
-  const other = countAnswers(days.filter((day) => !inGroup(day)), [id]);
+  return compareAnswers(days.filter(inGroup), days.filter(day => !inGroup(day)), id, kind, weekday);
+}
+
+function compareAnswers(groupDays: AnalyticsDay[], otherDays: AnalyticsDay[], id: string, kind: PatternKind, weekday?: number): PatternObservation | null {
+  const group = countAnswers(groupDays, [id]);
+  const other = countAnswers(otherDays, [id]);
   const minimum = kind === "weekday" ? trendRules.minWeekdayAnswers : trendRules.minAnswers;
   if (group.answered < minimum || other.answered < trendRules.minAnswers || group.attention < trendRules.minAnswers) return null;
   const difference = Math.round((group.attention / group.answered) * 100 - (other.attention / other.answered) * 100);
@@ -165,12 +183,12 @@ export function buildStep10Trends(sourceDays: AnalyticsDay[]): Step10Trends {
     .slice(0, trendRules.listSize);
 
   const isWeekend = (day: AnalyticsDay) => [0, 6].includes(weekdayOf(day.date));
-  const hasFamilyWriting = (day: AnalyticsDay) => Boolean(day.reflections.familyContext?.trim());
+  const family = familyReflectionGroups(days);
   const observations = days.length < trendRules.minAnswers * 2 ? [] : allIds.map((id) => strongest([
     ...[0, 1, 2, 3, 4, 5, 6].map((weekday) => observe(days, id, "weekday", (day) => weekdayOf(day.date) === weekday, weekday)),
     observe(days, id, "weekdays", (day) => !isWeekend(day)),
     observe(days, id, "weekend", isWeekend),
-    observe(days, id, "family", hasFamilyWriting),
+    family ? compareAnswers(family.completed, family.blank, id, "family") : null,
   ])).filter((item): item is PatternObservation => item !== null)
     .sort((left, right) => right.difference - left.difference || right.count - left.count)
     .slice(0, trendRules.observations);
