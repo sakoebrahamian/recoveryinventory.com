@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import PreviewImage from "next/image";
 import { createPortal, flushSync } from "react-dom";
 import { Download, Printer, Share2 } from "lucide-react";
 import type { Step10AnalyticsData } from "@/lib/step10-analytics";
@@ -55,7 +56,11 @@ export function Step10PatternSummary({ analytics, bounds, demo = false, view = "
     .replace("{page}", number.format(index + 1))
     .replace("{total}", number.format(summary?.pages.length ?? 0));
 
-  React.useEffect(() => {
+  // Invalidate the previous sheet before it can be painted or downloaded.
+  const settings = [bounds.mode, bounds.from, bounds.through, language, demo, view, fitOnePage].join(":");
+  const [preparedFor, setPreparedFor] = React.useState({ analytics, settings });
+  if (preparedFor.analytics !== analytics || preparedFor.settings !== settings) {
+    setPreparedFor({ analytics, settings });
     setSummary(null);
     setOpen(false);
     setBusy(false);
@@ -63,13 +68,15 @@ export function Step10PatternSummary({ analytics, bounds, demo = false, view = "
     setPage(0);
     setMessage("");
     setFailed(false);
-    return () => {
-      revision.current += 1;
-      clearPrint.current?.();
-      current.current?.pages.forEach(({ url }) => URL.revokeObjectURL(url));
-      current.current = null;
-    };
-  }, [analytics, bounds.from, bounds.through, language, demo, view, fitOnePage]);
+  }
+
+  React.useLayoutEffect(() => () => {
+    revision.current += 1;
+    clearPrint.current?.();
+    clearPrint.current = null;
+    current.current?.pages.forEach(({ url }) => URL.revokeObjectURL(url));
+    current.current = null;
+  }, [analytics, settings]);
 
   async function preview() {
     if (summary) {
@@ -171,7 +178,7 @@ export function Step10PatternSummary({ analytics, bounds, demo = false, view = "
           </div>
           <figure>
             <a href={activePage.url} target="_blank" rel="noopener noreferrer" aria-label={t("Open full-size summary image", "باز کردن تصویر خلاصه در اندازه کامل")}>
-              <img className="pattern-summary-sheet" src={activePage.url} width={3200} height={2264} alt={map ? title : t("One-page chart of all 24 principles, answer counts, recurring patterns, and selected-date timeline", "نمودار یک‌صفحه‌ایِ هر ۲۴ اصل، شمارش پاسخ‌ها، الگوهای تکرارشونده و خط زمانی تاریخ‌های انتخاب‌شده")} />
+              <PreviewImage unoptimized loading="eager" className="pattern-summary-sheet" src={activePage.url} width={3200} height={2264} alt={map ? title : t("One-page chart of all 24 principles, answer counts, recurring patterns, and selected-date timeline", "نمودار یک‌صفحه‌ایِ هر ۲۴ اصل، شمارش پاسخ‌ها، الگوهای تکرارشونده و خط زمانی تاریخ‌های انتخاب‌شده")} />
             </a>
           </figure>
         </div>
@@ -180,7 +187,7 @@ export function Step10PatternSummary({ analytics, bounds, demo = false, view = "
       {printing && summary && createPortal(
         <div className="pattern-summary-print-root">
           {summary.pages.map(({ url }, index) => (
-            <div className="pattern-print-sheet" key={url}><img src={url} alt={summary.pages.length > 1 ? title + " · " + pageLabel(index) : title} /></div>
+            <div className="pattern-print-sheet" key={url}><PreviewImage unoptimized loading="eager" width={3200} height={2264} src={url} alt={summary.pages.length > 1 ? title + " · " + pageLabel(index) : title} /></div>
           ))}
         </div>,
         document.body

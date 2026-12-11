@@ -320,7 +320,7 @@ export function Step4Inventory({ demo = false, initialData, onSave, onExport, on
             <label className="form-field full" htmlFor="step4-intention"><span>{t("What is my purpose for completing this inventory?", "هدف من از تکمیل این ترازنامه چیست؟")}</span><textarea id="step4-intention" className="form-textarea" value={data.intention} onChange={(event) => updateData("intention", event.target.value)} /></label>
           </section>
 
-          <div className="step4-type-tabs" role="tablist" aria-label={t("Inventory sections", "بخش‌های ترازنامه")}>{step4Types.map((type) => <button key={type.id} type="button" className={activeType === type.id ? "is-active" : ""} onClick={() => { setActiveType(type.id); cancelEdit(); }}>{localizedText(type, language)}<span> ({data.entries.filter((entry) => entry.type === type.id).length})</span></button>)}</div>
+          <div className="step4-type-tabs" role="group" aria-label={t("Inventory sections", "بخش‌های ترازنامه")}>{step4Types.map((type) => <button key={type.id} type="button" aria-pressed={activeType === type.id} className={activeType === type.id ? "is-active" : ""} onClick={() => { setActiveType(type.id); cancelEdit(); }}>{localizedText(type, language)}<span> ({data.entries.filter((entry) => entry.type === type.id).length})</span></button>)}</div>
 
           <p className="step4-description">{t("In this workbook, character defects and shortcomings are familiar terms for patterns and habits you want to work on.", "در این دفتر، «نقص‌های شخصیتی» و «کاستی‌ها» اصطلاحاتی رایج برای الگوها و عادت‌هایی هستند که می‌خواهید روی آن‌ها کار کنید.")}</p>
 

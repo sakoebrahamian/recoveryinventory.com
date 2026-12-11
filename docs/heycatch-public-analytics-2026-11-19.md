@@ -4,7 +4,7 @@ The owner requested help completing HeyCatch setup after reviewing the privacy t
 
 ## Scope and collection
 
-The SDK has a static import in `instrumentation-client.ts`, runs at the browser entry point, and initializes only on the canonical production HTTPS hosts after an explicit public-page opt-in. An exact allowlist covers 103 known marketing, learning, about, comparison and legal URLs. Unknown routes, the interactive demo, sign-in, signup, member pages and APIs are excluded. A capture-time gate also rejects private-route events during client navigation or back/forward restoration. Preview/localhost visits do not initialize the production analytics SDK.
+The browser entry point checks consent before importing the SDK and rechecks it before enabling capture. The SDK loads only on the canonical production HTTPS hosts after an explicit public-page opt-in. An exact allowlist covers 103 known marketing, learning, about, comparison and legal URLs. Unknown routes, the interactive demo, sign-in, signup, member pages and APIs are excluded. A capture-time gate also rejects private-route events during client navigation or back/forward restoration. Preview/localhost visits do not initialize the production analytics SDK.
 
 The consent controls and disclosure are translated in all ten languages. The choice can be changed under Privacy → Analytics choices and synchronizes across tabs. GPC and Do Not Track close the gate even when a stored preference allows collection. Declining sends no event. Blocked storage defaults to no consent; an explicit choice can still apply to the current page.
 

@@ -1,5 +1,6 @@
-import { supportedLanguage } from "./languages";
 "use client";
+
+import { supportedLanguage } from "./languages";
 
 import type { Language } from "@/lib/inventory";
 import {

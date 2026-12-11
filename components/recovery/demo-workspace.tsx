@@ -1,11 +1,12 @@
 "use client";
 
+import { navigateTabs } from "./tab-keys";
 import * as React from "react";
 import { BarChart3, BookOpenText, MoonStar, ShieldCheck } from "lucide-react";
 import { createDemoAnalytics, dateBefore } from "./demo-analytics";
 const Step10Analytics = React.lazy(() => import("./step10-analytics").then(m => ({default:m.Step10Analytics})));
 import { Step10Inventory, createDemoStep10Data, type Step10Data } from "./step10-inventory";
-import { Step4Inventory } from "./step4-inventory";
+const Step4Inventory = React.lazy(() => import("./step4-inventory").then(m => ({default: m.Step4Inventory})));
 const RecoveryLearningCenter = React.lazy(() => import("./recovery-learning-center").then(m=>({default:m.RecoveryLearningCenter})));
 import { useLanguage } from "./language-provider";
 import { useSerenityJournal } from "./serenity";
@@ -86,17 +87,17 @@ function ReadyDemoWorkspace() {
 
   return (
     <div className="workspace-shell">
-      <div className="workspace-tabs" role="tablist" aria-label={t("Choose an inventory", "انتخاب ترازنامه")}>
-        <button className={`workspace-tab${activeStep === "10" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("10")} role="tab" aria-selected={activeStep === "10"}>
+      <div className="workspace-tabs" role="tablist" onKeyDown={navigateTabs} aria-label={t("Choose an inventory", "انتخاب ترازنامه")}>
+        <button className={`workspace-tab${activeStep === "10" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("10")} role="tab" aria-selected={activeStep === "10"} tabIndex={activeStep === "10" ? 0 : -1}>
           <MoonStar size={17} /><span>{t("Step 10 Daily Inventory", "ترازنامه روزانه گام دهم")}</span>
         </button>
-        <button className={`workspace-tab${activeStep === "4" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("4")} role="tab" aria-selected={activeStep === "4"}>
+        <button className={`workspace-tab${activeStep === "4" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("4")} role="tab" aria-selected={activeStep === "4"} tabIndex={activeStep === "4" ? 0 : -1}>
           <BookOpenText size={17} /><span>{t("Step 4 Personal Inventory", "ترازنامه شخصی گام چهارم")}</span>
         </button>
-        <button className={`workspace-tab${activeStep === "analytics" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("analytics")} role="tab" aria-selected={activeStep === "analytics"}>
+        <button className={`workspace-tab${activeStep === "analytics" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("analytics")} role="tab" aria-selected={activeStep === "analytics"} tabIndex={activeStep === "analytics" ? 0 : -1}>
           <BarChart3 size={17} />{t("Step 10 analytics", "تحلیل گام ۱۰")}
         </button>
-        <button className={`workspace-tab${activeStep === "learning" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("learning")} role="tab" aria-selected={activeStep === "learning"}>
+        <button className={`workspace-tab${activeStep === "learning" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("learning")} role="tab" aria-selected={activeStep === "learning"} tabIndex={activeStep === "learning" ? 0 : -1}>
           <BookOpenText size={17} />{t("Learning center", "مرکز آموزش")}
         </button>
       </div>

@@ -4,6 +4,7 @@ import { LogOut, Menu } from "lucide-react";
 import { BrandMark } from "./brand-mark";
 import { LanguageToggle, useLanguage } from "./language-provider";
 import { ThemePicker } from "./theme-picker";
+import { HeaderMenu } from "./header-menu";
 import { SerenityMenuButton } from "./serenity";
 
 async function logout() {
@@ -25,7 +26,7 @@ export function MemberHeader({ canSignOut = true }: { canSignOut?: boolean }) {
     <header className="member-header">
       <div className="member-topbar">
         <BrandMark />
-        <details className="member-settings">
+        <HeaderMenu className="member-settings">
             <summary className="button button-outline button-small"><Menu size={18} />{t("Menu", "منو")}</summary>
             <div className="member-header-actions">
           <LanguageToggle />
@@ -35,7 +36,7 @@ export function MemberHeader({ canSignOut = true }: { canSignOut?: boolean }) {
             <LogOut size={15} />{t("Sign out", "خروج")}
           </button>}
             </div>
-          </details>
+          </HeaderMenu>
       </div>
     </header>
   );

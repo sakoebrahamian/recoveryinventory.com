@@ -4,18 +4,33 @@ import { MARKETING_CHOICE_EVENT, MARKETING_CHOICE_KEY, browserRequestsPrivacy, m
 type AnalyticsPort = Pick<typeof sdkAnalytics, "init" | "optInCapturing" | "optOutCapturing">;
 
 /** No backend identity/payment hooks: this integration measures consented public visits only. */
-export function startMarketingAnalytics(analytics: AnalyticsPort, browser: Window & typeof globalThis) {
+export function startMarketingAnalytics(source: AnalyticsPort | (() => Promise<AnalyticsPort>), browser: Window & typeof globalThis) {
+  let analytics = typeof source === "function" ? undefined : source;
+  let loading = false;
+  let stopped = false;
   let initialized = false;
   let capturing = false;
   let memoryChoice: MarketingChoice | null = null;
   try { memoryChoice = readMarketingChoice(browser.localStorage); } catch { /* Storage can be blocked. */ }
   function enabled() {
-    return memoryChoice === "allowed" && !browserRequestsPrivacy(browser)
+    return !stopped && memoryChoice === "allowed" && !browserRequestsPrivacy(browser)
       && ["recoveryinventory.com", "www.recoveryinventory.com"].includes(browser.location.hostname)
       && browser.location.protocol === "https:" && marketingPath(browser.location.pathname) !== null;
   }
   function apply() {
     if (enabled()) {
+      if (!analytics) {
+        if (!loading && typeof source === "function") {
+          loading = true;
+          void source().then(sdk => {
+            analytics = sdk;
+            loading = false;
+            // Consent, the route or a privacy signal may have changed during the download.
+            apply();
+          }).catch(() => { loading = false; });
+        }
+        return;
+      }
       if (!initialized) {
         analytics.init({
           projectKey: "hck_pk_1wzH29ea6iDOypVDZ2wQ2e3Kl0P-2glO",
@@ -33,7 +48,7 @@ export function startMarketingAnalytics(analytics: AnalyticsPort, browser: Windo
         initialized = true;
       }
       if (!capturing) { capturing = true; analytics.optInCapturing(); }
-    } else if (capturing) { capturing = false; analytics.optOutCapturing(); }
+    } else if (capturing) { capturing = false; analytics?.optOutCapturing(); }
   }
   function consent(event: Event) {
     const detail = (event as CustomEvent).detail;
@@ -48,9 +63,10 @@ export function startMarketingAnalytics(analytics: AnalyticsPort, browser: Windo
   browser.addEventListener("pageshow", apply);
   apply();
   return () => {
+    stopped = true;
     browser.removeEventListener(MARKETING_CHOICE_EVENT, consent);
     browser.removeEventListener("storage", storage);
     browser.removeEventListener("pageshow", apply);
-    if (capturing) { capturing = false; analytics.optOutCapturing(); }
+    if (capturing) { capturing = false; analytics?.optOutCapturing(); }
   };
 }

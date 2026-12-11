@@ -26,3 +26,20 @@ CREATE TABLE IF NOT EXISTS subscription_renewal_consents (
 
 CREATE INDEX IF NOT EXISTS subscription_renewal_consents_user_idx
   ON subscription_renewal_consents (user_id);
+
+-- Only one checkout can be in progress for an account across Workers or devices.
+-- The session ID remains on the consent. Never save a checkout URL or promo code.
+CREATE TABLE IF NOT EXISTS subscription_checkout_attempts (
+  user_id TEXT PRIMARY KEY NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  attempt_id TEXT UNIQUE NOT NULL,
+  choice_hash TEXT NOT NULL,
+  started_at INTEGER NOT NULL,
+  locked_until INTEGER NOT NULL
+);
+
+-- Carry over sessions opened just before this release. Their original promotion
+-- cannot be verified, so they can expire without starting a second checkout.
+INSERT OR IGNORE INTO subscription_checkout_attempts (user_id, attempt_id, choice_hash, started_at, locked_until)
+SELECT user_id, id, 'legacy', accepted_at, 0 FROM subscription_renewal_consents
+WHERE user_id IS NOT NULL AND checkout_session_id IS NOT NULL AND accepted_at > unixepoch() - 1920
+ORDER BY accepted_at DESC;

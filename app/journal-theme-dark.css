@@ -357,7 +357,7 @@
 :where([data-ri-dark]) .public-learning-languages a[aria-current="page"]{background:var(--theme-surface)}
 :where([data-ri-dark]) .public-learning-card{border:1px solid #add3ee1a}
 :where([data-ri-dark]) .public-learning-card-dishonesty{border-top:5px solid #7c98ac}
-:where([data-ri-dark]) .public-learning-card-topline > span{color:var(--theme-border)}
+:where([data-ri-dark]) .public-learning-card-topline > span{color:var(--theme-muted)}
 :where([data-ri-dark]) .public-learning-card > a{border-bottom:1px solid #78dbe947}
 :where([data-ri-dark]) .public-learning-cta{border:1px solid #add3ee1a;background:var(--theme-soft)}
 :where([data-ri-dark]) .public-learning-article-hero{border:1px solid #add3ee1a}

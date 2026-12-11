@@ -1,5 +1,7 @@
 "use client";
 
+import { navigateTabs } from "./tab-keys";
+import { FullPageLink } from "@/components/recovery/full-page-link";
 import { JournalToday } from "./journal-today";
 
 import { languageLocale, localizedPath } from "@/lib/languages";
@@ -31,7 +33,7 @@ import { annualRenewalPolicy, subscriptionManagementPath, type AnnualRenewalNoti
 import { RenewalConsent, SubscriptionPlanPicker } from "./subscription-plans";
 import { isBillingPlan, pendingDeletionBilling, renewalConsentRequired, renewalConsentVersion, type BillingPlan } from "@/lib/subscription-plans";
 import { useSerenityJournal } from "./serenity";
-import { ReflectionJournal } from "./reflection-journal";
+const ReflectionJournal = React.lazy(() => import("./reflection-journal").then(m => ({default: m.ReflectionJournal})));
 import { reflectionLabels, reflectionText } from "@/lib/reflection-copy";
 import { isReflectionKind, reflectionKinds, reflectionSlugs, type ReflectionKind } from "@/lib/reflection-journals";
 
@@ -71,7 +73,7 @@ const trialNoticeKey = "ri-trial-notice-hidden";
 export function MemberDashboard() {
   const { language, t } = useLanguage();
   const translation = React.useRef(t);
-  translation.current = t;
+  React.useLayoutEffect(() => { translation.current = t; }, [t]);
   const currentYear = Number(todayIso().slice(0, 4));
   const [account, setAccount] = React.useState<AccountView | null>(null);
   const [loading, setLoading] = React.useState(true);
@@ -91,8 +93,13 @@ export function MemberDashboard() {
   const [reportPeriod, setReportPeriod] = React.useState(() => defaultReportPeriod(todayIso()));
   const [customPeriod, setAnalyticsPeriod] = React.useState<ReportPeriod | null>(null);
   const [message, setMessage] = React.useState("");
+  const openingBilling = React.useRef(false);
   const [billingBusy, setBillingBusy] = React.useState(false);
-  const [billingRecovery, setBillingRecovery] = React.useState(false);
+  const [billingError, setBillingError] = React.useState("");
+  const billingAlert = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (billingError) billingAlert.current?.scrollIntoView({ block: "nearest" });
+  }, [billingError]);
   const [promotionCode, setPromotionCode] = React.useState("");
   const [billingPlan, setBillingPlan] = React.useState<BillingPlan>("yearly");
   const [renewalConsent, setRenewalConsent] = React.useState<string | null>(null);
@@ -112,10 +119,11 @@ export function MemberDashboard() {
   }, [step10Dirty]);
 
   React.useEffect(() => {
+    // Capture the plan before the return-from-checkout effect clears the URL.
+    const search = new URLSearchParams(window.location.search);
+    const plan = search.get("plan");
+    const tool = search.get("tool");
     const timer = window.setTimeout(() => {
-      const search = new URLSearchParams(window.location.search);
-      const plan = search.get("plan");
-      const tool = search.get("tool");
       if (isBillingPlan(plan)) { setBillingPlan(plan); setActiveType("account"); setUpgradeOpen(true); }
       if (tool === "account") setActiveType("account");
       if (isReflectionKind(tool)) setActiveType(tool);
@@ -309,8 +317,10 @@ export function MemberDashboard() {
   }
 
   async function openBilling(path: "checkout" | "portal") {
+    if (openingBilling.current) return;
+    openingBilling.current = true;
     setBillingBusy(true);
-    setBillingRecovery(false);
+    setBillingError("");
     setMessage("");
     try {
       const { ok, result } = await requestBilling(path, promotionCode, { plan: billingPlan, language, acceptedRenewalVersion });
@@ -331,11 +341,11 @@ export function MemberDashboard() {
       recordSiteAction("checkout_started");
       window.location.assign(result.url);
     } catch (error) {
-      setBillingRecovery(true);
-      setMessage(error instanceof BillingTimeoutError
+      setBillingError(error instanceof BillingTimeoutError
         ? translation.current("This is taking longer than expected. Open your workspace to check your website subscription before trying again.", "این کار بیش از حد انتظار طول کشیده است. پیش از تلاش دوباره، فضای کاری خود را باز کنید و وضعیت اشتراک وب‌سایت را بررسی کنید.")
         : error instanceof Error ? error.message : translation.current("Please try again.", "لطفاً دوباره تلاش کنید."));
     } finally {
+      openingBilling.current = false;
       setBillingBusy(false);
     }
   }
@@ -353,6 +363,7 @@ export function MemberDashboard() {
     setStep4Dirty(false);
     setReflectionDirty(false);
     if (isReflectionKind(next)) setReflectionDate(date);
+    setBillingError("");
     setActiveType(next);
     return true;
   }
@@ -419,8 +430,8 @@ export function MemberDashboard() {
         <div className="dashboard-heading">
           <div><span>{t("Private member space", "فضای خصوصی اعضا")}</span><h1>{t("Welcome", "خوش آمدید")}, {account.alias}</h1></div>
           <div className="dashboard-heading-actions">
-            <a className="button button-small button-outline" href="/app/inbox">{t("Member inbox", "صندوق پیام اعضا")}</a>
-            {account.analyticsOwner && <a className="button button-small button-outline" href="/app/site-analytics"><BarChart3 size={15} />{t("Website audience report", "گزارش مخاطبان وب‌سایت")}</a>}
+            <FullPageLink className="button button-small button-outline" href="/app/inbox">{t("Member inbox", "صندوق پیام اعضا")}</FullPageLink>
+            {account.analyticsOwner && <FullPageLink className="button button-small button-outline" href="/app/site-analytics"><BarChart3 size={15} />{t("Website audience report", "گزارش مخاطبان وب‌سایت")}</FullPageLink>}
             <div className={`membership-status${account.membershipActive ? "" : " inactive"}`}>
               {account.membershipActive ? <ShieldCheck size={16} /> : <CircleDollarSign size={16} />}
               {account.membershipActive ? t("Website subscription active", "اشتراک وب‌سایت فعال") : t("Free account", "حساب رایگان")}
@@ -428,20 +439,19 @@ export function MemberDashboard() {
           </div>
         </div>
         {message && <p className="dashboard-message" role="status">{message}</p>}
-        {billingRecovery && <p className="auth-switch"><a href="/app">{t("Open your workspace", "فضای کاری خود را باز کنید")}</a></p>}
         {account.renewalNotice && <AnnualRenewalNoticeCard notice={account.renewalNotice} />}
 
         <div className={"dashboard-workspace no-sidebar dashboard-workspace-" + activeType}>
           <section className="member-inventory-section dashboard-inventory-column" ref={toolPanelRef} tabIndex={-1}>
           <div className="member-inventory-heading">
             <div className="member-inventory-tools">
-              <div className="workspace-tabs member-workspace-tabs" role="tablist" aria-label={t("Choose a member tool", "انتخاب ابزار اعضا")}>
-                <button className={`workspace-tab${activeType === "step10" ? " is-active" : ""}`} type="button" onClick={() => switchTool("step10")} role="tab" aria-selected={activeType === "step10"}><span>{t("Step 10 Daily Inventory", "ترازنامه روزانه گام دهم")}</span></button>
-                <button className={`workspace-tab${activeType === "step4" ? " is-active" : ""}`} type="button" onClick={() => switchTool("step4")} role="tab" aria-selected={activeType === "step4"}><span>{t("Step 4 Personal Inventory", "ترازنامه شخصی گام چهارم")}</span></button>
-                <button className={`workspace-tab${isReflectionKind(activeType) ? " is-active" : ""}`} type="button" onClick={() => { if (!isReflectionKind(activeType)) switchTool("step67"); }} role="tab" aria-selected={isReflectionKind(activeType)}><span>{reflectionText(language, "moreJournals")}</span></button>
-                <button className={`workspace-tab${activeType === "analytics" ? " is-active" : ""}`} type="button" onClick={() => switchTool("analytics")} role="tab" aria-selected={activeType === "analytics"}><BarChart3 size={16} /><span>{t("Analytics", "تحلیل")}</span></button>
-                <button className={`workspace-tab${activeType === "learning" ? " is-active" : ""}`} type="button" onClick={() => switchTool("learning")} role="tab" aria-selected={activeType === "learning"}><BookOpenText size={16} /><span>{t("Learn", "یادگیری")}</span></button>
-                <button className={`workspace-tab${activeType === "account" ? " is-active" : ""}`} type="button" onClick={() => switchTool("account")} role="tab" aria-selected={activeType === "account"}><UserRound size={16} /><span>{t("Account", "حساب")}</span></button>
+              <div className="workspace-tabs member-workspace-tabs" role="tablist" onKeyDown={navigateTabs} aria-label={t("Choose a member tool", "انتخاب ابزار اعضا")}>
+                <button className={`workspace-tab${activeType === "step10" ? " is-active" : ""}`} type="button" onClick={() => switchTool("step10")} role="tab" aria-selected={activeType === "step10"} tabIndex={activeType === "step10" ? 0 : -1}><span>{t("Step 10 Daily Inventory", "ترازنامه روزانه گام دهم")}</span></button>
+                <button className={`workspace-tab${activeType === "step4" ? " is-active" : ""}`} type="button" onClick={() => switchTool("step4")} role="tab" aria-selected={activeType === "step4"} tabIndex={activeType === "step4" ? 0 : -1}><span>{t("Step 4 Personal Inventory", "ترازنامه شخصی گام چهارم")}</span></button>
+                <button className={`workspace-tab${isReflectionKind(activeType) ? " is-active" : ""}`} type="button" onClick={() => { if (!isReflectionKind(activeType)) switchTool("step67"); }} role="tab" aria-selected={isReflectionKind(activeType)} tabIndex={isReflectionKind(activeType) ? 0 : -1}><span>{reflectionText(language, "moreJournals")}</span></button>
+                <button className={`workspace-tab${activeType === "analytics" ? " is-active" : ""}`} type="button" onClick={() => switchTool("analytics")} role="tab" aria-selected={activeType === "analytics"} tabIndex={activeType === "analytics" ? 0 : -1}><BarChart3 size={16} /><span>{t("Analytics", "تحلیل")}</span></button>
+                <button className={`workspace-tab${activeType === "learning" ? " is-active" : ""}`} type="button" onClick={() => switchTool("learning")} role="tab" aria-selected={activeType === "learning"} tabIndex={activeType === "learning" ? 0 : -1}><BookOpenText size={16} /><span>{t("Learn", "یادگیری")}</span></button>
+                <button className={`workspace-tab${activeType === "account" ? " is-active" : ""}`} type="button" onClick={() => switchTool("account")} role="tab" aria-selected={activeType === "account"} tabIndex={activeType === "account" ? 0 : -1}><UserRound size={16} /><span>{t("Account", "حساب")}</span></button>
               </div>
             </div>
           </div>
@@ -542,11 +552,15 @@ export function MemberDashboard() {
                 <SubscriptionPlanPicker value={billingPlan} onChange={(plan) => { setBillingPlan(plan); setRenewalConsent(null); }} disabled={billingBusy} />
                 <div className="promotion-code-field">
                   <label htmlFor="membership-promotion-code">{t("Promotion code (optional)", "کد تخفیف (اختیاری)")}</label>
-                  <input id="membership-promotion-code" className="form-input" value={promotionCode} onChange={event => setPromotionCode(event.target.value)} autoComplete="off" />
+                  <input id="membership-promotion-code" className="form-input" value={promotionCode} disabled={billingBusy} onChange={event => setPromotionCode(event.target.value)} autoComplete="off" />
                 </div>
                 <RenewalConsent plan={billingPlan} checked={Boolean(acceptedRenewalVersion)} onChange={(checked) => setRenewalConsent(checked ? renewalChoice : null)} disabled={billingBusy} />
                 <button className="button button-primary button-full" type="button" onClick={() => openBilling("checkout")} disabled={billingBusy || (!acceptedRenewalVersion && !promotionCode.trim())}>{billingBusy ? t("Opening secure checkout…", "در حال باز کردن پرداخت امن…") : t("Upgrade my account", "ارتقای حساب من")}</button>
               </details>}
+              {billingError && <div ref={billingAlert}>
+                <p className="form-error" role="alert">{billingError}</p>
+                <p className="auth-switch"><FullPageLink href="/app">{t("Open your workspace", "فضای کاری خود را باز کنید")}</FullPageLink></p>
+              </div>}
               <p className="fine-print">{subscriptionGuidance(t)}</p>
               <p>{t("Available plans: $4.99/month or $25/year.", "اشتراک‌های موجود: ماهانه ۴٫۹۹ دلار یا سالانه ۲۵ دلار.")}</p>
               <p className="fine-print">{t("View your billing period and next payment in the billing portal.", "دوره پرداخت و پرداخت بعدی خود را در پنل پرداخت ببینید.")}</p>

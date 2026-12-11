@@ -1,5 +1,6 @@
 "use client";
 
+import { FullPageLink } from "@/components/recovery/full-page-link";
 import { isRtlLanguage } from "@/lib/languages";
 
 import { ArrowRight, ShieldCheck } from "lucide-react";
@@ -18,7 +19,7 @@ export default function DemoPage() {
       </section>
       <div className="demo-banner">
         <div><ShieldCheck size={18} /><span>{t("Demo mode: your changes stay on this page and disappear when it closes.", "حالت آزمایشی: تغییرات فقط در همین صفحه می‌مانند و پس از بستن آن حذف می‌شوند.")}</span></div>
-        <a className="text-link" href="/join">{t("Create an anonymous username or email account", "ایجاد حساب ناشناس با نام کاربری یا حساب ایمیلی")}<ArrowRight className={isRtlLanguage(language) ? "rotate-180" : ""} size={16} /></a>
+        <FullPageLink className="text-link" href="/join">{t("Create an anonymous username or email account", "ایجاد حساب ناشناس با نام کاربری یا حساب ایمیلی")}<ArrowRight className={isRtlLanguage(language) ? "rotate-180" : ""} size={16} /></FullPageLink>
       </div>
       <DemoWorkspace />
       <SiteFooter hideGuidance />

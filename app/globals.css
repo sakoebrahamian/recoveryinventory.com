@@ -285,7 +285,7 @@ a {
 }
 
 .brand-words span {
-  color: #087f73;
+  color: #086d63;
   font-size: 0.68rem;
   font-weight: 650;
   letter-spacing: 0.18em;
@@ -5694,7 +5694,7 @@ html[dir="rtl"] .ri-floating-secure {
 
 .ri-price-card > p {
   margin: 0 0 1.5rem;
-  color: #71837e;
+  color: var(--theme-ink, #173f3a);
   font-size: 0.78rem;
 }
 
@@ -6519,6 +6519,7 @@ html[dir="rtl"] .member-page .step4-form h3 {
 .member-page .state-picker button[aria-pressed="true"].attention {
   border-color: #d29a46;
   background: #d29a46;
+  color: #281a08;
 }
 
 .inner-page .reflection-prompts,
@@ -9996,7 +9997,7 @@ html[dir="rtl"] .ri-learning-preview {
 }
 
 .public-learning-card-topline > span {
-  color: #9aaba9;
+  color: var(--theme-ink, #173f3a);
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.05rem;
 }

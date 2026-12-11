@@ -26,6 +26,10 @@ try {
   const [localization, inventory, languageModel, guide, learning, about, comparisons, sitemap, reports, analytics, pattern, metadata, reflections] = await Promise.all([
     "/lib/localization.ts", "/lib/inventory.ts", "/lib/languages.ts", "/lib/inventory-guide.ts", "/lib/public-learning.ts", "/lib/about-content.ts", "/lib/product-comparisons.ts", "/app/sitemap.ts", "/lib/step10-report.ts", "/lib/step10-analytics.ts", "/lib/step10-pattern-summary.ts", "/lib/site-metadata.ts", "/lib/reflection-copy.ts",
   ].map(file => server.ssrLoadModule(file)));
+  const { verificationDigits } = await server.ssrLoadModule("/components/recovery/account-form-feedback.ts");
+  assert.equal(verificationDigits("۰۱۲ ۳۴۵"), "012345");
+  assert.equal(verificationDigits("٠١٢-٣٤٥"), "012345");
+  assert.equal(verificationDigits("0۱٢34 56"), "012345");
   assert.equal(languageModel.languages.length, 10);
   assert.equal(languageModel.supportedLanguage("pt-br"), "pt-BR");
   assert.equal(languageModel.supportedLanguage("xx"), null);

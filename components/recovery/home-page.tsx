@@ -1,5 +1,7 @@
 "use client";
 
+import { navigateTabs } from "./tab-keys";
+import { FullPageLink } from "@/components/recovery/full-page-link";
 import { isRtlLanguage, localizedPath } from "@/lib/languages";
 
 import { lazy, Suspense, useState, useEffect, useRef } from "react";
@@ -147,11 +149,11 @@ export function HomePage() {
               <span className="ri-private-badge"><LockKeyhole size={13} />{t("Only you", "فقط شما")}</span>
             </div>
 
-            <div className="ri-preview-switch" role="tablist" aria-label={t("Choose inventory preview", "انتخاب پیش‌نمایش ترازنامه")}>
+            <div className="ri-preview-switch" role="tablist" onKeyDown={navigateTabs} aria-label={t("Choose inventory preview", "انتخاب پیش‌نمایش ترازنامه")}>
               <button
                 type="button"
                 role="tab"
-                aria-selected={previewMode === "step10"}
+                aria-selected={previewMode === "step10"} tabIndex={previewMode === "step10" ? 0 : -1}
                 className={previewMode === "step10" ? "is-active" : ""}
                 onClick={() => setPreviewMode("step10")}
               >
@@ -160,7 +162,7 @@ export function HomePage() {
               <button
                 type="button"
                 role="tab"
-                aria-selected={previewMode === "step4"}
+                aria-selected={previewMode === "step4"} tabIndex={previewMode === "step4" ? 0 : -1}
                 className={previewMode === "step4" ? "is-active" : ""}
                 onClick={() => setPreviewMode("step4")}
               >
@@ -297,10 +299,10 @@ export function HomePage() {
             <span><Check size={16} />{t("Keep it private, or prepare a summary for your sponsor.", "آن را خصوصی نگه دارید یا خلاصه‌ای برای حامی خود آماده کنید.")}</span>
           </div>
         </div>
-        <a href="/privacy" className="ri-privacy-card">
+        <FullPageLink href="/privacy" className="ri-privacy-card">
           <span className="ri-lock-orbit"><LockKeyhole size={30} aria-hidden="true" /></span>
           <strong>{t("Privacy", "حریم خصوصی")}</strong>
-        </a>
+        </FullPageLink>
       </section>
 
       <MemberTestimonials />

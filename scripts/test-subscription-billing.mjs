@@ -41,6 +41,10 @@ const renewalCopyUrl = await load("lib/renewal-notice-copy.ts", { "./languages":
 const cryptoUrl = await load("lib/server-crypto.ts", { "cloudflare:workers": envModule });
 const stripeUrl = await load("lib/stripe.ts", { "cloudflare:workers": envModule, "./server-crypto": cryptoUrl, "./subscription-plans": plansUrl });
 const routeImports = { "@/lib/languages": languagesUrl, "cloudflare:workers": envModule, "@/lib/auth": authModule, "@/lib/stripe": stripeUrl, "@/lib/subscription-plans": plansUrl, "@/lib/renewal-notice-copy": renewalCopyUrl };
+const noticesUrl = await load("lib/checkout-notices.ts");
+routeImports["@/lib/checkout-guard"] = await load("lib/checkout-guard.ts", {
+  "cloudflare:workers": envModule, "./server-crypto": cryptoUrl, "./stripe": stripeUrl, "./checkout-notices": noticesUrl,
+});
 const { POST: checkout } = await import(await load("app/api/billing/checkout/route.ts", routeImports));
 const { POST: webhook } = await import(await load("app/api/billing/webhook/route.ts", routeImports));
 const { POST: portal } = await import(await load("app/api/billing/portal/route.ts", routeImports));
@@ -100,6 +104,8 @@ try {
     assert.equal(session["line_items[0][price]"], plan === "monthly" ? "price_month" : "price_year");
     assert.equal(session.locale, "es");
     assert.equal(session.mode, "subscription");
+    assert.equal(state.requests.find(r => r.path === "/checkout/sessions").options.headers["Idempotency-Key"],
+      "ri-checkout-" + session["metadata[renewal_consent_id]"]);
     assert.match(session.cancel_url, new RegExp(`plan=${plan ?? "yearly"}$`));
     assert.equal(session["subscription_data[metadata][billing_plan]"], plan ?? "yearly");
     const consent = state.queries.find((q) => q.sql.includes("INSERT INTO subscription_renewal_consents"));

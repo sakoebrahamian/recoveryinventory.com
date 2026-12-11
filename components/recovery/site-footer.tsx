@@ -1,16 +1,13 @@
 "use client";
 
+import { FullPageLink } from "@/components/recovery/full-page-link";
 import { localizedPath } from "@/lib/languages";
 import { blogCopy } from "@/lib/blog-copy";
 
 import type { Language } from "@/lib/inventory";
-import { aboutLanguageRoutes } from "@/lib/about-content";
-import { contactRoutes } from "@/lib/contact";
-import { comparisonBasePath } from "@/lib/product-comparisons";
 import { BrandMark } from "./brand-mark";
 import { translateForLanguage, useLanguage } from "./language-provider";
 import { independenceDisclosure, sponsorGuidance, originalFrameworkGuidance } from "@/lib/recovery-guidance";
-import { reflectionText } from "@/lib/reflection-copy";
 import { resourceSlug } from "@/lib/reflection-journals";
 
 export function SiteFooter({ language: languageOverride, hideGuidance }: { hideGuidance?: boolean; language?: Language }) {
@@ -33,17 +30,17 @@ export function SiteFooter({ language: languageOverride, hideGuidance }: { hideG
           </p>
         </div>
         <div className="footer-links">
-          <a href="/demo">{t("Demo", "نسخه آزمایشی")}</a>
+          <FullPageLink href="/demo">{t("Demo", "نسخه آزمایشی")}</FullPageLink>
           <a href={learnHref}>{t("Learn", "یادگیری")}</a>
           <a href={localizedPath(language, "/blog")}>{blogCopy[language].title}</a>
-          <a href={"/demo?step=analytics&lang=" + language}>{reflectionText(language, "analyticsDemo")}</a>
-          <a href={localizedPath(language, "/learn/" + resourceSlug)}>{reflectionText(language, "fellowshipResources")}</a>
-          <a href={aboutLanguageRoutes[language]}>{t("About", "درباره ما")}</a>
-          <a href={contactRoutes[language]}>{t("Contact Us", "تماس با ما")}</a>
-          <a href={comparisonBasePath(language)}>{t("Compare options", "مقایسه گزینه‌ها")}</a>
+          <a href={"/demo?step=analytics&lang=" + language}>{t("Analytics demo", "نسخه آزمایشی تحلیل")}</a>
+          <a href={localizedPath(language, "/learn/" + resourceSlug)}>{t("Fellowship resources", "منابع انجمن‌ها")}</a>
+          <a href={localizedPath(language, "/about")}>{t("About", "درباره ما")}</a>
+          <a href={localizedPath(language, "/contact")}>{t("Contact Us", "تماس با ما")}</a>
+          <a href={localizedPath(language, "/vs")}>{t("Compare options", "مقایسه گزینه‌ها")}</a>
           <a href={"/pricing?lang=" + language}>{t("Pricing", "قیمت‌ها")}</a>
-          <a href="/privacy">{t("Privacy", "حریم خصوصی")}</a>
-          <a href="/privacy#analytics-choices">{t("Analytics choices", "انتخاب‌های آمارگیری")}</a>
+          <FullPageLink href="/privacy">{t("Privacy", "حریم خصوصی")}</FullPageLink>
+          <FullPageLink href="/privacy#analytics-choices">{t("Analytics choices", "انتخاب‌های آمارگیری")}</FullPageLink>
           <a href={"/terms?lang=" + language}>{t("Terms", "شرایط استفاده")}</a>
         </div>
       </div>

@@ -161,7 +161,8 @@ export function LanguageToggle({
 export function LocaleBoundary({ language, dictionary, children }: { language: Language; dictionary: TranslationDictionary; children: React.ReactNode }) {
   installTranslations(language, dictionary);
   const parent = useLanguage();
-  React.useEffect(() => { void parent.setLanguage(language).catch(() => {}); }, [language, parent.setLanguage]);
+  const { setLanguage } = parent;
+  React.useEffect(() => { void setLanguage(language).catch(() => {}); }, [language, setLanguage]);
   const value = { ...parent, language, ready: true, t: (english: string, farsi: string) => translateForLanguage(language, english, farsi) };
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }

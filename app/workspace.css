@@ -15,6 +15,7 @@
   .member-settings summary::-webkit-details-marker,.public-menu summary::-webkit-details-marker {display:none}
   .member-settings .member-header-actions,.public-menu>div {
     position:absolute;inset-inline-end:0;top:calc(100% + .55rem);z-index:56;display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;
+    max-height:calc(100dvh - 5rem);overflow-y:auto;overscroll-behavior:contain;
     width:min(19rem,calc(100vw - 2.5rem));padding:1rem;background:var(--surface);border:1px solid var(--rule);
     border-radius:1.1rem;box-shadow:0 12px 32px #162b2620;align-items:stretch;
   }
@@ -277,7 +278,7 @@
   .site-header .header-actions .header-login {font-size:.9rem;padding-inline:.65rem}
   .site-header .brand-words {display:none}
   .site-header .brand-logo-icon,.member-header .brand-logo-icon {width:40px;height:40px}
-  .public-menu>div {position:fixed;top:4rem;inset-inline-end:.8rem;max-height:78dvh;overflow-y:auto}
+  .public-menu>div {position:fixed;top:4rem;inset-inline-end:.8rem;max-height:calc(100dvh - 5rem)}
   .landing-v2 .ri-hero {padding-block:1.25rem;width:calc(100% - 2.25rem)}
   .landing-v2 .ri-hero-copy h1 {font-size:clamp(2.35rem,10.6vw,3rem)}
   .landing-v2 .ri-hero-actions {display:grid;grid-template-columns:1fr;width:100%;gap:.55rem}
@@ -339,4 +340,31 @@
   .join-page .auth-shell .account-card {padding:1rem}
   .join-page .account-method-picker {grid-template-columns:1fr 1fr;gap:.45rem}
   .join-page .account-method-picker button {padding:.65rem;min-width:0;overflow-wrap:anywhere;display:grid;align-content:start;gap:.4rem}
+}
+
+@media screen {
+  .site-footer :is(.footer-note,.footer-links a,.footer-guidance,.footer-legal,.footer-legal span),
+  .legal-shell > p, .landing-v2 :is(.ri-faq-list p,.ri-practice-links a,.ri-practice-card a),
+  .subscription-plan-price small, .account-card-header p, .login-method-picker button :is(strong,small),
+  .form-stack .form-field label, .form-stack .fine-print {font-size:.9rem;line-height:1.5}
+  .site-footer .footer-links a {display:inline-flex;align-items:center;min-height:2rem}
+}
+@media screen and (max-width:900px) {
+  .site-footer .footer-links a {min-height:44px}
+  .form-stack :is(input,textarea,select),.journal-fields textarea {font-size:max(1rem,16px)}
+  .journal-fields :is(button,textarea) {scroll-margin-bottom:calc(7rem + env(safe-area-inset-bottom))}
+  .journal-fields .principle-card:focus-within {border-color:var(--text)}
+}
+@media screen and (max-width:365px) {
+  .journal-fields .state-picker {grid-template-columns:minmax(0,1fr)}
+  .login-method-picker.account-method-picker {grid-template-columns:1fr}
+}
+
+@media screen {
+  :root:not([data-ri-dark]) .member-page .site-footer .brand-words span {color:#086d63}
+  .analytics-shell .analytics-kpis article > span,
+  .analytics-shell .analytics-kpis article small:not(.kpi-delta) {color:var(--theme-ink)}
+  :is([role="tab"],.pattern-square,.hero-note,.state-picker button,summary):focus-visible {
+    outline:3px solid var(--theme-ink);outline-offset:3px
+  }
 }

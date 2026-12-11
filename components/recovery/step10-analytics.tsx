@@ -57,9 +57,11 @@ export function Step10Analytics({ demo = false, recentPeriod, selectedDay, onOpe
   const period = reportPeriod ?? localReportPeriod;
   const setPeriod = onReportPeriodChange ?? setLocalReportPeriod;
   const choosePeriod = (next: ReportPeriod) => { setPeriod(next); setShareMessage(""); };
-  const bounds = reportBounds(period, anchorDay, today);
+  const { mode, from, through } = period;
+  const bounds = React.useMemo(() => reportBounds({ mode, from, through }, anchorDay, today),
+    [mode, from, through, anchorDay, today]);
   const scoped = useReportAnalytics(bounds, !demo && Boolean(bounds), refreshKey);
-  const reportAnalytics = React.useMemo(() => demo && bounds ? createDemoAnalytics(reportInventory ?? undefined, t, bounds.from, bounds.through, bounds.mode) : scoped.analytics, [demo, reportInventory, t, bounds?.from, bounds?.through, bounds?.mode, scoped.analytics]);
+  const reportAnalytics = React.useMemo(() => demo && bounds ? createDemoAnalytics(reportInventory ?? undefined, t, bounds.from, bounds.through, bounds.mode) : scoped.analytics, [demo, reportInventory, t, bounds, scoped.analytics]);
   const analytics = reportAnalytics;
   const loading = !demo && scoped.loading;
   const error = scoped.error;

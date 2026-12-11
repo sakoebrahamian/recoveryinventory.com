@@ -1,5 +1,6 @@
 "use client";
 
+import { useAccountFeedback, verificationDigits } from "./account-form-feedback";
 import * as React from "react";
 import { ArrowLeft, CheckCircle2, Mail, ShieldCheck } from "lucide-react";
 import { useLanguage } from "./language-provider";
@@ -16,13 +17,13 @@ export function AddEmailAccess({
   const [challengeId, setChallengeId] = React.useState("");
   const [maskedEmail, setMaskedEmail] = React.useState("");
   const [code, setCode] = React.useState("");
-  const [message, setMessage] = React.useState("");
+  const { message, success, clearMessage, showError, showSuccess } = useAccountFeedback();
   const [busy, setBusy] = React.useState(false);
 
   async function sendCode(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
-    setMessage("");
+    clearMessage();
     try {
       const response = await fetch("/api/account/email/start", {
         method: "POST",
@@ -33,9 +34,9 @@ export function AddEmailAccess({
       if (!response.ok || !result.challengeId) throw new Error(t(result.error || "The verification email could not be sent.", "ایمیل تأیید ارسال نشد."));
       setChallengeId(result.challengeId);
       setMaskedEmail(result.maskedEmail || address);
-      setMessage(t("We sent a six-digit code.", "یک کد شش‌رقمی فرستادیم."));
+      showSuccess(t("We sent a six-digit code.", "یک کد شش‌رقمی فرستادیم."));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
+      showError(error instanceof Error ? error.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
     } finally {
       setBusy(false);
     }
@@ -44,7 +45,7 @@ export function AddEmailAccess({
   async function verifyCode(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
-    setMessage("");
+    clearMessage();
     try {
       const response = await fetch("/api/account/email/verify", {
         method: "POST",
@@ -55,7 +56,7 @@ export function AddEmailAccess({
       if (!response.ok || !result.email) throw new Error(t(result.error || "That code was not recognized.", "این کد شناخته نشد."));
       onConnected(result.email);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
+      showError(error instanceof Error ? error.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
       setBusy(false);
     }
   }
@@ -83,10 +84,10 @@ export function AddEmailAccess({
         <form className="compact-email-form" onSubmit={verifyCode}>
           <p>{t("Enter the code sent to this address:", "کد ارسال‌شده به این نشانی را وارد کنید:")} <span dir="ltr">{maskedEmail}</span></p>
           <label htmlFor="connect-email-code">{t("Six-digit code", "کد شش‌رقمی")}</label>
-          <input id="connect-email-code" className="form-input email-code-input" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required dir="ltr" />
-          {message && <p className={message.includes("sent") || message.includes("Enviamos") || message.includes("فرستادیم") ? "form-success" : "form-error"} role="status">{message}</p>}
+          <input id="connect-email-code" className="form-input email-code-input" value={code} onChange={(event) => setCode(verificationDigits(event.target.value))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required dir="ltr" />
+          {message && <p className={success ? "form-success" : "form-error"} role={success ? "status" : "alert"}>{message}</p>}
           <button className="button button-outline button-full" type="submit" disabled={busy || code.length !== 6}><ShieldCheck size={16} />{busy ? t("Verifying…", "در حال تأیید…") : t("Verify and connect", "تأیید و اتصال")}</button>
-          <button className="text-button" type="button" onClick={() => { setChallengeId(""); setCode(""); setMessage(""); }}><ArrowLeft size={14} />{t("Use a different email", "استفاده از ایمیل دیگر")}</button>
+          <button className="text-button" type="button" onClick={() => { setChallengeId(""); setCode(""); clearMessage(); }}><ArrowLeft size={14} />{t("Use a different email", "استفاده از ایمیل دیگر")}</button>
         </form>
       )}
       <p className="fine-print">{t("Adding email changes only how you log in. Your inventories, analytics, website subscription, and billing stay attached to this account.", "افزودن ایمیل فقط روش ورود را تغییر می‌دهد. ترازنامه‌ها، تحلیل‌ها، اشتراک وب‌سایت و پرداخت شما به همین حساب متصل می‌مانند.")}</p>

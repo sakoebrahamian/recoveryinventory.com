@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccountFeedback, verificationDigits } from "./account-form-feedback";
+import { navigateTabs } from "./tab-keys";
 import { isBillingPlan } from "@/lib/subscription-plans";
 import * as React from "react";
 import { ArrowLeft, Eye, EyeOff, KeyRound, Mail, ShieldCheck, UserRound } from "lucide-react";
@@ -21,7 +23,7 @@ export function RecoverForm() {
   const [challengeId, setChallengeId] = React.useState("");
   const [maskedEmail, setMaskedEmail] = React.useState("");
   const [emailCode, setEmailCode] = React.useState("");
-  const [message, setMessage] = React.useState("");
+  const { message, success, clearMessage, showError, showSuccess } = useAccountFeedback();
   const [busy, setBusy] = React.useState(false);
   const [journal, setJournal] = React.useState<ReflectionKind | null>(null);
   React.useEffect(() => {
@@ -38,19 +40,15 @@ export function RecoverForm() {
     const query = new URLSearchParams(search);
     const privatePage = query.get("accountDeletion") === "1" ? "/account-deletion"
       : query.get("subscription") === "1" ? "/app/subscription" : null;
-    if (privatePage) {
-      window.location.assign(`${privatePage}?lang=${language}`);
-      return;
-    }
     const returningToReply = query.get("contactReply") === "1" && isContactReplyToken(hash.slice(1));
     const plan = query.get("plan");
-    const destination = returningToReply ? `/contact/reply${hash}` : query.get("inbox") === "1" ? "/app/inbox" : isBillingPlan(plan) ? "/app?plan="+plan : `/app${journalQuery}`;
+    const destination = privatePage ? `${privatePage}?lang=${language}` : returningToReply ? `/contact/reply${hash}` : query.get("inbox") === "1" ? "/app/inbox" : isBillingPlan(plan) ? "/app?plan="+plan : `/app${journalQuery}`;
     window.location.assign(destination);
   }
 
   function chooseMethod(next: LoginMethod) {
     setMethod(next);
-    setMessage("");
+    clearMessage();
     setChallengeId("");
     setEmailCode("");
   }
@@ -58,7 +56,7 @@ export function RecoverForm() {
   async function submitRecoveryCode(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
-    setMessage("");
+    clearMessage();
     try {
       const response = await fetch("/api/account/recover", {
         method: "POST",
@@ -70,7 +68,7 @@ export function RecoverForm() {
       // Native navigation avoids the production Vinext client-router interception error.
       openWorkspace();
     } catch (caught) {
-      setMessage(caught instanceof Error ? caught.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
+      showError(caught instanceof Error ? caught.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
       setBusy(false);
     }
   }
@@ -78,7 +76,7 @@ export function RecoverForm() {
   async function submitPassword(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
-    setMessage("");
+    clearMessage();
     try {
       const response = await fetch("/api/account/password/login", {
         method: "POST",
@@ -89,7 +87,7 @@ export function RecoverForm() {
       if (!response.ok) throw new Error(translatePasswordError(t, result.error, "Username or password was not recognized.", "نام کاربری یا رمز عبور شناخته نشد."));
       openWorkspace();
     } catch (caught) {
-      setMessage(caught instanceof Error ? caught.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
+      showError(caught instanceof Error ? caught.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
       setBusy(false);
     }
   }
@@ -97,7 +95,7 @@ export function RecoverForm() {
   async function startEmailLogin(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
-    setMessage("");
+    clearMessage();
     try {
       const response = await fetch("/api/account/email/start", {
         method: "POST",
@@ -108,9 +106,9 @@ export function RecoverForm() {
       if (!response.ok || !result.challengeId) throw new Error(t(result.error || "The sign-in email could not be sent.", "ایمیل ورود ارسال نشد."));
       setChallengeId(result.challengeId);
       setMaskedEmail(result.maskedEmail || email);
-      setMessage(t("We sent a six-digit sign-in code.", "یک کد ورود شش‌رقمی فرستادیم."));
+      showSuccess(t("We sent a six-digit sign-in code.", "یک کد ورود شش‌رقمی فرستادیم."));
     } catch (caught) {
-      setMessage(caught instanceof Error ? caught.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
+      showError(caught instanceof Error ? caught.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
     } finally {
       setBusy(false);
     }
@@ -119,7 +117,7 @@ export function RecoverForm() {
   async function verifyEmailLogin(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
-    setMessage("");
+    clearMessage();
     try {
       const response = await fetch("/api/account/email/verify", {
         method: "POST",
@@ -131,7 +129,7 @@ export function RecoverForm() {
       // Native navigation avoids the production Vinext client-router interception error.
       openWorkspace();
     } catch (caught) {
-      setMessage(caught instanceof Error ? caught.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
+      showError(caught instanceof Error ? caught.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
       setBusy(false);
     }
   }
@@ -142,10 +140,10 @@ export function RecoverForm() {
         <h2>{t("Log in to your account", "ورود به حساب")}</h2>
         <p>{t("Use your username and password, an emailed code, or your private recovery code.", "از نام کاربری و رمز عبور، کد ایمیلی یا کد بازیابی خصوصی خود استفاده کنید.")}</p>
       </div>
-      <div className="account-method-picker login-method-picker" role="tablist" aria-label={t("Login method", "روش ورود")}>
-        <button type="button" role="tab" aria-selected={method === "password"} className={method === "password" ? "is-active" : ""} onClick={() => chooseMethod("password")}><UserRound size={19} /><span><strong>{t("Username", "نام کاربری")}</strong><small>{t("Username and password", "نام کاربری و رمز عبور")}</small></span></button>
-        <button type="button" role="tab" aria-selected={method === "email"} className={method === "email" ? "is-active" : ""} onClick={() => chooseMethod("email")}><Mail size={19} /><span><strong>{t("Email", "ایمیل")}</strong><small>{t("Receive a code", "دریافت کد")}</small></span></button>
-        <button type="button" role="tab" aria-selected={method === "recovery"} className={method === "recovery" ? "is-active" : ""} onClick={() => chooseMethod("recovery")}><KeyRound size={19} /><span><strong>{t("Recovery code", "کد بازیابی")}</strong><small>{t("Anonymous accounts", "حساب‌های ناشناس")}</small></span></button>
+      <div className="account-method-picker login-method-picker" role="tablist" onKeyDown={navigateTabs} aria-label={t("Login method", "روش ورود")}>
+        <button type="button" role="tab" aria-selected={method === "password"} tabIndex={method === "password" ? 0 : -1} className={method === "password" ? "is-active" : ""} onClick={() => chooseMethod("password")}><UserRound size={19} /><span><strong>{t("Username", "نام کاربری")}</strong><small>{t("Username and password", "نام کاربری و رمز عبور")}</small></span></button>
+        <button type="button" role="tab" aria-selected={method === "email"} tabIndex={method === "email" ? 0 : -1} className={method === "email" ? "is-active" : ""} onClick={() => chooseMethod("email")}><Mail size={19} /><span><strong>{t("Email", "ایمیل")}</strong><small>{t("Receive a code", "دریافت کد")}</small></span></button>
+        <button type="button" role="tab" aria-selected={method === "recovery"} tabIndex={method === "recovery" ? 0 : -1} className={method === "recovery" ? "is-active" : ""} onClick={() => chooseMethod("recovery")}><KeyRound size={19} /><span><strong>{t("Recovery code", "کد بازیابی")}</strong><small>{t("Anonymous accounts", "حساب‌های ناشناس")}</small></span></button>
       </div>
 
       {method === "password" && (
@@ -187,11 +185,11 @@ export function RecoverForm() {
           </div>
           <div className="form-field">
             <label htmlFor="login-email-code">{t("Six-digit sign-in code", "کد ورود شش‌رقمی")}</label>
-            <input id="login-email-code" className="form-input email-code-input" value={emailCode} onChange={(event) => setEmailCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required dir="ltr" />
+            <input id="login-email-code" className="form-input email-code-input" value={emailCode} onChange={(event) => setEmailCode(verificationDigits(event.target.value))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required dir="ltr" />
           </div>
-          {message && <p className={message.includes("sent") || message.includes("Enviamos") || message.includes("فرستادیم") ? "form-success" : "form-error"} role="status">{message}</p>}
+          {message && <p className={success ? "form-success" : "form-error"} role={success ? "status" : "alert"}>{message}</p>}
           <button className="button button-primary button-full" type="submit" disabled={busy || emailCode.length !== 6}><ShieldCheck size={18} />{busy ? t("Opening…", "در حال ورود…") : t("Verify and log in", "تأیید و ورود")}</button>
-          <button className="text-button" type="button" onClick={() => { setChallengeId(""); setEmailCode(""); setMessage(""); }}><ArrowLeft size={15} />{t("Use a different email", "استفاده از ایمیل دیگر")}</button>
+          <button className="text-button" type="button" onClick={() => { setChallengeId(""); setEmailCode(""); clearMessage(); }}><ArrowLeft size={15} />{t("Use a different email", "استفاده از ایمیل دیگر")}</button>
         </form>
       )}
 

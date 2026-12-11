@@ -18,7 +18,7 @@ function pageHref(language: Language, page: number) {
 
 export async function blogIndexMetadata(language: Language, searchParams: BlogSearchParams): Promise<Metadata> {
   const page = blogPageNumber((await searchParams).page);
-  const { posts } = await blogList(language, page);
+  const { posts } = await blogList(language, page).catch(() => ({ posts: [] }));
   const copy = blogCopy[language];
   const options = { title: copy.title, description: copy.intro, path: pageHref(language, page) };
   return posts.length ? createPublicPageMetadata(options) : createPrivatePageMetadata(options);
@@ -58,8 +58,10 @@ async function BlogFrame({ language, children }: { language: Language; children:
 
 export async function BlogIndex({ language, searchParams }: { language: Language; searchParams: BlogSearchParams }) {
   const page = blogPageNumber((await searchParams).page);
-  const { posts, totalPages } = await blogList(language, page);
-  if (page > 1 && !posts.length) notFound();
+  const result = await blogList(language, page).catch(() => null);
+  const { posts, totalPages } = result ?? { posts: [], totalPages: 0 };
+  if (result && page > 1 && !posts.length) notFound();
+  if (!result) await loadTranslations(language);
   const copy = blogCopy[language];
   return (
     <BlogFrame language={language}>
@@ -67,7 +69,11 @@ export async function BlogIndex({ language, searchParams }: { language: Language
         <div className="public-learning-hero-copy"><h1>{copy.title}</h1><p>{copy.intro}</p></div>
       </section>
       <section className="public-learning-library" aria-label={copy.title}>
-        {posts.length ? (
+        {!result ? (
+          <p role="status">
+            <a href={pageHref(language, page)}>{translateForLanguage(language, "Something went wrong. Please try again.", "مشکلی پیش آمد. لطفاً دوباره تلاش کنید.")}</a>
+          </p>
+        ) : posts.length ? (
           <div className="public-learning-card-grid">
             {posts.map(post => (
               <article className="public-learning-card blog-card" key={post.slug}>

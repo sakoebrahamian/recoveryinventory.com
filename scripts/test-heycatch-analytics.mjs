@@ -84,7 +84,30 @@ try {
   active.stop();
   const blocked = setup({ storageBlocked: true }); assert.equal(blocked.calls.length, 0); blocked.change("allowed"); assert.equal(blocked.calls[0][0], "init"); blocked.stop();
   const source = fs.readFileSync("instrumentation-client.ts", "utf8");
-  assert.ok(source.includes('import { analytics } from "@heycatch/sdk"'));
+  assert.ok(source.includes('import("@heycatch/sdk")'));
+  assert.ok(!source.includes('from "@heycatch/sdk"'), "Never include the SDK in the initial bundle");
+  for (const outcome of ["withdraw", "private", "stop", "allowed"]) {
+    const browser = new EventTarget();
+    Object.assign(browser, { location: new URL("https://recoveryinventory.com/"), navigator: {}, document: {referrer: ""} });
+    const change = detail => browser.dispatchEvent(new CustomEvent(policy.MARKETING_CHOICE_EVENT, {detail}));
+    const pending = Promise.withResolvers();
+    let downloads = 0;
+    const calls = [];
+    const stop = startMarketingAnalytics(() => { downloads++; return pending.promise; }, browser);
+    assert.equal(downloads, 0);
+    change("declined");
+    assert.equal(downloads, 0);
+    change("allowed");
+    change("allowed");
+    assert.equal(downloads, 1);
+    if (outcome === "withdraw") change("declined");
+    if (outcome === "private") browser.location = new URL("/app", browser.location);
+    if (outcome === "stop") stop();
+    pending.resolve({ init: () => calls.push("init"), optInCapturing: () => calls.push("in"), optOutCapturing: () => calls.push("out") });
+    await pending.promise;
+    assert.deepEqual(calls, outcome === "allowed" ? ["init", "in"] : []);
+    stop();
+  }
   assert.ok(!source.includes("setIdentity"));
   assert.ok(!fs.existsSync("app/marketing-qa"), "Temporary browser fixture must not ship");
   console.log("HeyCatch privacy checks passed: public URLs, excluded contact and account routes, opt-in/decline, GPC/DNT, storage failure, private-route transitions, URL/PII/property filtering and consent withdrawal.");
