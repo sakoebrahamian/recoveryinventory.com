@@ -8,6 +8,7 @@ import { dateTimeFormat, isRtlLanguage, languageLocale } from "@/lib/languages";
 import type { AnnualRenewalNotice } from "@/lib/renewal-notice-copy";
 import { AnnualRenewalNoticeCard } from "./annual-renewal-notice";
 import { useLanguage } from "./language-provider";
+import { MemberHeader } from "./member-header";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
@@ -141,6 +142,7 @@ export function VisitorContactUpdates() {
 
 export function MemberContactInbox() {
   const { language, t } = useLanguage();
+  const [signedIn, setSignedIn] = React.useState(false);
   const [items, setItems] = React.useState<ContactInboxItem[]>([]);
   const [renewalNotice, setRenewalNotice] = React.useState<AnnualRenewalNotice | null>(null);
   const [nextCursor, setNextCursor] = React.useState<string | null>(null);
@@ -154,6 +156,7 @@ export function MemberContactInbox() {
       if (response.ok) {
         const data = await response.json() as { items: ContactInboxItem[]; nextCursor: string | null; renewalNotice: AnnualRenewalNotice | null };
         if (signal?.aborted) return;
+        setSignedIn(true);
         setItems((previous) => cursor ? [...previous, ...data.items] : data.items);
         setRenewalNotice(data.renewalNotice ?? null);
         setNextCursor(data.nextCursor);
@@ -191,9 +194,10 @@ export function MemberContactInbox() {
   }
 
   const date = dateTimeFormat(languageLocale(language), { dateStyle: "medium" });
+  const needsSignIn = error === "sign-in";
   return (
-    <div className="inner-page" lang={language} dir={isRtlLanguage(language) ? "rtl" : "ltr"}>
-      <SiteHeader />
+    <div className={needsSignIn ? "inner-page" : "member-page"} lang={language} dir={isRtlLanguage(language) ? "rtl" : "ltr"}>
+      {needsSignIn ? <SiteHeader /> : <MemberHeader canSignOut={signedIn} />}
       <main className="contact-shell">
         <h1>{t("Member inbox", "صندوق پیام اعضا")}</h1>
         <div className="contact-conversation">
@@ -201,7 +205,7 @@ export function MemberContactInbox() {
             <a className="button button-small button-outline" href="/app">{t("Member page", "صفحه اعضا")}</a>
             <a className="button button-small button-primary" href={contactRoutes[language]}>{t("Contact Us", "تماس با ما")}</a>
           </div>
-          {error === "sign-in" ? <a className="button button-primary" href="/recover?inbox=1">{t("Log in", "ورود")}</a> : thread ? (
+          {needsSignIn ? <a className="button button-primary" href="/recover?inbox=1">{t("Log in", "ورود")}</a> : thread ? (
             <>
               <button className="button button-small button-outline" type="button" onClick={() => setThread(null)}>{t("Back to inbox", "بازگشت به صندوق پیام")}</button>
               <Message thread={thread} />

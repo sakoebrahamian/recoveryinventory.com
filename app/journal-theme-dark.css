@@ -472,7 +472,7 @@
 }
 :where([data-ri-dark]) .language-toggle small[role="alert"]{background:var(--theme-surface);color:#c68173}
 :where([data-ri-dark]) .ri-price-card .ri-demo-explanation .button{color:var(--theme-surface)}
-:where([data-ri-dark]) .ri-inventory-mode .button[aria-pressed="true"]{color:var(--theme-surface)}
+:where([data-ri-dark]) .ri-inventory-mode .button-outline[aria-pressed="true"]{background:var(--theme-ink);color:var(--theme-surface)}
 :where([data-ri-dark]) .analytics-kpis strong small{color:var(--theme-ink)}
 :where([data-ri-dark]) .analytics-kpis .kpi-delta{color:var(--theme-ink)}
 :where([data-ri-dark]) .analytics-kpis .kpi-delta.is-up{color:#84d5ad}

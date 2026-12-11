@@ -5,13 +5,14 @@ import { dateTimeFormat } from "@/lib/languages";
 import { languageLocale, localizedPath } from "@/lib/languages";
 
 import * as React from "react";
-import { BarChart3, BookOpenText, CalendarDays, ChevronLeft, ChevronRight, CircleDollarSign, FileDown, LockKeyhole, LogOut, RefreshCw, Save, ShieldCheck, UserRound, X } from "lucide-react";
+import { BarChart3, BookOpenText, CalendarDays, ChevronLeft, ChevronRight, CircleDollarSign, FileDown, LockKeyhole, RefreshCw, Save, ShieldCheck, UserRound, X } from "lucide-react";
 import { AddEmailAccess } from "./add-email-access";
 import { AnnualRenewalNoticeCard } from "./annual-renewal-notice";
 import { PasswordAccess } from "./password-access";
 import { LanguageAvailability } from "./language-availability";
 import { ThemePicker } from "./theme-picker";
 import { BrandMark } from "./brand-mark";
+import { MemberHeader } from "./member-header";
 import { SiteFooter } from "./site-footer";
 import { InventoryExport, type InventoryExportHandle, type InventoryRecord } from "./inventory-export";
 import { LanguageToggle, useLanguage } from "./language-provider";
@@ -305,13 +306,6 @@ export function MemberDashboard() {
     }
   }
 
-  async function logout() {
-    await fetch("/api/account/logout", { method: "POST" });
-    // Native navigation avoids the production Vinext client-router interception error.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/recover");
-  }
-
   function switchTool(next: MemberTool, date = selectedDate) {
     exportRef.current?.close();
     if (next === activeType) return true;
@@ -371,17 +365,7 @@ export function MemberDashboard() {
 
   return (
     <main className="member-page">
-      <header className="member-header">
-        <div className="member-topbar">
-          <BrandMark />
-          <div className="member-header-actions">
-            <LanguageToggle />
-            <ThemePicker />
-            <button className="button button-small button-outline" type="button" onClick={logout}><LogOut size={15} />{t("Sign out", "خروج")}</button>
-          </div>
-        </div>
-        <LanguageAvailability />
-      </header>
+      <MemberHeader />
       <div className="dashboard-shell">
         <div className="dashboard-heading">
           <div><span>{t("Private member space", "فضای خصوصی اعضا")}</span><h1>{t("Welcome", "خوش آمدید")}, {account.alias}</h1></div>
