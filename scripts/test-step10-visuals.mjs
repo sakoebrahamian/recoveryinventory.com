@@ -34,8 +34,17 @@ try {
   assert.equal(point("2026-11-16").average, null, "the 7-day average needs at least 3 answered days");
   assert.equal(point("2026-11-17").average, null);
   assert.equal(point("2026-11-19").average, 73, "average pools answers: (2+2+4)/(4+3+4)");
+  assert.equal(point("2026-11-20").average, 73, "a gap between answered days keeps the rolling average");
   assert.equal(point("2026-11-23").average, 86, "only the 7 days up to the date are included: Nov 17–23, (2+4+3+3)/(3+4+3+4)");
-  assert.equal(point("2026-11-25").average, 91, "Nov 19–25 has three answered days");
+  assert.equal(point("2026-11-24").average, null, "the line stops after the last day with scored answers");
+  assert.equal(point("2026-11-25").average, null, "trailing dates stay on the chart without an average");
+
+  const withFinalUnscoredDay = visuals.dailyPracticeSeries(
+    [...days, day("2026-11-25", { honesty: "na" })],
+    { from: "2026-11-16", through: "2026-11-25" },
+  );
+  assert.equal(withFinalUnscoredDay.at(-1).saved, true);
+  assert.equal(withFinalUnscoredDay.at(-1).average, null, "saving a day with no scored answers does not extend the line");
 
   assert.deepEqual(point("2026-11-17").note, { field: "highlights", text: "I paused before answering." });
   assert.deepEqual(point("2026-11-19").note, { field: "amends", text: "Apologize for my tone." });

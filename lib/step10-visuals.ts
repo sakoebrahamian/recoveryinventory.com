@@ -75,7 +75,8 @@ export function dailyPracticeSeries(days: AnalyticsDay[], bounds: { from: string
       note: highlight ? { field: "highlights", text: shorten(highlight) } : amends ? { field: "amends", text: shorten(amends) } : null,
     });
   }
-  for (let index = 0; index < points.length; index += 1) {
+  const lastAnsweredIndex = points.findLastIndex((point) => point.answered > 0);
+  for (let index = 0; index <= lastAnsweredIndex; index += 1) {
     let practiced = 0;
     let answered = 0;
     let counted = 0;
