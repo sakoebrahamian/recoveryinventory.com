@@ -14,11 +14,11 @@
   .member-settings summary,.public-menu summary {list-style:none;cursor:pointer;min-height:44px}
   .member-settings summary::-webkit-details-marker,.public-menu summary::-webkit-details-marker {display:none}
   .member-settings .member-header-actions,.public-menu>div {
-    position:absolute;inset-inline-end:0;top:calc(100% + .55rem);z-index:56;display:grid;gap:.8rem;
+    position:absolute;inset-inline-end:0;top:calc(100% + .55rem);z-index:56;display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;
     width:min(19rem,calc(100vw - 2.5rem));padding:1rem;background:var(--surface);border:1px solid var(--rule);
     border-radius:1.1rem;box-shadow:0 12px 32px #162b2620;align-items:stretch;
   }
-  .member-settings :is(.theme-picker,.language-toggle,.theme-picker-trigger),.public-menu .theme-picker-trigger {width:100%;max-width:none}
+  .member-settings :is(.theme-picker,.language-toggle,.header-menu-action),.public-menu .header-menu-action {width:100%;min-width:0;max-width:none}
   .member-settings .button, .public-menu a {min-height:44px}
   .public-menu nav {display:grid}
   .public-menu nav a {display:flex;align-items:center;border-bottom:1px solid var(--rule)}

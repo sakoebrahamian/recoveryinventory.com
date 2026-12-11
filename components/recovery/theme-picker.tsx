@@ -17,7 +17,7 @@ export function ThemePicker({ language: override }: { language?: Language }) {
 
   return (
     <div className="theme-picker">
-      <button className="theme-picker-trigger" type="button" aria-haspopup="dialog" title={t(current.label, current.fa)} onClick={() => dialog.current?.showModal()}>
+      <button className="theme-picker-trigger header-menu-action" type="button" aria-haspopup="dialog" title={t(current.label, current.fa)} onClick={() => dialog.current?.showModal()}>
         <Palette size={17} aria-hidden="true" />
         <span>{t("Color theme", "رنگ‌بندی")}</span>
       </button>

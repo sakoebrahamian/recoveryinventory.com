@@ -4,6 +4,7 @@ import { LogOut, Menu } from "lucide-react";
 import { BrandMark } from "./brand-mark";
 import { LanguageToggle, useLanguage } from "./language-provider";
 import { ThemePicker } from "./theme-picker";
+import { SerenityMenuButton } from "./serenity";
 
 async function logout() {
   await fetch("/api/account/logout", { method: "POST" });
@@ -29,7 +30,7 @@ export function MemberHeader({ canSignOut = true }: { canSignOut?: boolean }) {
             <div className="member-header-actions">
           <LanguageToggle />
           <ThemePicker />
-          <a className="text-link" href="#ai-guide" onClick={e=>e.currentTarget.closest("details")?.removeAttribute("open")}>{t("Chat With Serenity","گفت‌وگو با سرنیتی")}</a>
+          <SerenityMenuButton>{t("Chat With Serenity", "گفت‌وگو با سرنیتی")}</SerenityMenuButton>
           {canSignOut && <button className="button button-small button-outline" type="button" onClick={logout}>
             <LogOut size={15} />{t("Sign out", "خروج")}
           </button>}
