@@ -18,6 +18,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { SiteHeader } from "@/components/recovery/site-header";
+import { usePublicNavigation } from "./use-public-navigation";
 import { MarketingAnalyticsNotice } from "./marketing-analytics-choices";
 import { Pricing } from "./pricing";
 import { SiteFooter } from "@/components/recovery/site-footer";
@@ -50,7 +51,7 @@ export function HomePage() {
   }, []);
   const arrowClass = isRtlLanguage(language) ? "rotate-180" : "";
   const founder = aboutCopy[language];
-  const signupHref = `/join?lang=${language}`;
+  const { signedIn, signupHref } = usePublicNavigation(language);
   const demoHref = `/demo?lang=${language}`;
   const freeMonthLabel = t("Start my free month", "شروع ماه رایگان من");
   const demoLabel = t("Explore the free demo", "مشاهده نسخه آزمایشی رایگان");
@@ -124,12 +125,14 @@ export function HomePage() {
           </h1>
           <p>{t("Work through Step 4 at your own pace. Check in each day with Step 10 and see your patterns in charts. Members can ask Serenity, the optional AI guide, for a reflection prompt.", "گام ۴ را با سرعت خودتان پیش ببرید. با گام ۱۰ روزانه وضعیت خود را مرور کنید و الگوهایتان را در نمودارها ببینید. اعضا می‌توانند از سرنیتی، راهنمای اختیاری هوش مصنوعی، برای تأمل کمک بگیرند.")}</p>
           <div className="ri-hero-actions">
-            <a href={signupHref} className="button button-primary button-large ri-free-month-cta">
-              <CalendarDays size={18} aria-hidden="true" />{freeMonthLabel}
+            <a href={signupHref} className="button button-primary button-large">
+              {signedIn
+                ? <><NotebookPen size={18} aria-hidden="true" />{t("Open your workspace", "فضای کاری خود را باز کنید")}</>
+                : <><CalendarDays size={18} aria-hidden="true" />{freeMonthLabel}</>}
             </a>
             <a href={demoHref} className="button button-outline button-large">{demoLabel}</a>
           </div>
-          <p className="ri-hero-demo-note">{trialNote}</p>
+          <p className="ri-hero-demo-note">{signedIn ? t("You’re signed in.", "وارد حساب خود شده‌اید.") : trialNote}</p>
           <MemberTestimonial memberId="benAddict" />
           <nav className="ri-page-shortcuts" aria-label={t("Learn", "یادگیری")}>
             <a className="text-link" href={localizedPath(language, "/learn")}><BookOpenText size={17} aria-hidden="true" />{t("Learn", "یادگیری")}</a>

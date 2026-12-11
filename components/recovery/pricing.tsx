@@ -10,6 +10,7 @@ import type { BillingPlan } from "@/lib/subscription-plans";
 import { MemberTestimonial } from "./member-testimonials";
 import { SubscriptionPlanPicker } from "./subscription-plans";
 import { useLanguage } from "./language-provider";
+import { usePublicNavigation } from "./use-public-navigation";
 
 export function PlanComparison() {
   const { language, t } = useLanguage();
@@ -35,6 +36,7 @@ export function PlanComparison() {
 
 export function Pricing({standalone = false}: {standalone?: boolean}) {
   const { language, t } = useLanguage();
+  const { signedIn, showSubscribe, signupHref } = usePublicNavigation(language);
   const [plan,setPlan] = useState<BillingPlan>("yearly");
   const Title = standalone ? "h1" : "h2";
   return <section className="ri-section ri-membership" id="membership">
@@ -48,8 +50,10 @@ export function Pricing({standalone = false}: {standalone?: boolean}) {
         <h3>{t("One website subscription, two ways to pay","یک اشتراک وب‌سایت، دو روش پرداخت")}</h3>
         <p>{t("Step 10 analytics","تحلیل گام ۱۰")} · {t("Serenity AI guide","راهنمای هوش مصنوعی سرنیتی")}</p>
         <SubscriptionPlanPicker value={plan} onChange={setPlan} />
-        <a className="button button-primary button-large button-full" href={"/join?lang="+language}>{t("Start my free month","شروع ماه رایگان من")}</a>
-        <a className="button button-outline button-large button-full" href={"/subscribe?lang="+language+"&plan="+plan}>{t("Subscribe","اشتراک بگیرید")} <ArrowRight className={isRtlLanguage(language) ? "rotate-180" : ""} size={17}/></a>
+        <a className="button button-primary button-large button-full" href={signupHref}>
+          {signedIn ? t("Open your workspace", "فضای کاری خود را باز کنید") : t("Start my free month","شروع ماه رایگان من")}
+        </a>
+        {showSubscribe !== false && <a className="button button-outline button-large button-full" href={"/subscribe?lang="+language+"&plan="+plan}>{t("Subscribe","اشتراک بگیرید")} <ArrowRight className={isRtlLanguage(language) ? "rotate-180" : ""} size={17}/></a>}
         <div className="ri-purchase-notes">
           <p>{t("Paid plans renew monthly or yearly, according to your choice. Cancel anytime.","طرح‌های پولی بنا به انتخاب شما ماهانه یا سالانه تمدید می‌شوند. هر زمان بخواهید لغو کنید.")}</p>
           <p>{t("Payments are non-refundable except where required by law.","پرداخت‌ها جز در موارد الزامی قانون قابل استرداد نیستند.")} <a href={"/terms?lang=" + language}>{t("Terms","شرایط")}</a></p>

@@ -7,10 +7,9 @@ import { SITE_ANALYTICS_RECENT_HOURS, type SiteAnalyticsReportData, type SiteAna
 import * as React from "react";
 import { ArrowLeft, BarChart3, Eye, Info, MousePointerClick, RefreshCw, ShieldCheck, UserPlus, Users, WalletCards, X } from "lucide-react";
 import { LanguageAvailability } from "./language-availability";
-import { BrandMark } from "./brand-mark";
+import { MemberHeader } from "./member-header";
 import { SiteFooter } from "./site-footer";
-import { LanguageToggle, useLanguage } from "./language-provider";
-import { ThemePicker } from "./theme-picker";
+import { useLanguage } from "./language-provider";
 
 const COPY = expandLocalizedRecord({
   en: {
@@ -504,9 +503,8 @@ export function SiteAnalyticsReport() {
 
   return (
     <main className="member-page site-analytics-page">
-      <header className="member-header">
-        <div className="member-topbar"><BrandMark /><div className="member-header-actions"><LanguageToggle /><ThemePicker /></div></div><LanguageAvailability />
-      </header>
+      <MemberHeader canSignOut={Boolean(report)} />
+      <LanguageAvailability />
       <div className="site-report-shell">
         <FullPageLink className="site-report-back" href="/app"><ArrowLeft size={16} />{copy.back}</FullPageLink>
         <div className="site-report-heading">

@@ -1,10 +1,8 @@
 "use client";
 
-/* eslint-disable @next/next/no-html-link-for-pages -- Native navigation avoids a production client-router interception issue. */
-
 import { useLanguage } from "./language-provider";
 
-export function BrandMark({ linked = true }: { linked?: boolean }) {
+export function BrandMark({ linked = true, href = "/" }: { linked?: boolean; href?: `/${string}` }) {
   const { t } = useLanguage();
   const homeLabel = t("Recovery Inventory home", "صفحه اصلی Recovery Inventory");
   const mark = (
@@ -22,5 +20,5 @@ export function BrandMark({ linked = true }: { linked?: boolean }) {
     </span>
   );
 
-  return linked ? <a href="/" aria-label={homeLabel}>{mark}</a> : mark;
+  return linked ? <a href={href} aria-label={homeLabel}>{mark}</a> : mark;
 }

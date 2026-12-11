@@ -1703,4 +1703,7 @@ export const spanishTranslations: Record<string, string> = {
   "Hide sponsor summary": "Ocultar resumen para el padrino o la madrina",
   "Hide Step 4 preview": "Ocultar vista previa del Paso 4",
   "Hide paid plans": "Ocultar planes de pago",
+  "Home": "Inicio",
+  "My workspace": "Mi espacio",
+  "You’re signed in.": "Has iniciado sesión.",
 };
