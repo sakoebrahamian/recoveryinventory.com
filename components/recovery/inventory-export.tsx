@@ -1,5 +1,7 @@
 "use client";
 
+import { useJournalToday } from "./journal-today";
+
 import { dateTimeFormat } from "@/lib/languages";
 
 import { localizedText } from "@/lib/localization";
@@ -9,7 +11,7 @@ import { isRtlLanguage, languageLocale } from "@/lib/languages";
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { BarChart3, BookOpen, Check, Copy, FileDown, FileText, LayoutGrid, Lock, RefreshCw, Share2, X } from "lucide-react";
-import { formatDisplayDate, principleCategories, step10QuestionsForPayload, principleQuestion, questionPrincipleName, questionWithPrinciple, reflectionPrincipleNames, step4Types, todayIso } from "@/lib/inventory";
+import { formatDisplayDate, principleCategories, step10QuestionsForPayload, principleQuestion, questionPrincipleName, questionWithPrinciple, reflectionPrincipleNames, step4Types } from "@/lib/inventory";
 import { reflectionFields, type PrincipleAnalytics, type Step10AnalyticsData } from "@/lib/step10-analytics";
 import { formatStep10SponsorReport, step10ReflectionLabel } from "@/lib/step10-report";
 import { copyStep10Report, shareStep10Report } from "@/lib/step10-share";
@@ -380,6 +382,7 @@ export const InventoryExport = React.forwardRef<InventoryExportHandle, Inventory
   { records, selectedDate, year, reportPeriod, refreshKey },
   ref,
 ) {
+  const today = useJournalToday();
   const { language, t } = useLanguage();
   const [open, setOpen] = React.useState(false);
   const [format, setFormat] = React.useState<ExportFormat>("summary");
@@ -436,7 +439,7 @@ export const InventoryExport = React.forwardRef<InventoryExportHandle, Inventory
     open: (options) => {
       const nextFormat = options?.format ?? (options?.type === "step4" ? "archive" : "summary");
       const nextScope = nextFormat === "archive" && options?.type === "step10" ? reportPeriod.mode : "day";
-      const nextDay = nextScope === "today" ? todayIso() : options?.day ?? selectedDate;
+      const nextDay = nextScope === "today" ? today : options?.day ?? selectedDate;
       const trigger = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
       returnTo.current ??= { trigger, scrollY: window.scrollY };
       setFormat(nextFormat);
@@ -453,16 +456,16 @@ export const InventoryExport = React.forwardRef<InventoryExportHandle, Inventory
       setOpen(true);
     },
     close: () => closeExport(false),
-  }), [closeExport, reportPeriod, selectedDate]);
+  }), [closeExport, reportPeriod, selectedDate, today]);
 
-  const needsTodayRecords = open && format === "archive" && scope === "today" && year !== Number(todayIso().slice(0, 4));
-  const todayRecordsKey = `${todayIso()}:${refreshKey}:${todayRetry}`;
+  const needsTodayRecords = open && format === "archive" && scope === "today" && year !== Number(today.slice(0, 4));
+  const todayRecordsKey = `${today}:${refreshKey}:${todayRetry}`;
   React.useEffect(() => {
     if (!needsTodayRecords) return;
     const controller = new AbortController();
     async function loadToday() {
       try {
-        const date = todayIso();
+        const date = today;
         const response = await fetch(`/api/inventories?year=${date.slice(0, 4)}&type=step10`, { cache: "no-store", signal: controller.signal });
         const result = await response.json() as { inventories?: InventoryRecord[]; error?: string };
         if (!response.ok) throw new Error(result.error || "Today’s inventory could not load.");
@@ -473,7 +476,7 @@ export const InventoryExport = React.forwardRef<InventoryExportHandle, Inventory
     }
     void loadToday();
     return () => controller.abort();
-  }, [needsTodayRecords, todayRecordsKey]);
+  }, [needsTodayRecords, todayRecordsKey, today]);
   const todayRecordsReady = !needsTodayRecords || todayRecordsResult.key === todayRecordsKey;
 
   const archivePeriod: ReportPeriod = {
@@ -481,8 +484,8 @@ export const InventoryExport = React.forwardRef<InventoryExportHandle, Inventory
     from: rangeStart <= rangeEnd ? rangeStart : rangeEnd,
     through: rangeStart <= rangeEnd ? rangeEnd : rangeStart,
   };
-  const archiveDay = scope === "today" ? todayIso() : scope === "month" ? `${month}-01` : scope === "year" ? firstDayOfYear(year) : day;
-  const rawBounds = reportBounds(format === "archive" ? archivePeriod : exportPeriod, format === "archive" ? archiveDay : reportDay);
+  const archiveDay = scope === "today" ? today : scope === "month" ? `${month}-01` : scope === "year" ? firstDayOfYear(year) : day;
+  const rawBounds = reportBounds(format === "archive" ? archivePeriod : exportPeriod, format === "archive" ? archiveDay : reportDay, today);
   const archiveFrom = rawBounds && scope !== "today" && rawBounds.from < firstDayOfYear(year) ? firstDayOfYear(year) : rawBounds?.from;
   const archiveThrough = rawBounds && scope !== "today" && rawBounds.through > lastDayOfYear(year) ? lastDayOfYear(year) : rawBounds?.through;
   const bounds = rawBounds && format === "archive"
@@ -496,7 +499,7 @@ export const InventoryExport = React.forwardRef<InventoryExportHandle, Inventory
     return (needsTodayRecords ? todayRecordsReady ? todayRecordsResult.records : [] : records).filter((record) => {
       const includedType = (record.type === "step10" && includeStep10) || (record.type === "step4" && includeStep4);
       if (!includedType) return false;
-      if (scope === "today") return record.date === todayIso();
+      if (scope === "today") return record.date === today;
       if (scope === "day") return record.date === day;
       if (scope === "week") return Boolean(bounds && record.date >= bounds.from && record.date <= bounds.through);
       if (scope === "range") return record.date >= start && record.date <= end;
@@ -507,7 +510,7 @@ export const InventoryExport = React.forwardRef<InventoryExportHandle, Inventory
 
   const scopeLabel = (() => {
     const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
-    if (scope === "today") return formatDisplayDate(todayIso(), language);
+    if (scope === "today") return formatDisplayDate(today, language);
     if (scope === "day") return validDate(day) ? formatDisplayDate(day, language) : t("Choose a day", "یک روز انتخاب کنید");
     if (scope === "week") return bounds ? `${formatDisplayDate(bounds.from, language)} – ${formatDisplayDate(bounds.through, language)}` : t("Choose a valid date range ending today or earlier.", "بازه تاریخی معتبری انتخاب کنید که تا امروز یا پیش از آن پایان یابد.");
     if (scope === "range") {
@@ -549,7 +552,7 @@ export const InventoryExport = React.forwardRef<InventoryExportHandle, Inventory
     clearPrint.current = openPrintPreview("inventory-export-page", `${t("Recovery Inventory", "ترازنامه بهبودی")} - ${printLabel}`, closeExport);
   }
 
-  const today = todayIso();
+
   const quickPeriods: [string, ReportPeriod][] = [
     [t("Last 30 days", "۳۰ روز گذشته"), { mode: "range", from: shiftDays(today, -29), through: today }],
     [t("This week", "این هفته"), { mode: "week", from: today, through: today }],
@@ -694,7 +697,7 @@ export const InventoryExport = React.forwardRef<InventoryExportHandle, Inventory
             <p role="status">{t("No saved Step 10 inventories in this period.", "هیچ ترازنامه ذخیره‌شده گام ۱۰ در این بازه وجود ندارد.")}</p>
               )) : <>
                 {format === "chart" && canPrint && <p className="export-page-badge">{t("{count} page", "{count} صفحه").replace("{count}", new Intl.NumberFormat(languageLocale(language)).format(1))}</p>}
-          {format !== "pattern" && bounds && currentAnalytics && wantsAnalytics && currentAnalytics.totalEntries > 0 && (
+          {bounds && currentAnalytics && wantsAnalytics && currentAnalytics.totalEntries > 0 && (
             <div className="inventory-export-chart-preview" aria-label={t("Preview inventory chart", "پیش‌نمایش نمودار ترازنامه")}>
               <Step10ReportChart analytics={currentAnalytics} bounds={bounds} />
             </div>

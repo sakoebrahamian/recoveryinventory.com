@@ -1,3 +1,4 @@
+import { signupZone, freeAccountWindow } from "./free-account";
 import { env } from "cloudflare:workers";
 import { randomToken, sha256 } from "./server-crypto";
 import { signupTermsVersion } from "./signup-terms";
@@ -10,6 +11,17 @@ export function signupTermsAcceptance(userId: string, language: Language, accept
   return env.DB.prepare(
     "INSERT INTO account_terms_acceptances (user_id, terms_version, language, accepted_at) VALUES (?, ?, ?, ?)",
   ).bind(userId, signupTermsVersion, language, acceptedAt);
+}
+
+export function signupCalendar(userId: string, timeZone: unknown) {
+  return env.DB.prepare("INSERT INTO trial_calendars (user_id, time_zone) VALUES (?, ?)").bind(userId, signupZone(timeZone));
+}
+
+export async function accountCalendar(account: Account) {
+  const row = await env.DB.prepare("SELECT time_zone FROM trial_calendars WHERE user_id = ?").bind(account.id).first<{ time_zone: string }>();
+  // Accounts created before signup zones were collected have a UTC creation timestamp.
+  const zone = row?.time_zone ?? "UTC";
+  return { ...freeAccountWindow(account.createdAt, undefined, zone), zone };
 }
 
 export type Account = {

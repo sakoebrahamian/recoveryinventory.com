@@ -53,6 +53,46 @@ export function practiceRate(practiced: number, answered: number): number | null
   return answered ? Math.round((practiced / answered) * 100) : null;
 }
 
+/** First scored rise after a decline, allowing for a flat trough.
+ * An unscored date breaks the sequence. Do not label an inferred recovery. */
+export function firstAverageUpturn(points: DailyPracticePoint[]) {
+  let falling = false;
+  let previous: number | null = null;
+  for (const point of points) {
+    if (point.average == null || point.rate == null) {
+      previous = null;
+      falling = false;
+      continue;
+    }
+    if (previous != null) {
+      if (point.average < previous) falling = true;
+      if (falling && point.average > previous) return point;
+    }
+    previous = point.average;
+  }
+}
+
+/** Sparse saved days can span years. Keep them all on the default chart and
+ * break the line across gaps. Averages still look back seven calendar days. */
+export function chartPracticeSeries(days: AnalyticsDay[], bounds: { from: string; through: string }) {
+  const saved = days.filter(day => day.date >= bounds.from && day.date <= bounds.through)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (!saved.length || saved.length > 30 || Date.parse(bounds.through) - Date.parse(bounds.from) < 120 * dayMilliseconds) {
+    return dailyPracticeSeries(saved, bounds);
+  }
+  const points: DailyPracticePoint[] = [];
+  for (const day of saved) {
+    const previous = points.at(-1);
+    if (previous && day.date > addDays(previous.date, 1)) {
+      const gap = addDays(previous.date, 1);
+      points.push(...dailyPracticeSeries([], { from: gap, through: gap }));
+    }
+    const from = addDays(day.date, 1 - visualRules.averageWindow);
+    points.push(dailyPracticeSeries(saved, { from, through: day.date }).at(-1)!);
+  }
+  return points;
+}
+
 /** One point per calendar day in the selected dates, with a trailing 7-day average of saved answers. */
 export function dailyPracticeSeries(days: AnalyticsDay[], bounds: { from: string; through: string }): DailyPracticePoint[] {
   if (!bounds.from || !bounds.through || bounds.from > bounds.through) return [];

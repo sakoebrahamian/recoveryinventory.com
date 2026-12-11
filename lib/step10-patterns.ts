@@ -11,6 +11,12 @@ export const patternSymbols: Record<PatternTone, string> = {
   practiced: "+", attention: "!", mixed: "±", na: "–", unanswered: "?", "no-entry": "·", "not-included": "×",
 };
 
+// Center the scale at an even split. Non-scored cells keep distinct symbols.
+export function practiceTint(rate: number) {
+  const stops = ["#a64b1c", "#df9862", "#f5dfae", "#8ccab1", "#17664e"];
+  return stops[Math.max(0, Math.min(4, Math.round(rate / 25)))];
+}
+
 export function patternToneLabel(tone: PatternTone, t: (en: string, fa: string) => string) {
   const labels: Record<PatternTone, string> = {
     practiced: t("Practiced answers only", "فقط پاسخ‌های تمرین کردم"),

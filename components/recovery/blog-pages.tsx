@@ -1,8 +1,8 @@
+import { loadTranslations, translateForLanguage } from "@/lib/localization";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { blogCopy } from "@/lib/blog-copy";
 import { dateTimeFormat, isRtlLanguage, languageLocale, languageRoutes, type Language } from "@/lib/languages";
-import { loadTranslations } from "@/lib/localization";
 import { createPrivatePageMetadata, createPublicPageMetadata } from "@/lib/site-metadata";
 import { blogList, blogPageNumber, blogPath, getBlogPost } from "@/lib/wordpress-blog";
 import { LocaleBoundary } from "./language-provider";
@@ -92,6 +92,7 @@ export async function BlogIndex({ language, searchParams }: { language: Language
 export async function BlogArticle({ language, slug }: { language: Language; slug: string }) {
   const article = await getBlogPost(language, slug);
   if (!article) notFound();
+  await loadTranslations(language);
   const cover = article.featuredImage;
   return (
     <BlogFrame language={language}>
@@ -106,6 +107,7 @@ export async function BlogArticle({ language, slug }: { language: Language; slug
           <img className="blog-featured-image" src={cover.url} alt={cover.alt} width={cover.width} height={cover.height} decoding="async" referrerPolicy="no-referrer" />
         )}
         <div className="blog-article-content" dangerouslySetInnerHTML={{ __html: article.html }} />
+      <div className="about-story-actions article-actions"><a className="button button-outline" href={"/demo?lang="+language}>{translateForLanguage(language,"Demo","نسخه نمایشی")}</a><a className="button button-primary" href={"/join?lang="+language}>{translateForLanguage(language,"Try it free","رایگان امتحان کنید")}</a></div>
       </article>
     </BlogFrame>
   );

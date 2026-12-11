@@ -1,6 +1,8 @@
 "use client";
 
-import { formatDisplayDate, todayIso } from "@/lib/inventory";
+import { useJournalToday } from "./journal-today";
+
+import { formatDisplayDate } from "@/lib/inventory";
 import { reportBounds, type ReportPeriod, type ReportPeriodMode } from "@/lib/step10-report-period";
 import { DateRangePicker } from "./date-range-picker";
 import { useLanguage } from "./language-provider";
@@ -11,8 +13,9 @@ export function ReportPeriodPicker({ period, onChange, selectedDay, id }: {
   selectedDay: string;
   id: string;
 }) {
+  const today = useJournalToday();
   const { language, t } = useLanguage();
-  const bounds = reportBounds(period, selectedDay);
+  const bounds = reportBounds(period, selectedDay, today);
   const modes: [ReportPeriodMode, string][] = [
     ["today", t("Today", "امروز")],
     ["day", t("Selected day", "روز انتخاب‌شده")],
@@ -29,7 +32,7 @@ export function ReportPeriodPicker({ period, onChange, selectedDay, id }: {
         {modes.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
       </select>
       {period.mode === "range" && (
-        <DateRangePicker id={`${id}-range`} from={period.from} through={period.through} max={todayIso()} onChange={(range) => onChange({ ...period, ...range })} />
+        <DateRangePicker id={`${id}-range`} from={period.from} through={period.through} max={today} onChange={(range) => onChange({ ...period, ...range })} />
       )}
       <small role="status">{bounds
         ? bounds.from === bounds.through

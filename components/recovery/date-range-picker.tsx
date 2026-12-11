@@ -3,6 +3,7 @@
 import * as React from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { dateTimeFormat, languageLocale } from "@/lib/languages";
+import { calendarMonth } from "./journal-calendar";
 import { useLanguage } from "./language-provider";
 
 type Range = { from: string; through: string };
@@ -12,11 +13,6 @@ const toDate = (value: string) => new Date(`${value}T12:00:00Z`);
 const toIso = (date: Date) => date.toISOString().slice(0, 10);
 const isDay = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(toDate(value).getTime()) && toIso(toDate(value)) === value;
 const addDays = (value: string, days: number) => toIso(new Date(toDate(value).getTime() + days * DAY));
-const monthStart = (value: string) => `${value.slice(0, 7)}-01`;
-function addMonths(month: string, count: number) {
-  const date = toDate(month);
-  return toIso(new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + count, 1, 12)));
-}
 const daysBetween = (from: string, through: string) => Math.round((toDate(through).getTime() - toDate(from).getTime()) / DAY) + 1;
 
 /** One calendar for a whole date range: the first click sets the start, the second sets the end. */
@@ -35,19 +31,28 @@ export function DateRangePicker({ from, through, onChange, min, max, id }: {
   const [start, setStart] = React.useState<string | null>(null);
   const [hover, setHover] = React.useState<string | null>(null);
   const [focus, setFocus] = React.useState(through || from);
-  const [view, setView] = React.useState(monthStart(through || from || max || toIso(new Date())));
-  const locale = languageLocale(language, true);
+  const locale = languageLocale(language);
+  function monthStart(value: string) {
+    return calendarMonth(value, locale).first;
+  }
+  function addMonths(value: string, count: number) {
+    let month = calendarMonth(value, locale);
+    for (let i = 0; i < Math.abs(count); i++) month = calendarMonth(count > 0 ? month.next : month.previous, locale);
+    return month.first;
+  }
+  const [view, setView] = React.useState(() => monthStart(through || from || max || toIso(new Date())));
+
   const number = new Intl.NumberFormat(languageLocale(language));
   const valid = isDay(from) && isDay(through) && from <= through;
   const allowed = (day: string) => (!min || day >= min) && (!max || day <= max);
 
   function open() {
     const end = isDay(through) ? through : max ?? toIso(new Date());
-    const first = isDay(from) && from.slice(0, 7) !== end.slice(0, 7) ? monthStart(from) : addMonths(monthStart(end), -1);
+    const first = isDay(from) && monthStart(from) !== monthStart(end) ? monthStart(from) : addMonths(monthStart(end), -1);
     setView(daysBetween(first, end) > 62 ? addMonths(monthStart(end), -1) : first);
     setStart(null);
     setHover(null);
-    setFocus(isDay(from) ? from : end);
+    setFocus(isDay(from) && daysBetween(first, end) <= 62 ? from : end);
     dialog.current?.showModal();
   }
 
@@ -77,11 +82,13 @@ export function DateRangePicker({ from, through, onChange, min, max, id }: {
     const steps: Record<string, number> = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -7, ArrowDown: 7 };
     let next: string | null = null;
     if (event.key in steps) next = addDays(day, steps[event.key]);
-    else if (event.key === "PageUp") next = addMonths(day, -1).slice(0, 8) + day.slice(8);
-    else if (event.key === "PageDown") next = addMonths(day, 1).slice(0, 8) + day.slice(8);
+    else if (event.key === "PageUp" || event.key === "PageDown") {
+      const current = calendarMonth(day, locale);
+      const target = calendarMonth(event.key === "PageUp" ? current.previous : current.next, locale);
+      next = target.days[Math.min(current.days.indexOf(day), target.days.length - 1)];
+    }
     if (!next) return;
     event.preventDefault();
-    if (!isDay(next)) next = addDays(addMonths(monthStart(next.slice(0, 7) + "-01"), 1), -1);
     if (!allowed(next)) return;
     const lastShown = addDays(addMonths(view, 2), -1);
     if (next < view) setView(monthStart(next));
@@ -92,7 +99,7 @@ export function DateRangePicker({ from, through, onChange, min, max, id }: {
   const days = valid ? daysBetween(from, through) : 0;
   const label = (day: string, options: Intl.DateTimeFormatOptions) => dateTimeFormat(locale, { timeZone: "UTC", ...options }).format(toDate(day));
   const summary = valid
-    ? `${label(from, { month: "short", day: "numeric", ...(from.slice(0, 4) !== through.slice(0, 4) ? { year: "numeric" } : {}) })} – ${label(through, { month: "short", day: "numeric", year: "numeric" })}`
+    ? `${label(from, { month: "short", day: "numeric", ...(label(from, { year:"numeric" }) !== label(through, { year:"numeric" }) ? { year: "numeric" } : {}) })} – ${label(through, { month: "short", day: "numeric", year: "numeric" })}`
     : t("Choose dates", "انتخاب تاریخ‌ها");
   const dayCount = (count: number) => (count === 1 ? t("{count} day", "{count} روز") : t("{count} days", "{count} روز")).replace("{count}", number.format(count));
   const previewEnd = start && hover && hover >= start ? hover : null;
@@ -131,7 +138,7 @@ export function DateRangePicker({ from, through, onChange, min, max, id }: {
                 onFocus={() => { setHover(day); setFocus(day); }}
                 onKeyDown={(event) => moveFocus(event, day)}
               >
-                {number.format(Number(day.slice(8)))}
+                {number.format(i + 1)}
               </button>
             );
           })}

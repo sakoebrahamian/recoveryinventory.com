@@ -1,14 +1,17 @@
 "use client";
 
+import { useJournalToday } from "./journal-today";
+
 import { dateTimeFormat } from "@/lib/languages";
 import { localizedText } from "@/lib/localization";
 
 import { languageLocale } from "@/lib/languages";
 
 import * as React from "react";
-import { BarChart3, CalendarCheck2, Copy, FileDown, Flame, RefreshCw, Share2, ShieldCheck, Target, TrendingUp, UsersRound } from "lucide-react";
-import { formatDisplayDate, principleCategories, questionWithPrinciple, step10Questions, step10QuestionSetVersion, todayIso } from "@/lib/inventory";
-import { calculateStep10Analytics, calculateStep10PeriodAnalytics, type Step10AnalyticsData, type Step10AnalyticsRecord } from "@/lib/step10-analytics";
+import { BarChart3, CalendarCheck2, Copy, FileDown, Flame, RefreshCw, Share2, ShieldCheck, Target, TrendingUp, } from "lucide-react";
+import { formatDisplayDate, principleCategories, questionWithPrinciple, step10Questions } from "@/lib/inventory";
+import { createDemoAnalytics, dateBefore } from "./demo-analytics";
+import { PracticeComparisons } from "./practice-comparisons";
 import { step10Trends } from "@/lib/step10-detail";
 import { buildStep10Trends } from "@/lib/step10-trends";
 import { fillTemplate } from "@/lib/step10-visuals";
@@ -19,7 +22,6 @@ import { formatStep10SponsorReport } from "@/lib/step10-report";
 import { copyStep10Report, shareStep10Report } from "@/lib/step10-share";
 import { Step10AnalyticsDetail, Step10PeriodComparison } from "./step10-analytics-detail";
 import { Step10TrendInsights } from "./step10-trend-insights";
-import { sponsorGuidance } from "@/lib/recovery-guidance";
 import { useLanguage } from "./language-provider";
 import type { Step10Data } from "./step10-inventory";
 import { Step10PatternSummary } from "./step10-pattern-summary";
@@ -28,10 +30,11 @@ import { Step10WeeklyInsights } from "./step10-weekly-insights";
 import { ReportPeriodPicker } from "./report-period-picker";
 import { Step10ReportChart } from "./step10-report-chart";
 import { useReportAnalytics } from "./use-report-analytics";
-import { defaultReportPeriod, reportBounds, type ReportPeriod, type ReportPeriodMode } from "@/lib/step10-report-period";
+import { defaultReportPeriod, reportBounds, type ReportPeriod } from "@/lib/step10-report-period";
 
 type Step10AnalyticsProps = {
   demo?: boolean;
+  recentPeriod?: ReportPeriod;
   selectedDay?: string;
   onOpenDate?: (date: string) => void;
   refreshKey?: number;
@@ -44,58 +47,17 @@ type Step10AnalyticsProps = {
   onOpenExport?: () => void;
 };
 
-function dateBefore(isoDate: string, days: number): string {
-  const value = new Date(`${isoDate}T00:00:00Z`);
-  value.setUTCDate(value.getUTCDate() - days);
-  return value.toISOString().slice(0, 10);
-}
-
-export function createDemoAnalytics(draft?: Step10Data, t: (english: string, farsi: string) => string = (english) => english, from?: string, through = todayIso(), mode: ReportPeriodMode = "range"): Step10AnalyticsData {
-  const offsets = Array.from({ length: 180 }, (_, index) => 179 - index).filter((offset) => offset % 6 !== 3);
-  const records: Step10AnalyticsRecord[] = offsets.map((offset, entryIndex) => {
-    const states = Object.fromEntries(step10Questions.map((principle, principleIndex) => {
-      const seed = entryIndex + principleIndex * 2;
-      if (seed % 17 === 0) return [principle.id, "na"];
-      if (principleIndex < 4) return [principle.id, seed % 7 === 0 ? "attention" : "practiced"];
-      if (principleIndex >= 6 && principleIndex <= 9) return [principle.id, seed % 3 === 0 ? "practiced" : "attention"];
-      return [principle.id, seed % 5 < 3 ? "practiced" : "attention"];
-    }));
-    const date = dateBefore(todayIso(), offset);
-    const reflection = entryIndex % 5 === 0;
-    return { date, payload: {
-      questionSetVersion: step10QuestionSetVersion,
-      states,
-      ...(reflection ? {
-        attentionNotes: {
-          ...(states.patience === "attention" ? { patience: t("I became impatient when plans changed.", "وقتی برنامه‌ها تغییر کرد بی‌صبر شدم.") } : {}),
-          ...(states.acceptance === "attention" ? { acceptance: t("I worried about an outcome I could not control.", "نگران نتیجه‌ای بودم که در اختیارم نبود.") } : {}),
-        },
-        highlights: t("I paused before answering a difficult message and asked for help when I needed it.", "پیش از پاسخ به یک پیام دشوار مکث کردم و وقتی نیاز داشتم کمک خواستم."),
-        attention: t("I became impatient when plans changed.", "وقتی برنامه‌ها تغییر کرد بی‌صبر شدم."),
-        patternAction: t("I noticed I was trying to control the outcome and took a pause.", "متوجه شدم می‌خواهم نتیجه را کنترل کنم و مکث کردم."),
-        familyContext: t("I listened to a family member and focused on my own response.", "به یکی از اعضای خانواده گوش دادم و بر پاسخ خودم تمرکز کردم."),
-        amends: t("I can acknowledge that my tone was sharp.", "می‌توانم بپذیرم که لحنم تند بود."),
-        tomorrow: t("Pause, breathe, and listen before responding.", "پیش از پاسخ دادن مکث کنم، نفس بکشم و گوش بدهم."),
-        gratitude: t("A clear conversation and a quiet walk.", "یک گفت‌وگوی روشن و یک پیاده‌روی آرام."),
-      } : {}),
-    } };
-  });
-  const sampleRecords = draft && draft.date <= todayIso()
-    ? [...records.filter((record) => record.date !== draft.date), { date: draft.date, payload: draft }]
-    : records;
-  return from ? calculateStep10PeriodAnalytics(sampleRecords, { from, through, mode }) : calculateStep10Analytics(sampleRecords, through);
-}
-
-export function Step10Analytics({ demo = false, selectedDay, onOpenDate, refreshKey = 0, onOpenStep10, reportInventory, reportPeriod, onReportPeriodChange, onExportChart, onExportPattern, onOpenExport }: Step10AnalyticsProps) {
+export function Step10Analytics({ demo = false, recentPeriod, selectedDay, onOpenDate, refreshKey = 0, onOpenStep10, reportInventory, reportPeriod, onReportPeriodChange, onExportChart, onExportPattern, onOpenExport }: Step10AnalyticsProps) {
+  const today = useJournalToday();
   const { language, t } = useLanguage();
   const [shareMessage, setShareMessage] = React.useState("");
   const [chartOpen, setChartOpen] = React.useState(false);
-  const anchorDay = selectedDay ?? reportInventory?.date ?? todayIso();
+  const anchorDay = selectedDay ?? reportInventory?.date ?? today;
   const [localReportPeriod, setLocalReportPeriod] = React.useState<ReportPeriod>(() => ({ ...defaultReportPeriod(anchorDay), mode: "month" }));
   const period = reportPeriod ?? localReportPeriod;
   const setPeriod = onReportPeriodChange ?? setLocalReportPeriod;
   const choosePeriod = (next: ReportPeriod) => { setPeriod(next); setShareMessage(""); };
-  const bounds = reportBounds(period, anchorDay);
+  const bounds = reportBounds(period, anchorDay, today);
   const scoped = useReportAnalytics(bounds, !demo && Boolean(bounds), refreshKey);
   const reportAnalytics = React.useMemo(() => demo && bounds ? createDemoAnalytics(reportInventory ?? undefined, t, bounds.from, bounds.through, bounds.mode) : scoped.analytics, [demo, reportInventory, t, bounds?.from, bounds?.through, bounds?.mode, scoped.analytics]);
   const analytics = reportAnalytics;
@@ -136,6 +98,7 @@ export function Step10Analytics({ demo = false, selectedDay, onOpenDate, refresh
     }
   }
 
+  const recent = recentPeriod ?? { mode: "range" as const, from: dateBefore(today,29), through: today };
   const controls = <ReportPeriodPicker period={period} onChange={choosePeriod} selectedDay={anchorDay} id="analytics-report-period" />;
   if (!bounds || loading || error || !analytics) return <section className="analytics-shell analytics-empty" data-inventory="analytics">
     <h2>{t("Step 10 analytics", "تحلیل گام ۱۰")}</h2>{controls}
@@ -160,7 +123,16 @@ export function Step10Analytics({ demo = false, selectedDay, onOpenDate, refresh
           <p>{t("Every summary below follows the selected dates and saved inventories only.", "همه خلاصه‌های زیر فقط از تاریخ‌های انتخاب‌شده و ترازنامه‌های ذخیره‌شده استفاده می‌کنند.")}</p>
         </div>
         <div className="analytics-header-actions">
-          {controls}<button type="button" className="button button-outline button-small" onClick={() => choosePeriod({ mode: "range", from: dateBefore(todayIso(), 29), through: todayIso() })}>{t("Last 30 days", "۳۰ روز گذشته")}</button>{demo && <span className="analytics-sample-badge">{t("Sample data", "داده نمونه")}</span>}
+          <details className="period-options">
+            <summary>{period.mode === "range" && period.from === recent.from && period.through === recent.through
+              ? t("Last 30 saved days","۳۰ روز ذخیره‌شده اخیر") : t("Analytics period", "بازه تحلیل")}
+              <small>{formatDisplayDate(bounds.from,language)} – {formatDisplayDate(bounds.through,language)}</small>
+            </summary>
+            {controls}
+          <button type="button" className="button button-outline button-small" aria-pressed={period.mode === "range" && period.from === recent.from && period.through === recent.through} onClick={() => choosePeriod(recent)}>{t("Last 30 saved days","۳۰ روز ذخیره‌شده اخیر")}</button>
+          <button type="button" className="button button-outline button-small" onClick={() => choosePeriod({ mode: "range", from: dateBefore(today, 29), through: today })}>{t("Last 30 days", "۳۰ روز گذشته")}</button>
+          </details>
+          {demo && <span className="analytics-sample-badge">{t("Sample data", "داده نمونه")}</span>}
           {onOpenExport ? (
             analytics.totalEntries > 0 && <div className="analytics-share-actions">
               <button className="button button-primary" type="button" onClick={onOpenExport}><Share2 size={16} />{t("Share and export", "اشتراک و خروجی")}</button>
@@ -191,10 +163,9 @@ export function Step10Analytics({ demo = false, selectedDay, onOpenDate, refresh
         </div>
       </header>
 
-      {bounds && reportAnalytics && <div className="analytics-report-preview">
-        <details className="step10-report-preview" open={chartOpen} onToggle={(event) => setChartOpen(event.currentTarget.open)}><summary>{t("Preview inventory chart", "پیش‌نمایش نمودار ترازنامه")}</summary><Step10ReportChart analytics={reportAnalytics} bounds={bounds} /></details>
-      </div>}
-
+      <Step10HeroChart key={`hero:${bounds.from}:${bounds.through}`} analytics={analytics} bounds={bounds} />
+      <Step10HowWeCount />
+      <Step10PatternVisual key={`patterns:${bounds.from}:${bounds.through}`} analytics={analytics} bounds={bounds} onOpenDate={onOpenDate} onExportPattern={!onOpenExport && analytics.totalEntries ? onExportPattern : undefined} />
       <div className="analytics-kpis">
         <article>
           <span><Target size={18} />{t("Practiced share", "سهم تمرین‌شده")}</span>
@@ -209,7 +180,7 @@ export function Step10Analytics({ demo = false, selectedDay, onOpenDate, refresh
           <small>{t("in selected period", "در بازه انتخاب‌شده")} · {fillTemplate(t("{count} days with writing", "{count} روز دارای نوشته"), { count: writingDays })}</small>
         </article>
         <article>
-          <span><Flame size={18} />{t("Current streak", "رشته فعلی")}</span>
+          <span><Flame size={18} />{t("Streak at period end", "روزهای متوالی در پایان بازه")}</span>
           <strong>{analytics.currentStreak} <small>{t("days", "روز")}</small></strong>
           <small>{fillTemplate(t("Longest in this period: {count} days in a row", "طولانی‌ترین در این بازه: {count} روز پشت سر هم"), { count: analytics.longestStreak })}</small>
         </article>
@@ -220,11 +191,16 @@ export function Step10Analytics({ demo = false, selectedDay, onOpenDate, refresh
         </article>
       </div>
 
+      <PracticeComparisons days={analytics.days} />
+      <details className="audit-disclosure"><summary>{t("This period at a glance", "مروری بر این بازه")}</summary>
       <Step10TrendInsights analytics={analytics} />
-      <Step10HeroChart key={`hero:${bounds.from}:${bounds.through}`} analytics={analytics} bounds={bounds} />
       <Step10WhatChanged analytics={analytics} />
       <Step10PeriodComparison analytics={analytics} bounds={bounds} />
-      <Step10PatternVisual key={`patterns:${bounds.from}:${bounds.through}`} analytics={analytics} bounds={bounds} onOpenDate={onOpenDate} onExportPattern={analytics.totalEntries ? onExportPattern : undefined} />
+      </details>
+      {bounds && reportAnalytics && <div className="analytics-report-preview">
+        <details className="step10-report-preview" open={chartOpen} onToggle={(event) => setChartOpen(event.currentTarget.open)}><summary>{t("Preview inventory chart", "پیش‌نمایش نمودار ترازنامه")}</summary><Step10ReportChart analytics={reportAnalytics} bounds={bounds} /></details>
+      </div>}
+
       {demo && analytics.totalEntries > 0 && <Step10PatternSummary analytics={analytics} bounds={bounds} view="map" demo />}
       {!analytics.totalEntries && <p className="analytics-data-note">{t("No saved Step 10 inventories in this period.", "هیچ ترازنامه ذخیره‌شده گام ۱۰ در این بازه وجود ندارد.")}</p>}
 
@@ -237,12 +213,7 @@ export function Step10Analytics({ demo = false, selectedDay, onOpenDate, refresh
 
       <Step10PatternSummary key={`summary:${bounds.from}:${bounds.through}`} analytics={analytics} bounds={bounds} demo={demo} />
 
-      <aside className="analytics-sponsor-note">
-        <UsersRound size={23} aria-hidden="true" />
-        <div><h3>{t("Review this with your sponsor", "این گزارش را با حامی مرور کنید")}</h3><p>{sponsorGuidance(t)}</p></div>
-      </aside>
-
-
+      <details className="audit-disclosure"><summary>{t("Practice by area", "تمرین بر اساس حوزه")} · {t("Activity over time", "فعالیت در طول زمان")}</summary>
       <div className="analytics-detail-grid">
         <article className="analytics-panel">
           <div className="analytics-panel-heading">
@@ -282,7 +253,7 @@ export function Step10Analytics({ demo = false, selectedDay, onOpenDate, refresh
         </article>
       </div>
 
-      <Step10HowWeCount />
+      </details>
 
       <footer className="analytics-privacy-note">
         <ShieldCheck size={20} />

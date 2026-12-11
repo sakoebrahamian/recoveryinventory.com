@@ -1,11 +1,12 @@
 "use client";
 
+import { useJournalToday } from "./journal-today";
+
 import { localizedText } from "@/lib/localization";
 
 import * as React from "react";
-import { BarChart3, BookOpenText, Copy, FileDown, MoreHorizontal, RotateCcw, Save, Share2 } from "lucide-react";
+import { BookOpenText, Copy, FileDown, RotateCcw, Save, Share2 } from "lucide-react";
 import {
-  formatDisplayDate,
   principleCategories,
   principleQuestion,
   questionPrincipleName,
@@ -22,10 +23,11 @@ import { defaultReportPeriod, reportBounds, type ReportPeriod } from "@/lib/step
 import { step10PracticeGuidance } from "@/lib/recovery-guidance";
 import { reflectionText } from "@/lib/reflection-copy";
 import { useLanguage } from "./language-provider";
+import { JournalCalendar } from "./journal-calendar";
 import { MorningIntention } from "./reflection-journal";
 import { ReportPeriodPicker } from "./report-period-picker";
 import { Step10ReportChart } from "./step10-report-chart";
-import { createDemoAnalytics } from "./step10-analytics";
+import { createDemoAnalytics } from "./demo-analytics";
 import { useReportAnalytics } from "./use-report-analytics";
 
 type Step10Data = {
@@ -45,6 +47,11 @@ type Step10Data = {
 
 type Step10InventoryProps = {
   demo?: boolean;
+  startQuick?: boolean;
+  draftScope?: string;
+  readOnly?: boolean;
+  onModeChange?: (mode: "quick" | "full") => void;
+  drafts?: Map<string, Step10Data>;
   initialData?: Partial<Step10Data>;
   onSave?: (data: Step10Data) => Promise<void> | void;
   onExport?: () => void;
@@ -112,14 +119,18 @@ function readStep10Draft(key: string, date: string): Step10Data | null {
   }
 }
 
-export function Step10Inventory({ demo = false, initialData, onSave, onExport, onExportChart, onExportPattern, onOpenLearning, onChange, onDirtyChange, reportPeriod, onReportPeriodChange, refreshKey = 0, onOpenMorning }: Step10InventoryProps) {
+export function Step10Inventory({ demo = false, startQuick, draftScope, drafts, readOnly, onModeChange, initialData, onSave, onExport, onExportChart, onExportPattern, onOpenLearning, onChange, onDirtyChange, reportPeriod, onReportPeriodChange, refreshKey = 0, onOpenMorning }: Step10InventoryProps) {
   const { language, t } = useLanguage();
-  const [mode, setMode] = React.useState<"quick" | "full">("full");
+  const [mode, changeMode] = React.useState<"quick" | "full">(startQuick ? "quick" : "full");
+  const setMode = React.useCallback((value: "quick" | "full") => {
+    changeMode(value);
+    onModeChange?.(value);
+  }, [onModeChange]);
   React.useEffect(() => {
     if (!demo || new URLSearchParams(window.location.search).get("mode") !== "quick") return;
     const timer = window.setTimeout(() => setMode("quick"), 0);
     return () => window.clearTimeout(timer);
-  }, [demo]);
+  }, [demo, setMode]);
   const [baseline] = React.useState<Step10Data>(() => {
     const sample = demo ? createDemoStep10Data(t) : null;
     return {
@@ -137,25 +148,24 @@ export function Step10Inventory({ demo = false, initialData, onSave, onExport, o
       gratitude: initialData?.gratitude ?? sample?.gratitude ?? "",
     };
   });
-  const draftKey = `ri-step10-draft:${baseline.date}`;
-  const [data, setData] = React.useState<Step10Data>(() => (!demo && onSave ? readStep10Draft(draftKey, baseline.date) : null) ?? baseline);
+  const draftKey = `ri-step10-draft:${draftScope}:${baseline.date}`;
+  const [data, setData] = React.useState<Step10Data>(() => (!demo && onSave ? drafts?.get(draftKey) ?? (readOnly ? null : readStep10Draft(draftKey, baseline.date)) : null) ?? baseline);
   const [restoredDraft, setRestoredDraft] = React.useState(() => data !== baseline);
   const [message, setMessage] = React.useState("");
   const [savedSnapshot, setSavedSnapshot] = React.useState(() => JSON.stringify(baseline));
   const dirty = JSON.stringify(data) !== savedSnapshot;
   const [saving, setSaving] = React.useState(false);
   const [mobileActionsOpen, setMobileActionsOpen] = React.useState(false);
-  const [chartOpen, setChartOpen] = React.useState(true);
+  const [chartOpen, setChartOpen] = React.useState(false);
   const [editing, setEditing] = React.useState(false);
   const [localReportPeriod, setLocalReportPeriod] = React.useState<ReportPeriod>(() => defaultReportPeriod(initialData?.date ?? todayIso()));
   const floatingActionsRef = React.useRef<HTMLDivElement>(null);
   const mobileActionsButtonRef = React.useRef<HTMLButtonElement>(null);
   const mobileMenuRef = React.useRef<HTMLDivElement>(null);
-  const chartRef = React.useRef<HTMLDetailsElement>(null);
   const period = reportPeriod ?? localReportPeriod;
   const setPeriod = onReportPeriodChange ?? setLocalReportPeriod;
-  const choosePeriod = (next: ReportPeriod) => { setPeriod(next); setChartOpen(true); };
-  const bounds = reportBounds(period, data.date);
+  const choosePeriod = (next: ReportPeriod) => { setPeriod(next); setChartOpen(false); };
+  const bounds = reportBounds(period, data.date, useJournalToday());
   const draftDay = period.mode === "day" || (period.mode === "today" && data.date === bounds?.from);
   const rangeReport = useReportAnalytics(bounds, !demo && !draftDay, refreshKey);
   const reportAnalytics = bounds
@@ -168,15 +178,15 @@ export function Step10Inventory({ demo = false, initialData, onSave, onExport, o
   React.useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
   React.useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
   React.useEffect(() => {
-    if (demo || !onSave) return;
-    const timer = window.setTimeout(() => {
-      try {
-        if (dirty) window.sessionStorage.setItem(draftKey, JSON.stringify(data));
-        else window.sessionStorage.removeItem(draftKey);
-      } catch { /* storage unavailable: the unsaved-changes warning still protects the entry */ }
-    }, 400);
-    return () => window.clearTimeout(timer);
-  }, [data, dirty, draftKey, demo, onSave]);
+    if (demo || !onSave || readOnly) return;
+    // A date or tool may change immediately after the last keystroke.
+    if (dirty) drafts?.set(draftKey, data);
+    else drafts?.delete(draftKey);
+    try {
+      if (dirty) window.sessionStorage.setItem(draftKey, JSON.stringify(data));
+      else window.sessionStorage.removeItem(draftKey);
+    } catch { /* Keep the in-memory draft while this workspace is open. */ }
+  }, [data, dirty, drafts, draftKey, demo, onSave, readOnly]);
 
   React.useEffect(() => {
     if (!mobileActionsOpen) return;
@@ -281,6 +291,8 @@ export function Step10Inventory({ demo = false, initialData, onSave, onExport, o
     setMessage("");
     try {
       await onSave(data);
+      drafts?.delete(draftKey);
+      try { window.sessionStorage.removeItem(draftKey); } catch { /* Storage disabled. */ }
       setSavedSnapshot(JSON.stringify(data));
       setRestoredDraft(false);
       setMessage(t("Inventory saved privately.", "ترازنامه به‌صورت خصوصی ذخیره شد."));
@@ -294,7 +306,7 @@ export function Step10Inventory({ demo = false, initialData, onSave, onExport, o
   function resetInventory() {
     setData({
       questionSetVersion: step10QuestionSetVersion,
-      date: todayIso(),
+      date: baseline.date,
       mood: "steady",
       states: {},
       attentionNotes: {},
@@ -313,12 +325,6 @@ export function Step10Inventory({ demo = false, initialData, onSave, onExport, o
     setData(baseline);
     setRestoredDraft(false);
     try { window.sessionStorage.removeItem(draftKey); } catch { /* nothing stored */ }
-  }
-
-  function viewChart() {
-    setChartOpen(true);
-    setMobileActionsOpen(false);
-    window.requestAnimationFrame(() => chartRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
   function exportInventory() {
@@ -346,24 +352,10 @@ export function Step10Inventory({ demo = false, initialData, onSave, onExport, o
       }}
     >
       <section className="inventory-main">
-        <header className="inventory-header">
-          <div className="inventory-title-block">
-            <span className="step-badge">10</span>
-            <div>
-              <h2>{t("Daily inventory", "ترازنامه روزانه")}</h2>
-              <p>{t("Notice. Own it. Choose the next right action.", "ببینید، بپذیرید و اقدام درست بعدی را انتخاب کنید.")}</p>
-              <p>{step10PracticeGuidance(t)}</p>
-            </div>
-          </div>
-          <input
-            className="date-input"
-            type="date"
-            value={data.date}
-            onChange={(event) => updateField("date", event.target.value)}
-            aria-label={t("Inventory date", "تاریخ ترازنامه")}
-          />
-        </header>
-
+        {demo && <header className="inventory-header">
+          <h2>{t("Daily inventory", "ترازنامه روزانه")}</h2>
+          <JournalCalendar selected={data.date} onSelect={date => updateField("date", date)} />
+        </header>}
         <div className="inventory-content">
           {!demo && onSave && (restoredDraft || dirty) && <p className="step10-draft-status" role="status">
             <span>{restoredDraft ? t("Restored your unsaved draft for this date.", "پیش‌نویس ذخیره‌نشده این تاریخ بازیابی شد.") : t("Unsaved changes are kept in this browser tab until you save.", "تغییرات ذخیره‌نشده تا زمان ذخیره در همین برگه مرورگر نگه داشته می‌شوند.")}</span>
@@ -373,7 +365,7 @@ export function Step10Inventory({ demo = false, initialData, onSave, onExport, o
             <button type="button" className="button button-outline" aria-pressed={mode === "quick"} onClick={() => setMode("quick")}>{reflectionText(language, "quick")}</button>
             <button type="button" className="button button-outline" aria-pressed={mode === "full"} onClick={() => setMode("full")}>{reflectionText(language, "full")}</button>
           </div>
-          {onOpenMorning && <MorningIntention date={data.date} onOpen={() => onOpenMorning(data.date)} />}
+          <fieldset disabled={readOnly || saving} className="journal-fields">
           {mode === "quick" ? (
             <section className="ri-quick-check-in">
               {([
@@ -386,26 +378,18 @@ export function Step10Inventory({ demo = false, initialData, onSave, onExport, o
                   <textarea className="form-textarea" rows={3} dir="auto" value={data[field]} onChange={(event) => updateField(field, event.target.value)} />
                 </label>
               ))}
-              <div className="ri-reflection-actions">
-                <button className="button button-primary" type="button" onClick={saveInventory} disabled={saving}>
-                  <Save size={17} aria-hidden="true" />{saving ? t("Saving…", "در حال ذخیره…") : t("Save inventory", "ذخیره ترازنامه")}
-                </button>
-                {message && <p className="toast-note step10-quick-message" role="status">{message}</p>}
-              </div>
             </section>
           ) : <>
-          <div className="inventory-intro-row">
-            <div>
-              <h3>{t("Reflect on each daily question", "به هر پرسش روزانه فکر کنید")}</h3>
+          <details className="journal-instructions">
+            <summary>{t("Reflect on each daily question", "به هر پرسش روزانه فکر کنید")} · {counts.answered}/{step10Questions.length}</summary>
+            <div className="inventory-intro-row"><div><p>{step10PracticeGuidance(t)}</p>
               <p>{t("39 questions explore 24 principles. Answer each question, including follow-ups, separately with Practiced, Needs attention, or Didn’t come up today. Each shows its principle. There is no score to earn.", "۳۹ پرسش به ۲۴ اصل می‌پردازند. هر پرسش، از جمله پرسش‌های تکمیلی، را جداگانه با «تمرین کردم»، «نیاز به توجه» یا «امروز پیش نیامد» پاسخ دهید. اصل هر پرسش نمایش داده می‌شود. اینجا نمره‌ای در کار نیست.")}</p>
             <p className="inventory-answer-help" id="inventory-na-help">{t("Choose “Didn’t come up today” when you did not encounter this situation or have an opportunity to practice it today.", "وقتی امروز با این موقعیت روبه‌رو نشدید یا فرصتی برای تمرین آن نداشتید، «امروز پیش نیامد» را انتخاب کنید.")}</p></div>
             <div className="inventory-intro-actions">
               {onOpenLearning && <button className="button button-outline button-small" type="button" onClick={onOpenLearning}><BookOpenText size={16} />{t("Learn these principles", "یادگیری این اصول")}</button>}
-              <div className="progress-ring" aria-label={`${counts.answered} ${t("of", "از")} ${step10Questions.length} ${t("answered", "پاسخ داده‌شده")}`}>
-                {counts.answered}/{step10Questions.length}
-              </div>
             </div>
           </div>
+          </details>
 
           {principleCategories.map((category) => (
             <section className="principle-category" key={category.id}>
@@ -497,64 +481,37 @@ export function Step10Inventory({ demo = false, initialData, onSave, onExport, o
             </div>
           </section>
           </>}
+          </fieldset>
+          {onOpenMorning && <MorningIntention date={data.date} onOpen={() => onOpenMorning(data.date)} />}
         </div>
       </section>
 
-      <aside className="inventory-sidebar">
-        <section className="inventory-sidebar-card">
-          <h3>{t("Selected day at a glance", "نگاهی به روز انتخاب‌شده")}</h3>
-          <p>{formatDisplayDate(data.date, language)}</p>
-          <div className="summary-stats">
-            <div className="summary-stat"><strong>{counts.practiced}</strong><span>{t("Practiced", "تمرین‌شده")}</span></div>
-            <div className="summary-stat"><strong>{counts.attention}</strong><span>{t("Needs attention", "نیازمند توجه")}</span></div>
-          </div>
-        </section>
-        <section className="inventory-sidebar-card">
-          <h3>{t("Keep or share", "ذخیره یا اشتراک")}</h3>
+      <div className={`step10-floating-actions${editing ? " is-editing" : ""}${mode === "quick" ? " is-quick" : ""}`} ref={floatingActionsRef}>
+        {message && <p className="step10-floating-message" role="status">{message}</p>}
+        <div className="step10-mobile-menu" id="step10-mobile-menu" ref={mobileMenuRef} hidden={!mobileActionsOpen} role="group" aria-label={t("Inventory actions", "گزینه‌های ترازنامه")}>
+          {mobileActionsOpen && <>
           <p>{t("Nothing leaves this page unless you choose an action.", "هیچ‌چیز بدون انتخاب شما از این صفحه خارج نمی‌شود.")}</p>
           <p>{t("Share and Copy include this full inventory and a chart. Choose Today, the selected day, a week, month, year, or custom range for the chart and analytics.", "اشتراک و کپی، این ترازنامه کامل و نمودار را در بر می‌گیرند. برای نمودار و تحلیل، امروز، روز انتخاب‌شده، هفته، ماه، سال یا بازه دلخواه را انتخاب کنید.")}</p>
           <ReportPeriodPicker period={period} onChange={choosePeriod} selectedDay={data.date} id="step10-report-period" />
           <p>{t("Ask your sponsor or someone with time in recovery to help you understand the patterns and choose the next step together.", "از حامی یا فردی باتجربه در بهبودی بخواهید در فهم الگوها و انتخاب گام بعدی همراه شما باشد.")}</p>
           {!demo && !draftDay && <p>{t("This period counts saved entries only. Save today's changes first if you want them counted.", "این بازه فقط نوشته‌های ذخیره‌شده را می‌شمارد. اگر می‌خواهید تغییرات امروز محاسبه شوند، ابتدا آن‌ها را ذخیره کنید.")}</p>}
           {rangeReport.loading && <p>{t("Preparing analytics for sharing…", "در حال آماده‌سازی تحلیل برای اشتراک…")}</p>}
-          {bounds && reportAnalytics && <details className="step10-report-preview" ref={chartRef} open={chartOpen} onToggle={(event) => setChartOpen(event.currentTarget.open)}><summary>{t("Preview inventory chart", "پیش‌نمایش نمودار ترازنامه")}</summary><Step10ReportChart analytics={reportAnalytics} bounds={bounds} /></details>}
-          <div className="sidebar-actions">
-            {mode === "full" && <button className="button button-primary" type="button" onClick={saveInventory} disabled={saving}>
-              <Save size={17} />{saving ? t("Saving…", "در حال ذخیره…") : t("Save inventory", "ذخیره ترازنامه")}
-            </button>}
-            <button className="button button-outline" type="button" onClick={shareInventory}><Share2 size={17} />{t("Share with sponsor", "اشتراک با حامی")}</button>
-            {onExportPattern && <button className="button button-outline" type="button" onClick={onExportPattern}><Share2 size={17} />{t("Share pattern map", "اشتراک نقشه الگوها")}</button>}
-            {rangeReport.error && <button className="button button-outline" type="button" onClick={rangeReport.retry}><Share2 size={17} />{t("Retry analytics", "تلاش دوباره برای تحلیل")}</button>}
-            <button className="button button-outline" type="button" onClick={copyInventory}><Copy size={17} />{t("Copy full inventory", "کپی ترازنامه کامل")}</button>
-            <button className="button button-outline" type="button" onClick={exportInventory}><FileDown size={17} />{exportLabel}</button>
-            {onExportChart && <button className="button button-outline" type="button" onClick={onExportChart}><FileDown size={17} />{t("Export chart only", "خروجی فقط نمودار")}</button>}
-            <button className="button button-danger" type="button" onClick={resetInventory}><RotateCcw size={17} />{t("Clear this page", "پاک کردن صفحه")}</button>
-          </div>
-        </section>
-      </aside>
-
-      <div className={`step10-floating-actions${editing ? " is-editing" : ""}${mode === "quick" ? " is-quick" : ""}`} ref={floatingActionsRef}>
-        {message && <p className="step10-floating-message" role="status">{message}</p>}
-        <div className="step10-mobile-menu" id="step10-mobile-menu" ref={mobileMenuRef} hidden={!mobileActionsOpen} role="group" aria-label={t("Inventory actions", "گزینه‌های ترازنامه")}>
-          <ReportPeriodPicker period={period} onChange={choosePeriod} selectedDay={data.date} id="step10-report-period-mobile" />
-          <button className="button button-outline" type="button" onClick={viewChart}><BarChart3 size={17} />{t("View inventory chart", "مشاهده نمودار ترازنامه")}</button>
+          {mode === "full" && bounds && reportAnalytics && <details className="step10-report-preview" open={chartOpen} onToggle={(event) => setChartOpen(event.currentTarget.open)}><summary>{t("Preview inventory chart", "پیش‌نمایش نمودار ترازنامه")}</summary>{chartOpen && <Step10ReportChart analytics={reportAnalytics} bounds={bounds} />}</details>}
+          </>}
           <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); void shareInventory(); }}><Share2 size={17} />{t("Share with sponsor", "اشتراک با حامی")}</button>
           {onExportPattern && <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); onExportPattern(); }}><Share2 size={17} />{t("Share pattern map", "اشتراک نقشه الگوها")}</button>}
           {rangeReport.error && <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); rangeReport.retry(); }}><Share2 size={17} />{t("Retry analytics", "تلاش دوباره برای تحلیل")}</button>}
           <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); void copyInventory(); }}><Copy size={17} />{t("Copy full inventory", "کپی ترازنامه کامل")}</button>
           <button className="button button-outline" type="button" onClick={exportInventory}><FileDown size={17} />{exportLabel}</button>
           {onExportChart && <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); onExportChart(); }}><FileDown size={17} />{t("Export chart only", "خروجی فقط نمودار")}</button>}
-          <button className="button button-danger" type="button" onClick={() => { setMobileActionsOpen(false); resetInventory(); }}><RotateCcw size={17} />{t("Clear this page", "پاک کردن صفحه")}</button>
+          <button className="button button-danger" type="button" disabled={readOnly || saving} onClick={() => { setMobileActionsOpen(false); resetInventory(); }}><RotateCcw size={17} />{t("Clear this page", "پاک کردن صفحه")}</button>
         </div>
         <div className="step10-floating-bar">
-          <button className="button button-primary step10-floating-save" type="button" onClick={() => { setMobileActionsOpen(false); void saveInventory(); }} disabled={saving}>
+          {!readOnly && <button className="button button-primary step10-floating-save" type="button" onClick={() => { setMobileActionsOpen(false); void saveInventory(); }} disabled={saving}>
             <Save size={17} />{saving ? t("Saving…", "در حال ذخیره…") : t("Save inventory", "ذخیره ترازنامه")}
-          </button>
-          <button className="button button-outline step10-desktop-export" type="button" onClick={exportInventory}>
-            <FileDown size={17} />{exportLabel}
-          </button>
+          </button>}
           <button className="button button-outline step10-mobile-more" type="button" ref={mobileActionsButtonRef} aria-controls="step10-mobile-menu" aria-expanded={mobileActionsOpen} onClick={() => setMobileActionsOpen((open) => !open)}>
-            <MoreHorizontal size={18} />{t("More actions", "گزینه‌های بیشتر")}
+            <Share2 size={17} />{t("Share and export", "اشتراک و خروجی")}
           </button>
         </div>
       </div>

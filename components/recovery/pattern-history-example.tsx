@@ -1,14 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { dateTimeFormat, languageLocale } from "@/lib/languages";
-import { step10QuestionSetVersion, type PrincipleState } from "@/lib/inventory";
+import { dateTimeFormat, isRtlLanguage, languageLocale } from "@/lib/languages";
+import { principles, todayIso, step10QuestionSetVersion } from "@/lib/inventory";
 import { calculateStep10PeriodAnalytics } from "@/lib/step10-analytics";
 import { reflectionEntries } from "@/lib/step10-detail";
 import { formatStep10FocusedReport } from "@/lib/step10-report";
 import { reflectionText } from "@/lib/reflection-copy";
 import type { ReportBounds } from "@/lib/step10-report-period";
 import { useLanguage } from "./language-provider";
+import { createDemoAnalytics, dateBefore } from "./demo-analytics";
+import { dailyPracticeSeries } from "@/lib/step10-visuals";
+import { buildStep10Patterns, practiceTint } from "@/lib/step10-patterns";
+import { localizedText } from "@/lib/localization";
 import { MemberTestimonial } from "./member-testimonials";
 
 const week = [
@@ -25,12 +29,15 @@ const bounds: ReportBounds = { mode: "week", from: week[0].date, through: week[6
 export function PatternHistoryExample() {
   const { language, t } = useLanguage();
   const [selected, setSelected] = useState<string[]>([]);
-  const weekdays = dateTimeFormat(languageLocale(language, true), { weekday: "short", timeZone: "UTC" });
-  const status: Record<PrincipleState, string> = {
-    practiced: t("Practiced", "تمرین کردم"),
-    attention: t("Needs attention", "نیاز به توجه"),
-    na: t("Didn’t come up today", "امروز پیش نیامد"),
-  };
+  const through = todayIso();
+  const period = { mode: "range" as const, from:dateBefore(through,29), through };
+  const sample = createDemoAnalytics(undefined,t,period.from,period.through);
+  const points = dailyPracticeSeries(sample.days,period);
+  const patterns = buildStep10Patterns(sample,period);
+  const axis = dateTimeFormat(languageLocale(language),{day:"numeric",month:"short", timeZone:"UTC"});
+  const x = (index: number) => 10 + (isRtlLanguage(language) ? 29-index : index)*18;
+  const y = (rate: number) => 154 - rate * 1.44;
+  const average = points.flatMap((point,index)=>point.average == null ? [] : [x(index)+","+y(point.average)]).join(" ");
   const analytics = calculateStep10PeriodAnalytics(week.map(({ date, state }) => ({
     date,
     payload: {
@@ -46,24 +53,29 @@ export function PatternHistoryExample() {
   return (
     <section className="ri-section pattern-history-example" aria-labelledby="pattern-history-title">
       <div className="ri-section-heading">
-        <h2 id="pattern-history-title">{reflectionText(language, "weekTitle")}</h2>
-        <p>{reflectionText(language, "weekSummary")}</p>
+        <h2 id="pattern-history-title">{t("Step 10 analytics","تحلیل گام ۱۰")}</h2>
+        <p>{t("Sample data","داده‌های نمونه")} · {t("Last 30 saved days","۳۰ روز ذخیره‌شده اخیر")}</p>
       </div>
       <div className="pattern-history-layout">
         <div className="pattern-history-panel">
-          <h3>{reflectionText(language, "weekCaption")}</h3>
-          <ol className="ri-sample-week">
-            {week.map(({ date, state }) => (
-              <li key={date} className={"ri-sample-day is-" + state}>
-                <strong>{weekdays.format(new Date(date + "T12:00:00Z"))}</strong>
-                <span>{status[state]}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="ri-sample-action">“{reflectionText(language, "weekAction")}”</p>
+          <h3>{t("Practiced share over time","سهم تمرین در طول زمان")}</h3>
+          <div className="mini-trend">
+            <strong>{sample.practiceRate}%</strong>
+            <span>{t("Practiced share","سهم تمرین")} · {t("7-day average","میانگین ۷ روزه")}</span>
+            <svg role="img" viewBox="0 0 542 164" aria-label={t("Practiced share over time","سهم تمرین در طول زمان")}>
+              {[0,25,50,75,100].map(value=><line key={value} x1="8" x2="534" y1={y(value)} y2={y(value)} stroke="currentColor" opacity=".14"/>)}
+              {points.map((point,i)=>point.rate!=null && <circle key={point.date} cx={x(i)} cy={y(point.rate)} r="4" fill="currentColor"><title>{axis.format(new Date(point.date+"T12:00Z"))} · {point.rate}%</title></circle>)}
+              <polyline points={average} stroke="var(--theme-accent,#ae5535)" strokeWidth="4" fill="none" strokeLinejoin="round" strokeLinecap="round"/>
+            </svg>
+            <div>{[period.from,through].map(date=><time dateTime={date} key={date}>{axis.format(new Date(date+"T12:00Z"))}</time>)}</div>
+          </div>
+          <div className="mini-heat">{patterns.rows.slice(0,4).map((row,i)=><div key={row.id}>
+            <span>{localizedText(principles[i], language)}</span>
+            <div>{row.cells.map(cell=><i key={cell.from} title={cell.from+" · "+(cell.rate==null?"—":cell.rate+"%")} style={{background:cell.rate == null ? "#aa99cb" : practiceTint(cell.rate)}} />)}</div>
+          </div>)}</div>
           <details className="ri-sponsor-example">
             <summary>{reflectionText(language, "previewSponsor")}</summary>
-            <p>{reflectionText(language, "chooseSample")}</p>
+            <p>{reflectionText(language, "weekCaption")} · {reflectionText(language, "chooseSample")}</p>
             <div className="ri-sponsor-samples">
               {notes.map((note) => (
                 <label key={note.id}>

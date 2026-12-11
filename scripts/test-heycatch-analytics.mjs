@@ -14,7 +14,7 @@ try {
     const url = new URL(page.url);
     assert.equal(!!policy.marketingPath(url.pathname), !excludedSitemapPaths.has(url.pathname), url.pathname);
   }
-  const excluded = ["/app", "/app/inbox", "/app/site-analytics", "/app/anything", "/join", "/recover", ...excludedSitemapPaths, "/contact/reply", "/contact/updates", "/api/contact", "/api/contact/reply", "/api/contact/inbox", "/api/contact/updates", "/api/account/me", "/api/inventories", "/fr/app", "/fr/join", "/unknown", "/about%2f..%2fapp", "/about?token=secret", "/about\\app", "/el/unknown"];
+  const excluded = ["/subscribe", "/fa/pricing", "/app", "/app/inbox", "/app/site-analytics", "/app/anything", "/join", "/recover", ...excludedSitemapPaths, "/contact/reply", "/contact/updates", "/api/contact", "/api/contact/reply", "/api/contact/inbox", "/api/contact/updates", "/api/account/me", "/api/inventories", "/fr/app", "/fr/join", "/unknown", "/about%2f..%2fapp", "/about?token=secret", "/about\\app", "/el/unknown"];
   for (const pathname of excluded) assert.equal(policy.marketingPath(pathname), null, pathname);
   assert.equal(policy.marketingChoice("yes"), null);
   assert.equal(policy.readMarketingChoice({ getItem() { throw new Error("Storage blocked"); } }), null);

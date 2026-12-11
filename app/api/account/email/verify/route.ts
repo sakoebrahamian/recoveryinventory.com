@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { createSession, getAccount, jsonError, signupTermsAcceptance } from "@/lib/auth";
+import { createSession, getAccount, jsonError, signupCalendar, signupTermsAcceptance } from "@/lib/auth";
 import { hashEmailCode, type EmailPurpose } from "@/lib/email-auth";
 import { supportedLanguage } from "@/lib/languages";
 import { randomToken, sha256 } from "@/lib/server-crypto";
@@ -20,7 +20,7 @@ type ChallengeRow = {
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json() as { challengeId?: unknown; code?: unknown; acceptedTermsVersion?: unknown; language?: unknown; ageConfirmed?: unknown };
+    const body = await request.json() as { challengeId?: unknown; code?: unknown; acceptedTermsVersion?: unknown; language?: unknown; timeZone?: unknown; ageConfirmed?: unknown };
     const challengeId = typeof body.challengeId === "string" ? body.challengeId.trim() : "";
     const code = typeof body.code === "string" ? body.code.replace(/\D/g, "") : "";
     if (!challengeId || !/^\d{6}$/.test(code)) {
@@ -95,6 +95,7 @@ export async function POST(request: Request) {
           `INSERT INTO email_accounts (user_id, email, verified_at, created_at, updated_at)
            VALUES (?, ?, ?, ?, ?)`,
         ).bind(userId, challenge.email, now, now, now),
+        signupCalendar(userId, body.timeZone),
         signupTermsAcceptance(userId, signupLanguage, now),
       ]);
       const session = await createSession(userId);

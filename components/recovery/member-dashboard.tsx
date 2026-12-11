@@ -1,11 +1,11 @@
 "use client";
 
-import { dateTimeFormat } from "@/lib/languages";
+import { JournalToday } from "./journal-today";
 
 import { languageLocale, localizedPath } from "@/lib/languages";
 
 import * as React from "react";
-import { BarChart3, BookOpenText, CalendarDays, ChevronLeft, ChevronRight, CircleDollarSign, FileDown, LockKeyhole, RefreshCw, Save, ShieldCheck, UserRound, X } from "lucide-react";
+import { BarChart3, BookOpenText, CircleDollarSign, LockKeyhole, RefreshCw, ShieldCheck, UserRound, X } from "lucide-react";
 import { AddEmailAccess } from "./add-email-access";
 import { AnnualRenewalNoticeCard } from "./annual-renewal-notice";
 import { PasswordAccess } from "./password-access";
@@ -14,14 +14,15 @@ import { ThemePicker } from "./theme-picker";
 import { BrandMark } from "./brand-mark";
 import { MemberHeader } from "./member-header";
 import { SiteFooter } from "./site-footer";
-import { InventoryExport, type InventoryExportHandle, type InventoryRecord } from "./inventory-export";
+import type { InventoryExportHandle, InventoryRecord } from "./inventory-export";
 import { LanguageToggle, useLanguage } from "./language-provider";
 import { Step10Inventory, type Step10Data } from "./step10-inventory";
-import { Step10Analytics } from "./step10-analytics";
-import { Step4Workspace } from "./step4-workspace";
-import { RecoveryLearningCenter } from "./recovery-learning-center";
+const Step10Analytics = React.lazy(() => import("./step10-analytics").then(m => ({default:m.Step10Analytics})));
+const Step4Workspace = React.lazy(() => import("./step4-workspace").then(m => ({default:m.Step4Workspace})));
+const RecoveryLearningCenter = React.lazy(() => import("./recovery-learning-center").then(m => ({default:m.RecoveryLearningCenter})));
 import { formatDisplayDate, todayIso } from "@/lib/inventory";
-import { fillTemplate, payloadPracticeRate, tintLevel } from "@/lib/step10-visuals";
+import { JournalCalendar } from "./journal-calendar";
+import { payloadPracticeRate } from "@/lib/step10-visuals";
 import { defaultReportPeriod, type ReportPeriod } from "@/lib/step10-report-period";
 import { recordSiteAction } from "@/lib/site-analytics";
 import { subscriptionGuidance } from "@/lib/recovery-guidance";
@@ -34,7 +35,17 @@ import { ReflectionJournal } from "./reflection-journal";
 import { reflectionLabels, reflectionText } from "@/lib/reflection-copy";
 import { isReflectionKind, reflectionKinds, reflectionSlugs, type ReflectionKind } from "@/lib/reflection-journals";
 
+const Step4Preview = React.lazy(() => import("./step4-inventory").then(m => ({default:m.Step4Inventory})));
+const InventoryExport = React.lazy(() => import("./inventory-export").then(m => ({default:m.InventoryExport})));
+
 type AccountView = {
+  trialStart: string;
+  trialToday: string;
+  trialLast: string;
+  trialZone: string;
+  draftScope: string;
+  recentFirst: string | null;
+  recentLast: string | null;
   alias: string;
   email: string | null;
   hasEmailLogin: boolean;
@@ -57,11 +68,6 @@ type MemberTool = "step10" | "step4" | "analytics" | "learning" | "account" | Re
 
 const trialNoticeKey = "ri-trial-notice-hidden";
 
-function dateForYear(year: number): string {
-  const today = todayIso();
-  return Number(today.slice(0, 4)) === year ? today : `${String(year).padStart(4, "0")}-01-01`;
-}
-
 export function MemberDashboard() {
   const { language, t } = useLanguage();
   const translation = React.useRef(t);
@@ -70,7 +76,9 @@ export function MemberDashboard() {
   const [account, setAccount] = React.useState<AccountView | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [year, setYear] = React.useState(currentYear);
-  const [yearDraft, setYearDraft] = React.useState(String(currentYear));
+  const [mode, setMode] = React.useState<"quick" | "full" | null>(null);
+  const [drafts] = React.useState(() => new Map<string, Step10Data>());
+  const [saving, setSaving] = React.useState(false);
   const [selectedDate, setSelectedDate] = React.useState(todayIso());
   const [records, setRecords] = React.useState<InventoryRecord[]>([]);
   const [recordsLoading, setRecordsLoading] = React.useState(true);
@@ -81,13 +89,7 @@ export function MemberDashboard() {
   const [reflectionDate, setReflectionDate] = React.useState(todayIso);
   const [analyticsVersion, setAnalyticsVersion] = React.useState(0);
   const [reportPeriod, setReportPeriod] = React.useState(() => defaultReportPeriod(todayIso()));
-  // Analytics keeps its own period so it opens on the last 30 days, while Step 10 sharing keeps the selected day.
-  const [analyticsPeriod, setAnalyticsPeriod] = React.useState<ReportPeriod>(() => {
-    const through = todayIso();
-    const from = new Date(`${through}T12:00:00Z`);
-    from.setUTCDate(from.getUTCDate() - 29);
-    return { mode: "range", from: from.toISOString().slice(0, 10), through };
-  });
+  const [customPeriod, setAnalyticsPeriod] = React.useState<ReportPeriod | null>(null);
   const [message, setMessage] = React.useState("");
   const [billingBusy, setBillingBusy] = React.useState(false);
   const [billingRecovery, setBillingRecovery] = React.useState(false);
@@ -121,12 +123,26 @@ export function MemberDashboard() {
     return () => window.clearTimeout(timer);
   }, []);
   const exportRef = React.useRef<InventoryExportHandle>(null);
+  const [exportOptions, setExportOptions] = React.useState<Parameters<InventoryExportHandle["open"]>[0] | null>(null);
+  const opened = React.useRef(false);
+  const openExport = (options: NonNullable<typeof exportOptions>) => {
+    if (exportRef.current) exportRef.current.open(options);
+    else setExportOptions(options);
+  };
+  const attachExport = React.useCallback((handle: InventoryExportHandle | null) => {
+    exportRef.current = handle;
+    if (handle && exportOptions && !opened.current) {
+      opened.current = true;
+      handle.open(exportOptions);
+    }
+  }, [exportOptions]);
   const toolPanelRef = React.useRef<HTMLElement>(null);
   const activationRecordedRef = React.useRef(false);
   const inventoriesLoadId = React.useRef(0);
 
+  const initialized = React.useRef(false);
   const loadAccount = React.useCallback(async () => {
-    const response = await fetch("/api/account/me", { cache: "no-store" });
+    const response = await fetch("/api/account/me?today=" + todayIso(), { cache: "no-store" });
     if (response.status === 401) {
       setAccount(null);
       setLoading(false);
@@ -134,10 +150,35 @@ export function MemberDashboard() {
     }
     const result = await response.json() as AccountView & { error?: string };
     if (!response.ok) throw new Error(translation.current(result.error || "Could not open your account.", "حساب باز نشد."));
+    if (!initialized.current) {
+      initialized.current = true;
+      const day = result.membershipActive ? todayIso() : result.trialToday;
+      setSelectedDate(day);
+      setYear(Number(day.slice(0, 4)));
+      setReportPeriod(defaultReportPeriod(day));
+    }
     setAccount(result);
     setLoading(false);
     return result;
   }, []);
+
+  React.useEffect(() => {
+    if (!account?.freeWeekActive) return;
+    const formatter = new Intl.DateTimeFormat("sv-SE", { timeZone: account.trialZone });
+    const checkDate = () => {
+      if (formatter.format(new Date()) !== account.trialToday) void loadAccount().catch(() => null);
+    };
+    const timer = window.setInterval(checkDate, 60_000);
+    const expiry = account.freeWeekEndsAt && account.freeWeekEndsAt * 1000 - Date.now();
+    const timeout = expiry && expiry > 0 && expiry < 86400000
+      ? window.setTimeout(checkDate, expiry + 100) : undefined;
+    window.addEventListener("focus", checkDate);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(timeout);
+      window.removeEventListener("focus", checkDate);
+    };
+  }, [account, loadAccount]);
 
   const loadInventories = React.useCallback(async (requestedYear: number) => {
     const loadId = ++inventoriesLoadId.current;
@@ -200,34 +241,21 @@ export function MemberDashboard() {
     }
   }, [loadAccount, loadInventories, year]);
 
-  function confirmDiscardStep10() {
-    if (activeType !== "step10" || !step10Dirty) return true;
-    if (!window.confirm(reflectionText(language, "unsaved"))) return false;
+  function keepDraft() {
+    if (activeType !== "step10" || !step10Dirty) return;
+    setMessage(formatDisplayDate(selectedDate, language) + " · " + t("Unsaved changes are kept in this browser tab until you save.", "تغییرات ذخیره نشده تا هنگام ذخیره در همین برگه مرورگر می‌مانند."));
     setStep10Dirty(false);
-    return true;
   }
 
-  function chooseYear(next: number) {
-    if (!Number.isInteger(next) || next < 1 || next > 9999) return;
-    if (!confirmDiscardStep10()) { setYearDraft(String(year)); return; }
-    setYear(next);
-    setYearDraft(String(next));
-    setSelectedDate(dateForYear(next));
-  }
-
-  function moveMonth(offset: number) {
-    if (!confirmDiscardStep10()) return;
-    const [selectedYear, selectedMonth, selectedDay] = selectedDate.split("-").map(Number);
-    const targetFirst = new Date(Date.UTC(selectedYear, selectedMonth - 1 + offset, 1));
-    const targetYear = targetFirst.getUTCFullYear();
-    const targetMonth = targetFirst.getUTCMonth();
-    const targetLastDay = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
-    const targetDate = `${String(targetYear).padStart(4, "0")}-${String(targetMonth + 1).padStart(2, "0")}-${String(Math.min(selectedDay, targetLastDay)).padStart(2, "0")}`;
-    if (targetYear !== year) {
-      setYear(targetYear);
-      setYearDraft(String(targetYear));
+  function chooseDate(date: string) {
+    if (saving || date === selectedDate) return;
+    keepDraft();
+    const nextYear = Number(date.slice(0, 4));
+    if (nextYear !== year) {
+      setRecordsLoading(true);
+      setYear(nextYear);
     }
-    setSelectedDate(targetDate);
+    setSelectedDate(date);
   }
 
   async function saveInventory(date: string, payload: Step10Data) {
@@ -249,12 +277,18 @@ export function MemberDashboard() {
       }
     }
     const result = await response.json().catch(() => ({})) as { error?: string; code?: string };
-    if (result.code === "free_entry_limit") throw new Error(t("Your free account includes 30 daily entries. Edit a saved date during your 30-day free period, or subscribe for more days.", "حساب رایگان شامل ۳۰ ترازنامه روزانه است. در دوره رایگان ۳۰ روزه، یک تاریخ ذخیره‌شده را ویرایش کنید یا برای روزهای بیشتر اشتراک بگیرید."));
-    if (result.code === "subscription_required") throw new Error(t("Your 30-day free period has ended. Subscribe to save new Step 10 entries; your saved entries remain available to read and export.", "دوره رایگان ۳۰ روزه شما پایان یافته است. برای ذخیره گام ۱۰ جدید، اشتراک انتخاب کنید؛ نوشته‌های ذخیره‌شده برای خواندن و خروجی گرفتن در دسترس می‌مانند."));
+    if (result.code === "outside_trial") {
+      await loadAccount().catch(() => null);
+      throw new Error(t("Choose a date from signup through today.", "تاریخی از روز ثبت‌نام تا امروز انتخاب کنید."));
+    }
+    if (result.code === "subscription_required") {
+      await loadAccount().catch(() => null);
+      throw new Error(t("Your 30-day free period has ended. Subscribe to save new Step 10 entries; your saved entries remain available to read and export.", "دوره رایگان ۳۰ روزه شما پایان یافته است. برای ذخیره گام ۱۰ جدید، اشتراک انتخاب کنید؛ نوشته‌های ذخیره‌شده برای خواندن و خروجی گرفتن در دسترس می‌مانند."));
+    }
     if (!response.ok) throw new Error(translation.current(result.error || "Could not save this inventory.", "این ترازنامه ذخیره نشد."));
     const savedYear = Number(date.slice(0, 4));
     if (savedYear !== year) {
-      chooseYear(savedYear);
+      setYear(savedYear);
     } else {
       setRecords((current) => {
         const existing = current.find((record) => record.type === "step10" && record.date === date);
@@ -308,8 +342,12 @@ export function MemberDashboard() {
 
   function switchTool(next: MemberTool, date = selectedDate) {
     exportRef.current?.close();
+    opened.current = false;
+    setExportOptions(null);
     if (next === activeType) return true;
-    if (!confirmDiscardStep10()) return false;
+    if (saving) return false;
+    keepDraft();
+    if (next === "analytics") setAnalyticsPeriod(null);
     if (activeType === "step4" && step4Dirty && !window.confirm(t("You have unsaved Step 4 changes. Continue without saving them?", "تغییرات ذخیره‌نشده گام چهارم دارید. بدون ذخیره ادامه می‌دهید؟"))) return false;
     if (reflectionDirty && !window.confirm(reflectionText(language, "unsaved"))) return false;
     setStep4Dirty(false);
@@ -331,15 +369,13 @@ export function MemberDashboard() {
     try { window.localStorage.setItem(trialNoticeKey, "1"); } catch { /* storage unavailable: hide for this visit only */ }
   }
 
-  function openToolFromShortcut(next: "learning" | "analytics") {
-    if (!switchTool(next)) return;
-    window.requestAnimationFrame(() => {
-      toolPanelRef.current?.focus({ preventScroll: true });
-      toolPanelRef.current?.scrollIntoView({ block: "start" });
-    });
-  }
-
-  if (loading) return <div className="loading-panel"><div><div className="spinner" /><p>{t("Opening your private space…", "در حال باز کردن فضای خصوصی شما…")}</p></div></div>;
+  if (loading) return <main className="member-page" aria-busy="true">
+    <MemberHeader canSignOut={false} />
+    <div className="dashboard-shell">
+      <h1>{t("Private member space", "فضای خصوصی اعضا")}</h1>
+      <p role="status">{t("Opening your private space…", "در حال باز کردن فضای خصوصی شما…")}</p>
+    </div>
+  </main>;
 
   if (!account) {
     const query = isReflectionKind(activeType) ? "?tool=" + activeType + "&lang=" + language : "";
@@ -355,15 +391,28 @@ export function MemberDashboard() {
   const selectedStep10 = records.find((record) => record.type === "step10" && record.date === selectedDate);
   const sponsorInventory = selectedStep10 ?? records.filter((record) => record.type === "step10").at(-1);
   const locale = languageLocale(language);
-  const trialProgress = account.freeWeekActive && account.freeWeekEndsAt ? <span>{t("Free saving ends:", "پایان ذخیره‌سازی دوره رایگان ۳۰ روزه:")} <time dateTime={new Date(account.freeWeekEndsAt * 1000).toISOString()}>{dateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(account.freeWeekEndsAt * 1000))}</time> · {account.freeEntriesUsed}/{account.freeEntriesLimit} {t("daily entries saved", "ترازنامه روزانه ذخیره‌شده")}</span> : null;
+  const number = new Intl.NumberFormat(locale);
+  const today = account.membershipActive ? todayIso() : account.trialToday;
+  const recent: ReportPeriod = {
+    mode: "range", through: account.recentLast ?? today,
+    from: account.recentFirst ?? new Date(Date.parse(today) - 29 * 86400000).toISOString().slice(0,10),
+  };
+  const analyticsPeriod = customPeriod ?? recent;
+  const rates = new Map(records.map(record => [record.date, payloadPracticeRate(record.payload)]));
+  const outsideTrial = !account.membershipActive && (!account.freeWeekActive || selectedDate < account.trialStart || selectedDate > account.trialToday || selectedDate > account.trialLast);
+  const unsavedDraft = drafts.has("ri-step10-draft:" + account.draftScope + ":" + selectedDate);
+  const allSaved = account.freeWeekActive && account.freeEntriesUsed >= account.freeEntriesLimit;
+  const trialProgress = account.freeWeekActive ? <span>
+    <bdi>{number.format(account.freeEntriesUsed)}/{number.format(account.freeEntriesLimit)}</bdi> {t("daily entries saved","ترازنامه روزانه ذخیره شده")} · {t("Free saving ends:", "پایان ذخیره رایگان")} <time dateTime={account.trialLast}>{formatDisplayDate(account.trialLast,language)}</time> <bdi>{account.trialZone}</bdi>
+  </span> : null;
   const freeAccountNotice = <section className="free-account-notice">
     <h2>{account.freeWeekActive ? t("Your 30-day Step 10 trial is open", "دوره رایگان ۳۰ روزه گام ۱۰ شما فعال است") : t("Your free account keeps your saved Step 10", "حساب رایگان، گام ۱۰ ذخیره‌شده شما را نگه می‌دارد")}</h2>
     <p>{account.freeWeekActive ? t("Save up to 30 daily Step 10 entries during the first 30 days after signup. Review your own analytics and choose what to export or share. No card and no automatic charge.", "در ۳۰ روز اول پس از ثبت‌نام، تا ۳۰ ترازنامه روزانه گام ۱۰ ذخیره کنید. تحلیل خود را مرور کنید و خروجی یا اشتراک‌گذاری را خودتان انتخاب کنید. بدون کارت یا برداشت خودکار.") : t("Read and export your saved Step 10 entries at any time. Subscribe when you want to save new days or use Step 4 and the AI guide.", "نوشته‌های گام ۱۰ ذخیره‌شده را هر زمان بخوانید و خروجی بگیرید. برای ذخیره روزهای جدید یا استفاده از گام ۴ و راهنمای هوش مصنوعی، اشتراک انتخاب کنید.")}</p>
     {trialProgress && <p>{trialProgress}</p>}
-    <a href="#upgrade-options" onClick={openUpgrade}>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</a>
   </section>;
 
   return (
+    <JournalToday.Provider value={today}>
     <main className="member-page">
       <MemberHeader />
       <div className="dashboard-shell">
@@ -378,51 +427,14 @@ export function MemberDashboard() {
             </div>
           </div>
         </div>
-        <nav className="ri-page-shortcuts ri-workspace-shortcuts" aria-label={t("Choose a member tool", "انتخاب ابزار اعضا")}>
-          <button type="button" className="button button-outline" aria-pressed={activeType === "learning"} onClick={() => openToolFromShortcut("learning")}><BookOpenText size={17} aria-hidden="true" />{t("Learn", "یادگیری")}</button>
-          <button type="button" className="button button-outline" aria-pressed={activeType === "analytics"} onClick={() => openToolFromShortcut("analytics")}><BarChart3 size={17} aria-hidden="true" />{t("Step 10 analytics", "تحلیل گام ۱۰")}</button>
-        </nav>
         {message && <p className="dashboard-message" role="status">{message}</p>}
         {billingRecovery && <p className="auth-switch"><a href="/app">{t("Open your workspace", "فضای کاری خود را باز کنید")}</a></p>}
         {account.renewalNotice && <AnnualRenewalNoticeCard notice={account.renewalNotice} />}
 
-        {!account.membershipActive && (account.freeWeekActive
-          ? !trialNoticeHidden && activeType !== "account" && <section className="free-account-notice is-compact" aria-label={t("Your 30-day Step 10 trial is open", "دوره رایگان ۳۰ روزه گام ۱۰ شما فعال است")}>
-            <strong>{t("Your 30-day Step 10 trial is open", "دوره رایگان ۳۰ روزه گام ۱۰ شما فعال است")}</strong>
-            {trialProgress}
-            <a href="#upgrade-options" onClick={openUpgrade}>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</a>
-            <button type="button" className="notice-dismiss" onClick={hideTrialNotice} aria-label={t("Close", "بستن")} title={t("Close", "بستن")}><X size={16} aria-hidden="true" /></button>
-          </section>
-          : activeType !== "account" && freeAccountNotice)}
-
-        <div className={`dashboard-workspace dashboard-workspace-${activeType}${activeType === "step10" ? "" : " no-sidebar"}`}>
-          {activeType === "step10" && <aside className="dashboard-sidebar">
-            {activeType === "step10" && <section className="dashboard-card compact-calendar-card">
-              <div className="compact-calendar-header">
-                <button type="button" onClick={() => moveMonth(-1)} aria-label={t("Previous month", "ماه قبل")}><ChevronLeft size={18} /></button>
-                <div>
-                  <strong>{dateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(new Date(`${selectedDate}T12:00:00Z`))}</strong>
-                  <label className="compact-year-input"><CalendarDays size={14} /><input type="number" value={yearDraft} onChange={(event) => setYearDraft(event.target.value)} onBlur={() => chooseYear(Number(yearDraft))} onKeyDown={(event) => { if (event.key === "Enter") chooseYear(Number(yearDraft)); }} aria-label={t("Calendar year", "سال تقویم")} /></label>
-                </div>
-                <button type="button" onClick={() => moveMonth(1)} aria-label={t("Next month", "ماه بعد")}><ChevronRight size={18} /></button>
-              </div>
-              <CompactCalendar locale={locale} selectedDate={selectedDate} records={records} today={todayIso()} onSelect={(date) => { if (date === selectedDate || confirmDiscardStep10()) setSelectedDate(date); }} />
-              <div className="compact-calendar-footer">
-                <button type="button" onClick={() => { const today = todayIso(); if (today !== selectedDate && !confirmDiscardStep10()) return; const todayYear = Number(today.slice(0, 4)); setYear(todayYear); setYearDraft(String(todayYear)); setSelectedDate(today); }}>{t("Today", "امروز")}</button>
-                <div className="calendar-legend"><span><i className="dot-ten" />{t("Saved Step 10", "گام ۱۰ ذخیره‌شده")}</span><span className="calendar-tint-note">{t("Darker green means a higher Practiced share that day.", "سبز تیره‌تر یعنی سهم «تمرین کردم» در آن روز بیشتر بوده است.")}</span></div>
-              </div>
-            </section>}
-
-          </aside>}
-
+        <div className={"dashboard-workspace no-sidebar dashboard-workspace-" + activeType}>
           <section className="member-inventory-section dashboard-inventory-column" ref={toolPanelRef} tabIndex={-1}>
           <div className="member-inventory-heading">
-            <div>
-              <span>{activeType === "account" ? t("Account", "حساب") : activeType === "analytics" ? t("Step 10 only", "فقط گام ۱۰") : activeType === "step4" ? t("Not tied to the daily calendar", "مستقل از تقویم روزانه") : activeType === "learning" ? t("Learn", "یادگیری") : isReflectionKind(activeType) ? reflectionText(language, reflectionLabels[activeType].label) : t("Selected date", "تاریخ انتخاب‌شده")}</span>
-              <h2>{activeType === "account" ? t("Account and subscription", "حساب و اشتراک") : activeType === "analytics" ? t("Your patterns through today", "الگوهای شما تا امروز") : activeType === "step4" ? t("Your reusable Step 4 workbooks", "دفترهای قابل ویرایش گام چهارم شما") : activeType === "learning" ? t("Recovery learning center", "مرکز آموزش بهبودی") : isReflectionKind(activeType) ? reflectionText(language, "moreJournals") : formatDisplayDate(selectedDate, language)}</h2>
-            </div>
             <div className="member-inventory-tools">
-              {activeType === "step10" && <button className="button button-outline inventory-export-trigger" type="button" onClick={() => exportRef.current?.open()}><FileDown size={17} />{t("Share and export", "اشتراک و خروجی")}</button>}
               <div className="workspace-tabs member-workspace-tabs" role="tablist" aria-label={t("Choose a member tool", "انتخاب ابزار اعضا")}>
                 <button className={`workspace-tab${activeType === "step10" ? " is-active" : ""}`} type="button" onClick={() => switchTool("step10")} role="tab" aria-selected={activeType === "step10"}><span>{t("Step 10 Daily Inventory", "ترازنامه روزانه گام دهم")}</span></button>
                 <button className={`workspace-tab${activeType === "step4" ? " is-active" : ""}`} type="button" onClick={() => switchTool("step4")} role="tab" aria-selected={activeType === "step4"}><span>{t("Step 4 Personal Inventory", "ترازنامه شخصی گام چهارم")}</span></button>
@@ -433,40 +445,70 @@ export function MemberDashboard() {
               </div>
             </div>
           </div>
-          {activeType === "step10" && (account.membershipActive || account.step10CanSave) && (
-            <p className="inventory-save-reminder" role="note">
-              <Save size={17} aria-hidden="true" />
-              {t(
-                "Save your inventory before changing dates, leaving this page, or opening another tool.",
-                "پیش از تغییر تاریخ، ترک این صفحه یا باز کردن ابزار دیگری، حتماً ترازنامه خود را ذخیره کنید."
-              )}
-            </p>
-          )}
-          <InventoryExport
-            ref={exportRef}
+          {activeType === "step10" && <>
+            <div className="journal-date-row">
+              <JournalCalendar key={selectedDate} selected={selectedDate} today={today} rates={rates} onSelect={chooseDate} disabled={saving} />
+              {trialProgress && !trialNoticeHidden && !outsideTrial && !allSaved && <div className="trial-inline">
+                {trialProgress}
+                <button type="button" className="notice-dismiss" onClick={hideTrialNotice} aria-label={t("Close","بستن")}><X size={16}/></button>
+              </div>}
+            </div>
+            {(outsideTrial || allSaved) && <section className="free-account-notice trial-alert" role="status">
+              <strong>{!account.freeWeekActive ? t("Your free account keeps your saved Step 10", "حساب رایگان شما نوشته‌های گام ۱۰ را نگه می‌دارد") :
+                allSaved ? t("All 30 days are saved. You can still edit them until the trial ends.", "هر ۳۰ روز ذخیره شده است. تا پایان دوره می‌توانید آن‌ها را ویرایش کنید.") :
+                t("Choose a date from signup through today.", "تاریخی از روز ثبت‌نام تا امروز انتخاب کنید.")}</strong>
+              {account.freeWeekActive ? <p>{formatDisplayDate(account.trialStart,language)} – {formatDisplayDate(account.trialToday,language)} · {trialProgress}</p> :
+                <p>{t("Read and export your saved Step 10 entries at any time. Subscribe when you want to save new days or use Step 4 and the AI guide.", "هر زمان بخواهید نوشته‌های گام ۱۰ را بخوانید و خروجی بگیرید. برای ذخیره روزهای تازه، گام ۴ و راهنمای هوش مصنوعی مشترک شوید.")}</p>}
+              <div className="ri-reflection-actions">
+                <button className="button button-primary" type="button" onClick={openUpgrade}>{t("See optional paid plans", "دیدن طرح‌های پولی اختیاری")}</button>
+                <span>{t("Available plans: $4.99/month or $25/year.", "طرح‌ها: ماهی ۴٫۹۹ یا سالی ۲۵ دلار.")}</span>
+                {outsideTrial && !selectedStep10 && !unsavedDraft && account.recentLast && <>
+                  <button className="button button-outline" type="button" onClick={() => chooseDate(account.recentLast!)}>{t("Open this inventory","باز کردن این ترازنامه")} · {formatDisplayDate(account.recentLast,language)}</button>
+                  <button className="button button-outline" type="button" onClick={() => {
+                    const last = account.recentLast!;
+                    chooseDate(last);
+                    setReportPeriod(defaultReportPeriod(last));
+                    openExport({type:"step10",format:"archive", day:last});
+                  }}>{t("Share and export","اشتراک و خروجی")}</button>
+                </>}
+              </div>
+            </section>}
+          </>}
+          {exportOptions && <React.Suspense fallback={<p role="status">…</p>}><InventoryExport
+            ref={attachExport}
             records={records}
             selectedDate={selectedDate}
             year={year}
             reportPeriod={activeType === "analytics" ? analyticsPeriod : reportPeriod}
             refreshKey={analyticsVersion}
-          />
+          /></React.Suspense>}
+          <React.Suspense fallback={<p role="status">{t("Loading inventories…","در حال بارگذاری ترازنامه‌ها…")}</p>}>
           {activeType === "step10" ? (
-            recordsLoading ? <div className="loading-panel" role="status">{t("Loading inventories…", "در حال بارگذاری ترازنامه‌ها…")}</div> : <fieldset className="inventory-access-fieldset" disabled={!account.membershipActive && !account.step10CanSave}><Step10Inventory
-              key={`step10-${selectedDate}`}
-              initialData={(selectedStep10?.payload as Step10Data | undefined) ?? { date: selectedDate }}
-              onSave={(data) => saveInventory(data.date, data)}
+            recordsLoading ? <div className="loading-panel" role="status">{t("Loading inventories…", "در حال بارگذاری ترازنامه‌ها…")}</div> : outsideTrial && !selectedStep10 && !unsavedDraft ? null : <Step10Inventory
+              key={selectedDate}
+              drafts={drafts}
+              draftScope={account.draftScope}
+              readOnly={outsideTrial}
+              startQuick={mode ? mode === "quick" : !account.recentLast || Boolean(selectedStep10 && !Object.keys((selectedStep10.payload as Step10Data).states ?? {}).length)}
+              onModeChange={setMode}
+              initialData={{ ...(selectedStep10?.payload as Step10Data | undefined), date: selectedDate }}
+              onSave={async data => {
+                setSaving(true);
+                try { await saveInventory(selectedDate, data); setMessage(""); }
+                finally { setSaving(false); }
+              }}
               onDirtyChange={setStep10Dirty}
-              onExport={() => exportRef.current?.open({ type: "step10", format: "archive" })}
-              onExportChart={() => exportRef.current?.open({ format: "chart", day: selectedDate })}
-              onExportPattern={() => exportRef.current?.open({ format: "pattern", day: selectedDate })}
+              onExport={() => openExport({ type: "step10", format: "archive" })}
+              onExportChart={() => openExport({ format: "chart", day: selectedDate })}
+              onExportPattern={() => openExport({ format: "pattern", day: selectedDate })}
               onOpenLearning={() => switchTool("learning")}
               onOpenMorning={account.membershipActive ? (date) => switchTool("step11", date) : undefined}
               reportPeriod={reportPeriod}
               onReportPeriodChange={setReportPeriod}
               refreshKey={analyticsVersion}
-            /></fieldset>
+            />
           ) : activeType === "step4" ? (
-            account.membershipActive ? <Step4Workspace onOpenLearning={() => switchTool("learning")} onDirtyChange={setStep4Dirty} /> : <section className="dashboard-card"><LockKeyhole size={24} /><h3>{t("Step 4 is included with a paid subscription", "گام ۴ همراه با اشتراک پولی است")}</h3><p>{t("Your free account includes 30 free days of Step 10. Choose a paid plan to save Step 4 workbooks and use the AI guide.", "حساب رایگان شامل ۳۰ روز رایگان گام ۱۰ است. برای ذخیره دفترهای گام ۴ و استفاده از راهنمای هوش مصنوعی، طرح پولی انتخاب کنید.")}</p><a href="#upgrade-options" className="button button-outline" onClick={openUpgrade}>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</a><a className="text-link" href="/demo?step=4">{t("Try Step 4", "گام چهارم را امتحان کنید")}</a></section>
+            account.membershipActive ? <Step4Workspace onOpenLearning={() => switchTool("learning")} onDirtyChange={setStep4Dirty} /> : <section className="dashboard-card"><LockKeyhole size={24} /><h3>{t("Step 4 is included with a paid subscription", "گام ۴ همراه با اشتراک پولی است")}</h3><p>{t("Your free account includes 30 free days of Step 10. Choose a paid plan to save Step 4 workbooks and use the AI guide.", "حساب رایگان شامل ۳۰ روز رایگان گام ۱۰ است. برای ذخیره دفترهای گام ۴ و استفاده از راهنمای هوش مصنوعی، طرح پولی انتخاب کنید.")}</p><a href="#upgrade-options" className="button button-outline" onClick={openUpgrade}>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</a><details className="journal-preview"><summary className="text-link">{t("Try Step 4", "گام چهارم را امتحان کنید")}</summary><p>{t("Demo mode: your changes stay on this page and disappear when it closes.", "حالت آزمایشی: تغییرها فقط در این صفحه هستند و با بستن آن پاک می‌شوند.")}</p><Step4Preview demo /></details></section>
           ) : isReflectionKind(activeType) ? (
             <>
               <nav className="ri-inventory-mode ri-reflection-navigation" aria-label={reflectionText(language, "moreJournals")}>
@@ -477,6 +519,9 @@ export function MemberDashboard() {
                   <LockKeyhole size={24} aria-hidden="true" />
                   <h3>{reflectionText(language, activeType)}</h3>
                   <p>{reflectionText(language, reflectionLabels[activeType].intro)}</p>
+                  <blockquote className="journal-sample"><strong>{t("Sample", "نمونه")} · {reflectionText(language, reflectionLabels[activeType].prompt)}</strong>
+                    <p>{reflectionText(language, reflectionLabels[activeType].example)}</p>
+                  </blockquote>
                   <p>{reflectionText(language, "paidJournals")}</p>
                   <div className="ri-reflection-actions">
                     <a href="#upgrade-options" className="button button-outline" onClick={openUpgrade}>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</a>
@@ -522,14 +567,15 @@ export function MemberDashboard() {
             <Step10Analytics
               refreshKey={analyticsVersion}
               selectedDay={selectedDate}
-              onOpenDate={(date) => { const nextYear = Number(date.slice(0, 4)); setYear(nextYear); setYearDraft(String(nextYear)); setSelectedDate(date); switchTool("step10"); }}
+              recentPeriod={recent}
+              onOpenDate={(date) => { chooseDate(date); switchTool("step10"); }}
               onOpenStep10={() => switchTool("step10")}
               reportInventory={sponsorInventory?.payload as Step10Data | undefined}
               reportPeriod={analyticsPeriod}
               onReportPeriodChange={setAnalyticsPeriod}
-              onExportChart={() => exportRef.current?.open({ format: "chart" })}
-              onExportPattern={() => exportRef.current?.open({ format: "pattern" })}
-              onOpenExport={() => exportRef.current?.open({ format: "summary" })}
+              onExportChart={() => openExport({ format: "chart" })}
+              onExportPattern={() => openExport({ format: "pattern" })}
+              onOpenExport={() => openExport({ format: "summary" })}
             />
           ) : (
             <>
@@ -539,65 +585,12 @@ export function MemberDashboard() {
               <RecoveryLearningCenter />
             </>
           )}
+          </React.Suspense>
           </section>
         </div>
       </div>
-      <SiteFooter />
+      <SiteFooter hideGuidance={activeType === "analytics"} />
     </main>
-  );
-}
-
-function CompactCalendar({
-  locale,
-  selectedDate,
-  records,
-  today,
-  onSelect,
-}: {
-  locale: string;
-  selectedDate: string;
-  records: InventoryRecord[];
-  today: string;
-  onSelect: (date: string) => void;
-}) {
-  const [year, monthNumber] = selectedDate.split("-").map(Number);
-  const month = monthNumber - 1;
-  const weekdays = Array.from({ length: 7 }, (_, day) => dateTimeFormat(locale, { weekday: "narrow", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 7 + day))));
-  const { t } = useLanguage();
-  const recordMap = React.useMemo(() => {
-    const map = new Map<string, Set<string>>();
-    for (const record of records) {
-      const set = map.get(record.date) ?? new Set<string>();
-      set.add(record.type);
-      map.set(record.date, set);
-    }
-    return map;
-  }, [records]);
-  const rateMap = React.useMemo(() => new Map(records.filter((record) => record.type === "step10").map((record) => [record.date, payloadPracticeRate(record.payload)])), [records]);
-
-  const firstDay = new Date(Date.UTC(year, month, 1)).getUTCDay();
-  const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-
-  return (
-    <div className="compact-calendar-grid">
-      <div className="calendar-weekdays">{weekdays.map((weekday, index) => <span key={`${weekday}-${index}`}>{weekday}</span>)}</div>
-      <div className="calendar-days">
-        {Array.from({ length: firstDay }, (_, index) => <span className="calendar-blank" key={`blank-${index}`} />)}
-        {Array.from({ length: days }, (_, index) => {
-          const day = index + 1;
-          const date = `${String(year).padStart(4, "0")}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-          const types = recordMap.get(date);
-          const rate = rateMap.get(date) ?? null;
-          const tint = types?.has("step10") ? ` tint-${tintLevel(rate)}` : "";
-          const rateLabel = rate === null ? "" : ` · ${fillTemplate(t("{rate}% Practiced", "{rate}% تمرین کردم"), { rate })}`;
-          return (
-            <button className={`calendar-day${tint}${selectedDate === date ? " is-selected" : ""}${date === today ? " is-today" : ""}`} type="button" key={date} onClick={() => onSelect(date)} aria-label={`${date}${rateLabel}`} title={rate === null ? undefined : `${rate}%`}>
-              <span>{new Intl.NumberFormat(locale, { useGrouping: false }).format(day)}</span>
-              <i className="day-markers">{types?.has("step10") && <b className="dot-ten" />}</i>
-            </button>
-          );
-        })}
-      </div>
-    </div>
+    </JournalToday.Provider>
   );
 }
