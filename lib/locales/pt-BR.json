@@ -2579,5 +2579,12 @@
   "Change date range": "Alterar intervalo de datas",
   "Last 7 days": "Últimos 7 dias",
   "Last 2 weeks": "Últimas 2 semanas",
-  "More date ranges": "Outros intervalos de datas"
+  "More date ranges": "Outros intervalos de datas",
+  "Hide inventory chart": "Ocultar gráfico do inventário",
+  "Hide table": "Ocultar tabela",
+  "Hide recent weekly writing": "Ocultar anotações semanais recentes",
+  "Hide dated answers": "Ocultar respostas por data",
+  "Hide sponsor summary": "Ocultar resumo para o padrinho ou a madrinha",
+  "Hide Step 4 preview": "Ocultar prévia do 4º Passo",
+  "Hide paid plans": "Ocultar planos pagos"
 }

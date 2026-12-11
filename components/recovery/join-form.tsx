@@ -1,5 +1,6 @@
 "use client";
 
+import { DisclosureSummary } from "./disclosure-summary";
 import { useAccountFeedback, verificationDigits } from "./account-form-feedback";
 import { navigateTabs } from "./tab-keys";
 import * as React from "react";
@@ -197,7 +198,7 @@ export function JoinForm() {
       <>
         <button className="button button-primary button-full" type="button" disabled={disabled || busy} onClick={() => window.location.assign(journalQuery ? "/app?"+journalQuery : "/app")}>{t("Open my free Step 10 journal", "باز کردن دفتر رایگان گام ۱۰ من")}</button>
         <p className="fine-print">{t("No card needed. Save up to 30 daily Step 10 entries in your first 30 days, then keep read and export access. Subscribe whenever you choose.", "نیازی به کارت نیست. در ۳۰ روز اول تا ۳۰ ترازنامه روزانه گام ۱۰ ذخیره کنید و پس از آن دسترسی خواندن و خروجی گرفتن را نگه دارید. هر زمان خواستید اشتراک بگیرید.")}</p>
-        <details className="join-optional-subscription" open={subscribe} onToggle={event=>setSubscribe(event.currentTarget.open)}><summary>{t("Or choose a paid subscription", "یا اشتراک پولی انتخاب کنید")}</summary>
+        <details className="join-optional-subscription" open={subscribe} onToggle={event=>setSubscribe(event.currentTarget.open)}><DisclosureSummary>{t("Or choose a paid subscription", "یا اشتراک پولی انتخاب کنید")}</DisclosureSummary>
         <SubscriptionPlanPicker value={billingPlan} onChange={(plan) => { setBillingPlan(plan); setRenewalConsent(null); }} disabled={busy} />
         <div className="promotion-code-field join-promotion-code">
           <label htmlFor="join-promotion-code">{t("Promotion code (optional)", "کد تخفیف (اختیاری)")}</label>
@@ -263,7 +264,7 @@ export function JoinForm() {
               <input id="anonymous-username" className="form-input" value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder={t("Example: quiet.river", "مثال: quiet.river")} required dir="ltr" />
               <p className="field-help">{t("Use 3 to 32 characters. Letters, numbers, spaces, symbols, and emoji can be anywhere. This does not need to be your real name.", "از ۳ تا ۳۲ نویسه استفاده کنید. حروف، اعداد، فاصله، نمادها و ایموجی می‌توانند در هر جای نام باشند. لازم نیست نام واقعی شما باشد.")}</p>
             </div>
-            <details className="optional-alias"><summary>{t("Choose a private alias","انتخاب نام مستعار خصوصی")} · {t("Optional","اختیاری")}</summary>
+            <details className="optional-alias"><DisclosureSummary icon={UserRound}>{t("Choose a private alias","انتخاب نام مستعار خصوصی")} · {t("Optional","اختیاری")}</DisclosureSummary>
             <div className="form-field">
               <label htmlFor="anonymous-alias">{t("Choose a private alias", "یک نام مستعار خصوصی انتخاب کنید")}</label>
               <input id="anonymous-alias" className="form-input" value={alias} onChange={(event) => setAlias(event.target.value)} minLength={2} maxLength={40} autoComplete="off" placeholder={t("Example: Quiet River", "مثال: رود آرام")} />

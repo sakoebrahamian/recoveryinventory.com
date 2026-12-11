@@ -1,5 +1,6 @@
 "use client";
 
+import { DisclosureSummary } from "./disclosure-summary";
 import { sponsorGuidance } from "@/lib/recovery-guidance";
 import { Info } from "lucide-react";
 import { useLanguage } from "./language-provider";
@@ -9,7 +10,7 @@ export const howWeCountId = "analytics-how-we-count";
 export function Step10HowWeCount() {
   const { t } = useLanguage();
   return <details id={howWeCountId} className="analytics-how-we-count">
-    <summary><Info size={18} aria-hidden="true" />{t("How we count", "چگونه می‌شماریم")}</summary>
+    <DisclosureSummary variant="row" icon={Info}>{t("How we count", "چگونه می‌شماریم")}</DisclosureSummary>
     <ul>
       <li>{t("Practiced share = Practiced answers ÷ (Practiced + Needs attention answers).", "سهم «تمرین کردم» = پاسخ‌های «تمرین کردم» ÷ (پاسخ‌های «تمرین کردم» + «نیازمند توجه»).")}</li>
       <li>{t("Didn’t come up today, unanswered questions, and days without a saved inventory are left out of every percentage.", "«امروز پیش نیامد»، پرسش‌های بی‌پاسخ و روزهای بدون ترازنامه ذخیره‌شده از همه درصدها کنار گذاشته می‌شوند.")}</li>

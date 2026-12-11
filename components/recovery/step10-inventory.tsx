@@ -26,7 +26,8 @@ import { useLanguage } from "./language-provider";
 import { JournalCalendar } from "./journal-calendar";
 import { MorningIntention } from "./reflection-journal";
 import { ReportPeriodPicker } from "./report-period-picker";
-import { Step10ReportChart } from "./step10-report-chart";
+import { Step10ChartPreview } from "./step10-report-chart";
+import { DisclosureSummary } from "./disclosure-summary";
 import { createDemoAnalytics } from "./demo-analytics";
 import { useReportAnalytics } from "./use-report-analytics";
 
@@ -381,7 +382,7 @@ export function Step10Inventory({ demo = false, startQuick, draftScope, drafts, 
             </section>
           ) : <>
           <details className="journal-instructions">
-            <summary>{t("Reflect on each daily question", "به هر پرسش روزانه فکر کنید")} · {counts.answered}/{step10Questions.length}</summary>
+            <DisclosureSummary icon={BookOpenText}>{t("Reflect on each daily question", "به هر پرسش روزانه فکر کنید")} · {counts.answered}/{step10Questions.length}</DisclosureSummary>
             <div className="inventory-intro-row"><div><p>{step10PracticeGuidance(t)}</p>
               <p>{t("39 questions explore 24 principles. Answer each question, including follow-ups, separately with Practiced, Needs attention, or Didn’t come up today. Each shows its principle. There is no score to earn.", "۳۹ پرسش به ۲۴ اصل می‌پردازند. هر پرسش، از جمله پرسش‌های تکمیلی، را جداگانه با «تمرین کردم»، «نیاز به توجه» یا «امروز پیش نیامد» پاسخ دهید. اصل هر پرسش نمایش داده می‌شود. اینجا نمره‌ای در کار نیست.")}</p>
             <p className="inventory-answer-help" id="inventory-na-help">{t("Choose “Didn’t come up today” when you did not encounter this situation or have an opportunity to practice it today.", "وقتی امروز با این موقعیت روبه‌رو نشدید یا فرصتی برای تمرین آن نداشتید، «امروز پیش نیامد» را انتخاب کنید.")}</p></div>
@@ -496,7 +497,7 @@ export function Step10Inventory({ demo = false, startQuick, draftScope, drafts, 
           <p>{t("Ask your sponsor or someone with time in recovery to help you understand the patterns and choose the next step together.", "از حامی یا فردی باتجربه در بهبودی بخواهید در فهم الگوها و انتخاب گام بعدی همراه شما باشد.")}</p>
           {!demo && !draftDay && <p>{t("This period counts saved entries only. Save today's changes first if you want them counted.", "این بازه فقط نوشته‌های ذخیره‌شده را می‌شمارد. اگر می‌خواهید تغییرات امروز محاسبه شوند، ابتدا آن‌ها را ذخیره کنید.")}</p>}
           {rangeReport.loading && <p>{t("Preparing analytics for sharing…", "در حال آماده‌سازی تحلیل برای اشتراک…")}</p>}
-          {mode === "full" && bounds && reportAnalytics && <details className="step10-report-preview" open={chartOpen} onToggle={(event) => setChartOpen(event.currentTarget.open)}><summary>{t("Preview inventory chart", "پیش‌نمایش نمودار ترازنامه")}</summary>{chartOpen && <Step10ReportChart analytics={reportAnalytics} bounds={bounds} />}</details>}
+          {mode === "full" && bounds && reportAnalytics && <Step10ChartPreview analytics={reportAnalytics} bounds={bounds} open={chartOpen} onOpenChange={setChartOpen} />}
           </>}
           <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); void shareInventory(); }}><Share2 size={17} />{t("Share with sponsor", "اشتراک با حامی")}</button>
           {onExportPattern && <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); onExportPattern(); }}><Share2 size={17} />{t("Share pattern map", "اشتراک نقشه الگوها")}</button>}

@@ -1,5 +1,6 @@
 "use client";
 
+import { DisclosureSummary } from "./disclosure-summary";
 import { navigateTabs } from "./tab-keys";
 import * as React from "react";
 import { BarChart3, BookOpenText, MoonStar, ShieldCheck } from "lucide-react";
@@ -105,7 +106,7 @@ function ReadyDemoWorkspace() {
       {activeStep === "10" ? <Step10Inventory demo initialData={demoDraft} onChange={setDemoDraft} onOpenLearning={() => chooseStep("learning")} reportPeriod={reportPeriod} onReportPeriodChange={setReportPeriod} /> : activeStep === "4" ? <Step4Inventory demo onOpenLearning={() => chooseStep("learning")} /> : activeStep === "analytics" ? <Step10Analytics demo selectedDay={demoDraft.date} onOpenDate={(date) => { const day = createDemoAnalytics(demoDraft, t).days.find((item) => item.date === date); if (day) setDemoDraft({ ...createDemoStep10Data(t), date, states: day.states as Step10Data["states"], attentionNotes: day.notes as Step10Data["attentionNotes"], ...day.reflections }); chooseStep("10"); }} reportInventory={demoDraft} reportPeriod={reportPeriod} onReportPeriodChange={setReportPeriod} /> : <RecoveryLearningCenter demo />}
       </React.Suspense>
       {activeStep === "analytics" && <details className="demo-report-choices audit-disclosure" aria-labelledby="demo-report-choices-title">
-        <summary id="demo-report-choices-title">{t("Member report choices", "گزینه‌های گزارش اعضا")}</summary>
+        <DisclosureSummary variant="row" icon={BarChart3} id="demo-report-choices-title">{t("Member report choices", "گزینه‌های گزارش اعضا")}</DisclosureSummary>
         <div className="demo-report-choice-grid">
           <article><h3>{t("Sponsor summary", "خلاصه برای حامی")}</h3><p>{t("Selected-day counts and an inventory chart by default; choose a week, month, year, or custom range for a broader report.", "شمارش‌ها و نمودار ترازنامه به‌طور پیش‌فرض برای روز انتخاب‌شده‌اند؛ برای گزارشی گسترده‌تر هفته، ماه، سال یا بازه دلخواه را انتخاب کنید.")}</p></article>
           <article><h3>{t("Chart only", "فقط نمودار")}</h3><p>{t("A printable inventory chart for one day or a chosen range, without inventory pages or written reflections.", "نمودار ترازنامه قابل چاپ برای یک روز یا بازه انتخاب‌شده، بدون صفحه ترازنامه یا بازتاب‌های نوشته‌شده.")}</p></article>

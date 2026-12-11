@@ -1,5 +1,7 @@
 "use client";
 
+import { Table2 } from "lucide-react";
+import { DisclosureSummary } from "./disclosure-summary";
 import { dateTimeFormat, isRtlLanguage, languageLocale } from "@/lib/languages";
 
 import * as React from "react";
@@ -122,7 +124,7 @@ export function Step10HeroChart({ analytics, bounds }: { analytics: Step10Analyt
         <blockquote dir="auto">{chosen.note.text}</blockquote>
       </article>}
       <details className="analytics-hero-table">
-        <summary>{t("Show as table", "نمایش به صورت جدول")}</summary>
+        <DisclosureSummary icon={Table2} expandedLabel={t("Hide table", "پنهان کردن جدول")}>{t("Show as table", "نمایش به صورت جدول")}</DisclosureSummary>
         <div className="analytics-table-scroll"><table className="analytics-data-table">
           <caption>{t("Practiced share over time", "سهم «تمرین کردم» در طول زمان")}</caption>
           <thead><tr><th>{t("Date", "تاریخ")}</th><th>{t("Practiced share", "سهم تمرین‌شده")}</th><th>{t("7-day average", "میانگین ۷ روزه")}</th></tr></thead>

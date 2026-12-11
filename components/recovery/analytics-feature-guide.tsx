@@ -1,5 +1,6 @@
 "use client";
 
+import { DisclosureSummary } from "./disclosure-summary";
 import { FullPageLink } from "@/components/recovery/full-page-link";
 import { isRtlLanguage } from "@/lib/languages";
 
@@ -78,5 +79,5 @@ export function AnalyticsFeatureGuide({ language: explicitLanguage, compact = fa
     <aside className="analytics-public-label"><strong>{text.label}</strong><p>{text.explanation}</p></aside>
     <div className="analytics-table-scroll"><table className="analytics-data-table"><caption>{text.sample}</caption><thead><tr><th>{text.principle}</th><th>{text.previous}</th><th>{text.selected}</th></tr></thead><tbody>{text.names.map((name, index) => <tr key={name}><th scope="row">{name}</th><td>{["3/5 · 60%", "2/5 · 40%", "4/5 · 80%"][index]}</td><td>{["4/5 · 80%", "3/5 · 60%", "4/5 · 80%"][index]}</td></tr>)}</tbody></table></div><p>{text.footnote}</p><FullPageLink href="/demo?step=analytics" className="button button-primary">{text.demo}</FullPageLink>
   </>;
-  return <section className="analytics-public-guide" lang={language} dir={isRtlLanguage(language) ? "rtl" : "ltr"}>{compact ? <details><summary>{text.compact}</summary>{content}</details> : content}</section>;
+  return <section className="analytics-public-guide" lang={language} dir={isRtlLanguage(language) ? "rtl" : "ltr"}>{compact ? <details><DisclosureSummary>{text.compact}</DisclosureSummary>{content}</details> : content}</section>;
 }

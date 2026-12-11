@@ -2579,5 +2579,12 @@
   "Change date range": "تغيير نطاق التواريخ",
   "Last 7 days": "آخر ٧ أيام",
   "Last 2 weeks": "آخر أسبوعين",
-  "More date ranges": "نطاقات زمنية أخرى"
+  "More date ranges": "نطاقات زمنية أخرى",
+  "Hide inventory chart": "إخفاء رسم الجرد",
+  "Hide table": "إخفاء الجدول",
+  "Hide recent weekly writing": "إخفاء الكتابات الأسبوعية الأخيرة",
+  "Hide dated answers": "إخفاء الإجابات حسب التاريخ",
+  "Hide sponsor summary": "إخفاء الملخص للداعم في التعافي",
+  "Hide Step 4 preview": "إخفاء معاينة الخطوة الرابعة",
+  "Hide paid plans": "إخفاء الخطط المدفوعة"
 }

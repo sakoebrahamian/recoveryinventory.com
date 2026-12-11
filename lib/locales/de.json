@@ -2579,5 +2579,12 @@
   "Change date range": "Zeitraum ändern",
   "Last 7 days": "Letzte 7 Tage",
   "Last 2 weeks": "Letzte 2 Wochen",
-  "More date ranges": "Weitere Zeiträume"
+  "More date ranges": "Weitere Zeiträume",
+  "Hide inventory chart": "Inventurdiagramm ausblenden",
+  "Hide table": "Tabelle ausblenden",
+  "Hide recent weekly writing": "Letzte Wocheneinträge ausblenden",
+  "Hide dated answers": "Antworten nach Datum ausblenden",
+  "Hide sponsor summary": "Zusammenfassung für deine Begleitperson ausblenden",
+  "Hide Step 4 preview": "Vorschau für Schritt 4 ausblenden",
+  "Hide paid plans": "Kostenpflichtige Tarife ausblenden"
 }

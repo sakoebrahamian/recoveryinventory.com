@@ -1,5 +1,6 @@
 "use client";
 
+import { DisclosureSummary } from "./disclosure-summary";
 import { navigateTabs } from "./tab-keys";
 import { FullPageLink } from "@/components/recovery/full-page-link";
 import { JournalToday } from "./journal-today";
@@ -518,7 +519,7 @@ export function MemberDashboard() {
               refreshKey={analyticsVersion}
             />
           ) : activeType === "step4" ? (
-            account.membershipActive ? <Step4Workspace onOpenLearning={() => switchTool("learning")} onDirtyChange={setStep4Dirty} /> : <section className="dashboard-card"><LockKeyhole size={24} /><h3>{t("Step 4 is included with a paid subscription", "گام ۴ همراه با اشتراک پولی است")}</h3><p>{t("Your free account includes 30 free days of Step 10. Choose a paid plan to save Step 4 workbooks and use the AI guide.", "حساب رایگان شامل ۳۰ روز رایگان گام ۱۰ است. برای ذخیره دفترهای گام ۴ و استفاده از راهنمای هوش مصنوعی، طرح پولی انتخاب کنید.")}</p><a href="#upgrade-options" className="button button-outline" onClick={openUpgrade}>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</a><details className="journal-preview"><summary className="text-link">{t("Try Step 4", "گام چهارم را امتحان کنید")}</summary><p>{t("Demo mode: your changes stay on this page and disappear when it closes.", "حالت آزمایشی: تغییرها فقط در این صفحه هستند و با بستن آن پاک می‌شوند.")}</p><Step4Preview demo /></details></section>
+            account.membershipActive ? <Step4Workspace onOpenLearning={() => switchTool("learning")} onDirtyChange={setStep4Dirty} /> : <section className="dashboard-card"><LockKeyhole size={24} /><h3>{t("Step 4 is included with a paid subscription", "گام ۴ همراه با اشتراک پولی است")}</h3><p>{t("Your free account includes 30 free days of Step 10. Choose a paid plan to save Step 4 workbooks and use the AI guide.", "حساب رایگان شامل ۳۰ روز رایگان گام ۱۰ است. برای ذخیره دفترهای گام ۴ و استفاده از راهنمای هوش مصنوعی، طرح پولی انتخاب کنید.")}</p><a href="#upgrade-options" className="button button-outline" onClick={openUpgrade}>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</a><details className="journal-preview"><DisclosureSummary icon={BookOpenText} expandedLabel={t("Hide Step 4 preview", "پنهان کردن پیش‌نمایش گام ۴")}>{t("Try Step 4", "گام چهارم را امتحان کنید")}</DisclosureSummary><p>{t("Demo mode: your changes stay on this page and disappear when it closes.", "حالت آزمایشی: تغییرها فقط در این صفحه هستند و با بستن آن پاک می‌شوند.")}</p><Step4Preview demo /></details></section>
           ) : isReflectionKind(activeType) ? (
             <>
               <nav className="ri-inventory-mode ri-reflection-navigation" aria-label={reflectionText(language, "moreJournals")}>
@@ -547,7 +548,7 @@ export function MemberDashboard() {
               <h3>{t("Subscription", "اشتراک")}</h3>
               <p>{account.membershipActive ? t("Your inventories can be saved privately.", "ترازنامه‌های شما به‌صورت خصوصی ذخیره می‌شوند.") : t("Your free account and saved Step 10 entries stay with you. Upgrade in this same account whenever you choose.", "حساب رایگان و نوشته‌های گام ۱۰ ذخیره‌شده با شما می‌مانند. هر زمان خواستید، در همین حساب ارتقا دهید.")}</p>
               {!account.membershipActive && <details id="upgrade-options" open={upgradeOpen} onToggle={event => setUpgradeOpen(event.currentTarget.open)}>
-                <summary>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</summary>
+                <DisclosureSummary icon={CircleDollarSign} expandedLabel={t("Hide paid plans", "پنهان کردن طرح‌های پولی")}>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</DisclosureSummary>
                 <p>{t("Both paid plans add ongoing Step 10 saving, Step 4 workbooks, and the optional AI guide. Existing entries stay in this account.", "هر دو طرح پولی، ذخیره مداوم گام ۱۰، دفترهای گام ۴ و راهنمای اختیاری هوش مصنوعی را اضافه می‌کنند. نوشته‌های موجود در همین حساب می‌مانند.")}</p>
                 <SubscriptionPlanPicker value={billingPlan} onChange={(plan) => { setBillingPlan(plan); setRenewalConsent(null); }} disabled={billingBusy} />
                 <div className="promotion-code-field">

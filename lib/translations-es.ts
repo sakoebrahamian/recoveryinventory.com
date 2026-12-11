@@ -1696,4 +1696,11 @@ export const spanishTranslations: Record<string, string> = {
   "Last 7 days": "Últimos 7 días",
   "Last 2 weeks": "Últimas 2 semanas",
   "More date ranges": "Otros intervalos de fechas",
+  "Hide inventory chart": "Ocultar gráfico del inventario",
+  "Hide table": "Ocultar tabla",
+  "Hide recent weekly writing": "Ocultar escritos semanales recientes",
+  "Hide dated answers": "Ocultar respuestas por fecha",
+  "Hide sponsor summary": "Ocultar resumen para el padrino o la madrina",
+  "Hide Step 4 preview": "Ocultar vista previa del Paso 4",
+  "Hide paid plans": "Ocultar planes de pago",
 };
