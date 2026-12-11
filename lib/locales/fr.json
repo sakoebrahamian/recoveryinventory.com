@@ -2579,5 +2579,12 @@
   "Change date range": "Modifier la période",
   "Last 7 days": "7 derniers jours",
   "Last 2 weeks": "2 dernières semaines",
-  "More date ranges": "Autres périodes"
+  "More date ranges": "Autres périodes",
+  "Hide inventory chart": "Masquer le graphique d’inventaire",
+  "Hide table": "Masquer le tableau",
+  "Hide recent weekly writing": "Masquer les écrits hebdomadaires récents",
+  "Hide dated answers": "Masquer les réponses par date",
+  "Hide sponsor summary": "Masquer le résumé pour le parrain ou la marraine",
+  "Hide Step 4 preview": "Masquer l’aperçu de l’étape 4",
+  "Hide paid plans": "Masquer les offres payantes"
 }

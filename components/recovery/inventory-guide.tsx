@@ -1,5 +1,6 @@
 "use client";
 
+import { DisclosureSummary } from "./disclosure-summary";
 import * as React from "react";
 import type { Language } from "@/lib/inventory";
 import { dateTimeFormat, languageLocale } from "@/lib/languages";
@@ -35,7 +36,7 @@ export function SerenityConversation({ step, language }: GuideScope) {
         <InventoryGuideConversation step={step} language={language} mode="guided" t={t} />
       </div>
       <details className="inventory-guide-history">
-        <summary>{t("AI use and limits", "کاربرد و محدودیت‌های هوش مصنوعی")}</summary>
+        <DisclosureSummary>{t("AI use and limits", "کاربرد و محدودیت‌های هوش مصنوعی")}</DisclosureSummary>
         <p className="inventory-guide-privacy">{t("Your sponsor and fellowship remain your guides for step work. AI is a writing aid, not a sponsor or a group.", "راهنما و انجمن شما همچنان راهنمای کار کردن قدم‌ها هستند. هوش مصنوعی کمک‌نویس است، نه اسپانسر یا گروه.")}</p>
         <p className="inventory-guide-privacy">
           {inventoryGuideAllowance(language)}{" "}
@@ -206,7 +207,7 @@ function InventoryGuideConversation({ step, language, mode, t }: GuideScope & { 
       )}
       {earlier.length > 0 && (
         <details className="inventory-guide-history">
-          <summary>{t("Earlier messages", "پیام‌های قبلی")}</summary>
+          <DisclosureSummary>{t("Earlier messages", "پیام‌های قبلی")}</DisclosureSummary>
           <div className="inventory-guide-thread">{earlier.map(renderMessage)}</div>
         </details>
       )}

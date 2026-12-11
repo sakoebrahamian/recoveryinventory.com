@@ -2579,5 +2579,12 @@
   "Change date range": "Փոխել ամսաթվերի միջակայքը",
   "Last 7 days": "Վերջին 7 օրը",
   "Last 2 weeks": "Վերջին 2 շաբաթը",
-  "More date ranges": "Այլ ժամանակահատվածներ"
+  "More date ranges": "Այլ ժամանակահատվածներ",
+  "Hide inventory chart": "Թաքցնել ինքնավերլուծության գծապատկերը",
+  "Hide table": "Թաքցնել աղյուսակը",
+  "Hide recent weekly writing": "Թաքցնել վերջին շաբաթների գրառումները",
+  "Hide dated answers": "Թաքցնել պատասխաններն ըստ ամսաթվի",
+  "Hide sponsor summary": "Թաքցնել հովանավորի համար ամփոփագիրը",
+  "Hide Step 4 preview": "Թաքցնել 4-րդ քայլի նախադիտումը",
+  "Hide paid plans": "Թաքցնել վճարովի պլանները"
 }

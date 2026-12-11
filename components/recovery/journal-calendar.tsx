@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { DisclosureSummary } from "./disclosure-summary";
 import { dateTimeFormat, languageLocale } from "@/lib/languages";
 import { formatDisplayDate, todayIso } from "@/lib/inventory";
 import { tintLevel } from "@/lib/step10-visuals";
@@ -58,9 +59,9 @@ export function JournalCalendar({ selected, onSelect, rates, today = todayIso(),
   return <details ref={ref} className="journal-date" onToggle={e => { setOpen(e.currentTarget.open); if (e.currentTarget.open) browse(selected); }} onKeyDown={e => {
     if (e.key === "Escape") { e.currentTarget.open = false; e.currentTarget.querySelector("summary")?.focus(); }
   }}>
-    <summary aria-label={t("Inventory date", "تاریخ ترازنامه") + " · " + formatDisplayDate(selected, language)}><CalendarDays size={17} />
+    <DisclosureSummary icon={CalendarDays} aria-label={t("Inventory date", "تاریخ ترازنامه") + " · " + formatDisplayDate(selected, language)}>
       <time dateTime={selected}>{fmt({ dateStyle: "medium" }).format(noon(selected))}</time>
-    </summary>
+    </DisclosureSummary>
     <div className="dashboard-card compact-calendar-card">
       <div className="compact-calendar-header">
         <button type="button" onClick={() => browse(info.previous)} aria-label={t("Previous month", "ماه پیشین")}><ChevronLeft size={18} /></button>

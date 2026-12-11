@@ -1,11 +1,30 @@
 "use client";
 
 import { principleQuestion, questionPrincipleName } from "@/lib/inventory";
+import { BarChart3 } from "lucide-react";
 import type { Step10AnalyticsData } from "@/lib/step10-analytics";
 import type { ReportBounds } from "@/lib/step10-report-period";
 import { useLanguage } from "./language-provider";
+import { DisclosureSummary } from "./disclosure-summary";
 
-export function Step10ReportChart({ analytics, bounds }: { analytics: Step10AnalyticsData; bounds: ReportBounds }) {
+type ChartProps = { analytics: Step10AnalyticsData; bounds: ReportBounds };
+
+export function Step10ChartPreview({ analytics, bounds, open, onOpenChange }: ChartProps & {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const { t } = useLanguage();
+  return (
+    <details className="step10-report-preview" open={open} onToggle={event => onOpenChange(event.currentTarget.open)}>
+      <DisclosureSummary icon={BarChart3} expandedLabel={t("Hide inventory chart", "پنهان کردن نمودار ترازنامه")}>
+        {t("Preview inventory chart", "پیش‌نمایش نمودار ترازنامه")}
+      </DisclosureSummary>
+      {open && <Step10ReportChart analytics={analytics} bounds={bounds} />}
+    </details>
+  );
+}
+
+export function Step10ReportChart({ analytics, bounds }: ChartProps) {
   const { language, t } = useLanguage();
   const daily = bounds.mode === "day" || bounds.mode === "today";
   const total = analytics.principles.reduce((sum, item) => sum + item.practiced + item.attention + item.na + item.unanswered, 0);

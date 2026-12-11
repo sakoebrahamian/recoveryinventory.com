@@ -38,7 +38,6 @@
   .trial-inline {font-size:.9rem;flex-wrap:nowrap;color:var(--text)}
   .trial-inline .notice-dismiss {position:static;flex:none;display:grid;place-items:center;width:36px;height:36px}
   .journal-date {position:relative;color:var(--text)}
-  .journal-date summary {width:fit-content;display:flex;align-items:center;gap:.6rem;min-height:44px;cursor:pointer;font-weight:650;padding:.35rem .9rem;border-radius:2rem;background:var(--surface);border:1px solid var(--rule)}
   .journal-date .compact-calendar-card {position:relative;margin-top:.4rem;width:min(21.5rem,calc(100vw - 2.8rem));padding:1rem;background:var(--surface);border:1px solid var(--rule);box-shadow:0 12px 40px #11272222}
   .journal-date .compact-calendar-header {display:flex;align-items:center;justify-content:space-between;gap:.45rem}
   .journal-date .calendar-days,.journal-date .calendar-weekdays {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:3px}
@@ -65,7 +64,6 @@
   [data-inventory=step10] .inventory-header h2 {margin:0;font-size:1.4rem}
   .journal-fields {border:0;margin:0;padding:0;min-width:0}
   .journal-instructions {margin:.6rem 0}
-  .journal-instructions summary,.optional-alias summary,.audit-disclosure>summary,.journal-preview summary {cursor:pointer;font-weight:600;line-height:1.5;padding-block:.55rem;color:var(--text)}
   [data-inventory=step10] .ri-inventory-mode {display:flex;gap:.5rem;flex-wrap:nowrap;align-items:stretch;margin:0 0 .65rem}
   [data-inventory=step10] .ri-inventory-mode button {white-space:normal;min-height:44px;min-width:0;padding:.65rem .95rem;line-height:1.3}
   .journal-fields .principle-category {margin-block:1.15rem}
@@ -83,7 +81,9 @@
   .step10-floating-bar .step10-mobile-more {display:inline-flex}
   .step10-floating-bar .button:only-child {grid-column:1/-1}
   .inventory-layout .step10-mobile-menu:not([hidden]) {display:grid;gap:.6rem;width:100%;min-width:0;max-height:min(58dvh,530px);overflow:auto;overscroll-behavior:contain;padding:.65rem}
+  .step10-mobile-menu {grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content}
   .step10-mobile-menu p {margin:0}
+  .step10-floating-actions .button svg {flex:none}
   .step10-floating-actions .step10-floating-message {display:block}
   .journal-fields :is(button,textarea) {scroll-margin-block:6rem}
   .inventory-layout:has(.step10-floating-actions) {overflow:visible}
@@ -94,15 +94,14 @@
   .analytics-shell .analytics-header p,.analytics-shell .analytics-eyebrow {display:none}
   .analytics-header .analytics-header-actions p:is([role=status],.analytics-share-context) {display:block}
   .analytics-shell,.analytics-deep-dive {min-width:0;gap:.85rem}
-  .audit-disclosure, .analytics-deep-dive .audit-disclosure {min-width:0;padding:.7rem 1.1rem;margin:.55rem 0;border-radius:1rem;background:var(--surface);border:1px solid var(--rule)}
-  .audit-disclosure[open]>summary {margin-bottom:.7rem}
+  .audit-disclosure {margin:.65rem 0;border-radius:1rem;border:1px solid var(--rule)}
+  .analytics-deep-dive .audit-disclosure {margin:0;border-radius:1rem}
   .analytics-shell .analytics-hero-chart {margin:0;padding:clamp(.8rem,2.2vw,1.5rem)}
   .analytics-shell .analytics-hero-svg {min-width:0}
   .analytics-shell .analytics-hero-frame {overflow:visible}
   .analytics-shell .analytics-hero-chart .trend-note {font-size:1rem;color:var(--text)}
   .analytics-hero-svg .hero-axis {font-size:16px}
   .analytics-shell .analytics-header-actions {flex:1;justify-content:end;align-items:center}
-  .pattern-key summary {cursor:pointer;font-weight:600;line-height:1.6}
   .analytics-period {display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem;min-width:0;color:var(--text)}
   .analytics-period-current {display:grid;gap:.15rem;line-height:1.45;font-size:.95rem;overflow-wrap:anywhere}
   .analytics-period-current time {display:inline-block}
@@ -193,7 +192,7 @@
   .analytics-shell .analytics-kpis {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
   .analytics-shell .analytics-kpis article {min-width:0;overflow-wrap:anywhere}
   .member-page :is(p,textarea,input,select,label,.principle-name strong,.form-field>span),.demo-page :is(p,textarea,input,select,label,.principle-name strong,.form-field>span),.join-page :is(input,select,p) {font-size:1rem;line-height:1.55}
-  :is(.member-page,.demo-page,.join-page) :is(small,button,.button,summary,.workspace-tab,.question-principle,.calendar-days span,.calendar-weekdays span,.principle-category-heading,.form-field small,.analytics-hero-legend li,.membership-status,.footer-links a,.footer-legal,.analytics-panel th,.analytics-panel td,.form-field label,.pattern-legend,.analytics-kpis article>span,.trend-chip,.chart-annotations,.practice-scale,.weekday-strip,.brand-words span,.free-account-notice,.step10-draft-status span,.site-footer a,.journal-instructions summary) {font-size:.9rem;line-height:1.4}
+  :is(.member-page,.demo-page,.join-page) :is(small,button,.button,.workspace-tab,.question-principle,.calendar-days span,.calendar-weekdays span,.principle-category-heading,.form-field small,.analytics-hero-legend li,.membership-status,.footer-links a,.footer-legal,.analytics-panel th,.analytics-panel td,.form-field label,.pattern-legend,.analytics-kpis article>span,.trend-chip,.chart-annotations,.practice-scale,.weekday-strip,.brand-words span,.free-account-notice,.step10-draft-status span,.site-footer a) {font-size:.9rem;line-height:1.4}
 }
 
 @media screen {
@@ -387,6 +386,9 @@
   .journal-fields .principle-card:focus-within {border-color:var(--text)}
 }
 @media screen and (max-width:365px) {
+  .member-header .brand-lockup {gap:.4rem}
+  .member-page .member-header .brand-words span {font-size:.67rem}
+  .member-page .member-header .member-settings > summary.button {padding-inline:.5rem;gap:.35rem}
   .journal-fields .state-picker {grid-template-columns:minmax(0,1fr)}
   .login-method-picker.account-method-picker {grid-template-columns:1fr}
 }
@@ -398,4 +400,95 @@
   :is([role="tab"],.pattern-square,.hero-note,.state-picker button,summary):focus-visible {
     outline:3px solid var(--theme-ink);outline-offset:3px
   }
+}
+
+/* Each native details element controls only its own summary, including nested histories. */
+details:not([open]) > .disclosure-summary .disclosure-open,
+details[open] > .disclosure-summary .disclosure-closed { display: none; }
+@media print {
+  .disclosure-summary > svg { display: none; }
+}
+@media screen {
+  details > summary.disclosure-summary {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    min-height: 48px;
+    padding: .65rem 1rem;
+    list-style: none;
+    cursor: pointer;
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+    text-align: start;
+  }
+  summary.disclosure-summary::-webkit-details-marker { display: none; }
+  .disclosure-summary > svg { flex: none; }
+  .disclosure-summary > .disclosure-label { min-width: 0; overflow-wrap: anywhere; }
+  .disclosure-summary > .disclosure-chevron { margin-inline-start: auto; }
+  details[open] > .disclosure-summary > .disclosure-chevron { transform: rotate(180deg); }
+  details > .disclosure-summary:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+
+  /* Standalone actions mirror the date range picker. */
+  details > summary.disclosure-action {
+    width: fit-content;
+    max-width: 100%;
+    border: 1.5px solid var(--text);
+    border-radius: 1.6rem;
+    background: var(--surface);
+  }
+  details[open] > summary.disclosure-action { background: var(--soft); margin-block-end: .65rem; }
+  .step10-report-preview > summary.disclosure-action { justify-content: center; text-align: center; }
+  .step10-report-preview .disclosure-chevron { margin-inline-start: 0; }
+  .step10-mobile-menu .step10-report-preview > summary { width: 100%; }
+
+  /* The full header of each outlined panel is clickable, right up to its edges. */
+  details:has(> summary.disclosure-row) {
+    --row-inset: clamp(.75rem, 2vw, 1.1rem);
+    min-width: 0;
+    padding: 0 var(--row-inset);
+    border-color: color-mix(in srgb, var(--text) 42%, var(--surface));
+    background: var(--surface);
+  }
+  details[open]:has(> .disclosure-row) { padding-block-end: .85rem; }
+  details > summary.disclosure-row {
+    padding: .9rem var(--row-inset, .85rem);
+    margin-inline: calc(-1 * var(--row-inset));
+    border-radius: inherit;
+  }
+  details[open] > summary.disclosure-row {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    background: var(--soft);
+    margin-block-end: .65rem;
+  }
+  .analytics-principle-details summary.disclosure-row { padding-block: .65rem; }
+  .analytics-shell { --panel-inset: clamp(.75rem, 2vw, 1.25rem); }
+  .analytics-shell > :is(.analytics-how-we-count, .analytics-weekly-details, .audit-disclosure, .analytics-report-preview, .analytics-deep-dive) {
+    margin: .85rem var(--panel-inset);
+  }
+  .analytics-report-preview { padding: 0; border-bottom: 0; }
+  .journal-date, .step10-report-preview { min-width: 0; }
+  .analytics-principle-details { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+
+  a.text-link, button.text-link, button.text-button,
+  p a:not(.button), .comparison-learning-links h2 a, .external-mentions a, .public-learning-back {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    text-decoration-thickness: .08em;
+  }
+  button.text-link, button.text-button, .step10-draft-status button { min-height: 44px; }
+  :is(.learning-defect-card, .learning-principle-card, .ri-faq-list) summary > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+@media screen and (hover: hover) {
+  details > summary.disclosure-summary:hover { background: var(--soft); }
+  details[open] > summary.disclosure-summary:hover { background: var(--surface); }
+}
+@media screen and (max-width: 640px) {
+  details > summary.disclosure-action { width: 100%; gap: .45rem; padding-inline: .85rem; }
 }

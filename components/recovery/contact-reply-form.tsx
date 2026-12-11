@@ -1,5 +1,6 @@
 "use client";
 
+import { DisclosureSummary } from "./disclosure-summary";
 import * as React from "react";
 import { contactMessageLimit, isContactReplyToken, type ContactReplyMethod, type ContactTranslation } from "@/lib/contact";
 import { languages, replyLanguageNames } from "@/lib/languages";
@@ -164,7 +165,7 @@ export function ContactReplyForm() {
             <p className="contact-message-text" dir="auto" lang={details.language}>{details.original}</p>
           ) : (
             <details>
-              <summary>Add the original from the notification email</summary>
+              <DisclosureSummary>Add the original from the notification email</DisclosureSummary>
               <form className="form-stack" method="post" onSubmit={(event) => {
                 event.preventDefault();
                 const value = new FormData(event.currentTarget).get("original");

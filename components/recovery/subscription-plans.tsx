@@ -1,5 +1,6 @@
 "use client";
 
+import { DisclosureSummary } from "./disclosure-summary";
 import { languageLocale } from "@/lib/languages";
 
 import { useId } from "react";
@@ -38,7 +39,7 @@ export function SubscriptionSavings() {
     <div className="subscription-savings">
       <strong>{t("Choose yearly and save $34.88 a year (about 58%).", "اشتراک سالانه را انتخاب کنید و هر سال ۳۴٫۸۸ دلار (حدود ۵۸٪) صرفه‌جویی کنید.")}</strong>
       <details>
-        <summary>{t("How savings are calculated", "روش محاسبه صرفه‌جویی")}</summary>
+        <DisclosureSummary>{t("How savings are calculated", "روش محاسبه صرفه‌جویی")}</DisclosureSummary>
         <p className="subscription-calculation" dir="ltr">
           {money(subscriptionPricing.monthly)} × 12 = {money(subscriptionPricing.monthly * 12)}<br />
           {money(subscriptionPricing.monthly * 12)} − {money(subscriptionPricing.yearly)} = {money(yearlySavings)} ({new Intl.NumberFormat(language).format(yearlySavingsPercent)}%)

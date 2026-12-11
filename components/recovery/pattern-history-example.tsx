@@ -1,5 +1,6 @@
 "use client";
 
+import { DisclosureSummary } from "./disclosure-summary";
 import { useState } from "react";
 import { dateTimeFormat, isRtlLanguage, languageLocale } from "@/lib/languages";
 import { principles, todayIso, step10QuestionSetVersion } from "@/lib/inventory";
@@ -74,7 +75,7 @@ export function PatternHistoryExample() {
             <div>{row.cells.map(cell=><i key={cell.from} title={cell.from+" · "+(cell.rate==null?"—":cell.rate+"%")} style={{background:cell.rate == null ? "#aa99cb" : practiceTint(cell.rate)}} />)}</div>
           </div>)}</div>
           <details className="ri-sponsor-example">
-            <summary>{reflectionText(language, "previewSponsor")}</summary>
+            <DisclosureSummary expandedLabel={t("Hide sponsor summary", "پنهان کردن خلاصه برای حامی")}>{reflectionText(language, "previewSponsor")}</DisclosureSummary>
             <p>{reflectionText(language, "weekCaption")} · {reflectionText(language, "chooseSample")}</p>
             <div className="ri-sponsor-samples">
               {notes.map((note) => (

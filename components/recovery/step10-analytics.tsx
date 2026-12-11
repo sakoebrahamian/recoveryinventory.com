@@ -8,7 +8,7 @@ import { localizedText } from "@/lib/localization";
 import { languageLocale } from "@/lib/languages";
 
 import * as React from "react";
-import { BarChart3, CalendarCheck2, Copy, FileDown, Flame, Share2, ShieldCheck, Target, TrendingUp } from "lucide-react";
+import { BarChart3, BookOpenText, CalendarCheck2, Copy, FileDown, Flame, Share2, ShieldCheck, Target, TrendingUp } from "lucide-react";
 import { formatDisplayDate, principleCategories, questionWithPrinciple, step10Questions } from "@/lib/inventory";
 import { createDemoAnalytics } from "./demo-analytics";
 import { PracticeComparisons } from "./practice-comparisons";
@@ -28,7 +28,8 @@ import { Step10PatternSummary } from "./step10-pattern-summary";
 import { Step10PatternVisual } from "./step10-pattern-visual";
 import { Step10WeeklyInsights } from "./step10-weekly-insights";
 import { AnalyticsPeriodPicker } from "./report-period-picker";
-import { Step10ReportChart } from "./step10-report-chart";
+import { Step10ChartPreview } from "./step10-report-chart";
+import { DisclosureSummary } from "./disclosure-summary";
 import { useReportAnalytics } from "./use-report-analytics";
 import { defaultReportPeriod, reportBounds, type ReportPeriod } from "@/lib/step10-report-period";
 
@@ -189,13 +190,13 @@ export function Step10Analytics({ demo = false, recentPeriod, selectedDay, onOpe
       </div>
 
       <PracticeComparisons days={analytics.days} />
-      <details className="audit-disclosure"><summary>{t("This period at a glance", "مروری بر این بازه")}</summary>
+      <details className="audit-disclosure"><DisclosureSummary variant="row" icon={CalendarCheck2}>{t("This period at a glance", "مروری بر این بازه")}</DisclosureSummary>
       <Step10TrendInsights analytics={analytics} />
       <Step10WhatChanged analytics={analytics} />
       <Step10PeriodComparison analytics={analytics} bounds={bounds} />
       </details>
       {bounds && reportAnalytics && <div className="analytics-report-preview">
-        <details className="step10-report-preview" open={chartOpen} onToggle={(event) => setChartOpen(event.currentTarget.open)}><summary>{t("Preview inventory chart", "پیش‌نمایش نمودار ترازنامه")}</summary><Step10ReportChart analytics={reportAnalytics} bounds={bounds} /></details>
+        <Step10ChartPreview analytics={reportAnalytics} bounds={bounds} open={chartOpen} onOpenChange={setChartOpen} />
       </div>}
 
       {demo && analytics.totalEntries > 0 && <Step10PatternSummary analytics={analytics} bounds={bounds} view="map" demo />}
@@ -204,13 +205,15 @@ export function Step10Analytics({ demo = false, recentPeriod, selectedDay, onOpe
       <Step10AnalyticsDetail key={`${bounds.from}:${bounds.through}:${bounds.mode}`} analytics={analytics} bounds={bounds} demo={demo} onOpenDate={onOpenDate} />
 
       <details className="analytics-weekly-details">
-        <summary>{t("View recent weekly writing", "نمایش نوشته‌های هفتگی اخیر")} <span>({analytics.weekly.length})</span></summary>
+        <DisclosureSummary variant="row" icon={BookOpenText} expandedLabel={t("Hide recent weekly writing", "پنهان کردن نوشته‌های هفتگی اخیر")}>
+          {t("View recent weekly writing", "نمایش نوشته‌های هفتگی اخیر")} ({analytics.weekly.length})
+        </DisclosureSummary>
         <Step10WeeklyInsights analytics={analytics} />
       </details>
 
       <Step10PatternSummary key={`summary:${bounds.from}:${bounds.through}`} analytics={analytics} bounds={bounds} demo={demo} />
 
-      <details className="audit-disclosure"><summary>{t("Practice by area", "تمرین بر اساس حوزه")} · {t("Activity over time", "فعالیت در طول زمان")}</summary>
+      <details className="audit-disclosure"><DisclosureSummary variant="row" icon={TrendingUp}>{t("Practice by area", "تمرین بر اساس حوزه")} · {t("Activity over time", "فعالیت در طول زمان")}</DisclosureSummary>
       <div className="analytics-detail-grid">
         <article className="analytics-panel">
           <div className="analytics-panel-heading">

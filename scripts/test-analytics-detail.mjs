@@ -109,6 +109,17 @@ try {
   assert.ok(memberHtml.includes("Your reflection history"));
   assert.ok(memberHtml.includes("INCLUDE_THIS_NOTE"));
   assert.ok(!memberHtml.includes("PREVIOUS_PRIVATE_WORDS"));
+  const { Step10ChartPreview } = await server.ssrLoadModule("/components/recovery/step10-report-chart.tsx");
+  for (const open of [false, true]) {
+    const preview = renderToStaticMarkup(React.createElement(LanguageProvider, null,
+      React.createElement(Step10ChartPreview, { analytics, bounds, open, onOpenChange() {} })));
+    assert.match(preview, /<details [^>]*><summary [^>]*>/);
+    assert.match(preview, /class="disclosure-closed">Preview inventory chart<\/span>/);
+    assert.match(preview, /class="disclosure-open">Hide inventory chart<\/span>/);
+    assert.equal((preview.match(/<svg /g) ?? []).length, 2, "one chart icon and one expansion arrow");
+    assert.equal(preview.includes('class="step10-report-chart"'), open, "only render chart data on expansion");
+    assert.equal(preview.includes("<button"), false, "a native summary needs no nested button");
+  }
   const { PracticeComparisons } = await server.ssrLoadModule("/components/recovery/practice-comparisons.tsx");
   const familyRecords = Array.from({ length: 7 }, (_, index) => make(
     "2026-10-0" + (index + 1), { honesty: "practiced", patience: index < 3 ? "attention" : "practiced", gratitude: "na" },

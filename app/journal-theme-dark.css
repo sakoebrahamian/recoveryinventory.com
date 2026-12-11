@@ -268,7 +268,6 @@
 :where([data-ri-dark]) .analytics-written-card > p{color:var(--theme-ink)}
 :where([data-ri-dark]) .analytics-written-excerpts time{color:var(--theme-muted)}
 :where([data-ri-dark]) .analytics-weekly-details{background:var(--theme-soft)}
-:where([data-ri-dark]) .analytics-weekly-details summary span{color:var(--theme-muted)}
 :where([data-ri-dark]) .analytics-weekly > p{color:var(--theme-ink)}
 :where([data-ri-dark]) .analytics-weekly-card{background:var(--theme-surface)}
 :where([data-ri-dark]) .analytics-weekly-card > span,:where([data-ri-dark]) .analytics-weekly-sample time{color:var(--theme-muted)}
@@ -382,7 +381,6 @@
 :where([data-ri-dark]) .analytics-comparison-grid time,:where([data-ri-dark]) .analytics-comparison-grid span,:where([data-ri-dark]) .analytics-comparison-grid small{color:var(--theme-ink)}
 :where([data-ri-dark]) .analytics-data-note{color:#d9b288;background:#473a1f}
 :where([data-ri-dark]) .analytics-deep-dive details{border:1px solid var(--theme-border)}
-:where([data-ri-dark]) .analytics-principle-details summary span{color:var(--theme-ink)}
 :where([data-ri-dark]) .analytics-deep-dive input[type="checkbox"]{accent-color:#81ddc2}
 :where([data-ri-dark]) .analytics-filter-row select,:where([data-ri-dark]) .analytics-filter-row input{border:1px solid var(--theme-border);background:var(--theme-surface)}
 :where([data-ri-dark]) .analytics-data-table caption{color:var(--theme-ink)}
