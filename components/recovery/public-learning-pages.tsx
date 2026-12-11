@@ -1,3 +1,4 @@
+import { FullPageLink } from "@/components/recovery/full-page-link";
 import { languages, languageNames } from "@/lib/languages";
 
 import { isRtlLanguage } from "@/lib/languages";
@@ -156,8 +157,8 @@ export function PublicLearningHub({ language }: { language: Language }) {
           <p>{copy.ctaText}</p>
         </section>
         <nav aria-label={copy.ctaTitle}>
-          <a className="button button-outline" href="/demo">{copy.demoLabel}</a>
-          <a className="button button-primary" href="/join">{copy.joinLabel}</a>
+          <FullPageLink className="button button-outline" href="/demo">{copy.demoLabel}</FullPageLink>
+          <FullPageLink className="button button-primary" href="/join">{copy.joinLabel}</FullPageLink>
         </nav>
       </section>
 
@@ -267,8 +268,8 @@ export function PublicLearningArticlePage({
               <div><KeyRound size={22} /></div>
               <h2>{ui.privateTools}</h2>
               <p>{ui.privateToolsText}</p>
-              <a className="button button-primary" href="/demo">{ui.demo}</a>
-              <a className="button button-outline" href="/join">{ui.join}</a>
+              <FullPageLink className="button button-primary" href="/demo">{ui.demo}</FullPageLink>
+              <FullPageLink className="button button-outline" href="/join">{ui.join}</FullPageLink>
             </section>
             <section className="public-learning-related">
               <span>{ui.continue}</span>

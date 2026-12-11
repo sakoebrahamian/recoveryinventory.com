@@ -1,6 +1,4 @@
-import { analytics } from "@heycatch/sdk";
 import { startMarketingAnalytics } from "./lib/heycatch-runtime";
 
-// Static browser-entry import, with init held until public-route consent permits it.
-// Private routes never initialize the SDK or attach account identities.
-startMarketingAnalytics(analytics, window);
+// Even the download waits for consent on an eligible public page.
+startMarketingAnalytics(() => import("@heycatch/sdk").then(module => module.analytics), window);

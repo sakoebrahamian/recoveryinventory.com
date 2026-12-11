@@ -1,5 +1,6 @@
 "use client";
 
+import { navigateTabs } from "./tab-keys";
 import { dateTimeFormat } from "@/lib/languages";
 import { localizedText } from "@/lib/localization";
 
@@ -25,7 +26,7 @@ export function Step10PatternVisual({ analytics, bounds, onOpenDate, onExportPat
   const [sort, setSort] = React.useState<"attention" | "practiced" | "principle">("attention");
   const [showAll, setShowAll] = React.useState(false);
   const [selected, setSelected] = React.useState<{ id: string; index: number } | null>(null);
-  const data = React.useMemo(() => buildStep10Patterns(analytics, bounds), [analytics, bounds.from, bounds.through]);
+  const data = React.useMemo(() => buildStep10Patterns(analytics, bounds), [analytics, bounds]);
   const bucketLabels = React.useMemo(() => data.buckets.map((bucket) => rangeLabel(bucket, language)), [data.buckets, language]);
   const headingDate = dateTimeFormat(languageLocale(language), { ...(data.interval === "month" ? { year: "2-digit" as const } : { day: "numeric" as const }), month: "short", timeZone: "UTC" });
   const columnClass = (from: string) => {
@@ -146,7 +147,7 @@ export function Step10PatternVisual({ analytics, bounds, onOpenDate, onExportPat
                           title={label}
                           aria-label={label}
                           aria-pressed={selected?.id === row.id && selected.index === index}
-                          tabIndex={selected?.id === row.id ? selected.index === index ? 0 : -1 : index === 0 ? 0 : -1}
+                          tabIndex={(selectedCell ? selected?.id === row.id && selected.index === index : rowIndex === 0 && index === 0) ? 0 : -1}
                           onKeyDown={(event) => moveCell(event, row.id, index)}
                           onClick={() => setSelected({ id: row.id, index })}
                         >
@@ -168,7 +169,7 @@ export function Step10PatternVisual({ analytics, bounds, onOpenDate, onExportPat
     <h3>{t("Your patterns at a glance", "الگوهای شما در یک نگاه")}</h3>{print && <p>{t("See what you practice consistently and where Needs attention repeats. These visuals use the same selected dates as your detailed information.", "ببینید چه اصولی را پیوسته تمرین می‌کنید و کجا «نیازمند توجه» تکرار می‌شود. این نمودارها از همان تاریخ‌های انتخاب‌شده در اطلاعات جزئی استفاده می‌کنند.")}</p>}
     {printTrends && <div className="pattern-summary-grid"><article className="pattern-summary-strength"><h4>{t("Consistent practice", "تمرین پیوسته")}</h4>{miniList(printTrends.strengths, "practiced")}</article><article className="pattern-summary-focus"><h4>{t("Ongoing focus","نیاز به توجه مستمر")}</h4>{miniList(printTrends.focus, "attention")}</article></div>}
     {print && <p className="pattern-method-note">{t("First half compared with second half","مقایسه نیمه اول با نیمه دوم")}</p>}
-    {!print && <div className="pattern-view-tabs" role="tablist" aria-label={t("Choose a pattern view", "انتخاب نمای الگوها")}><button id="pattern-overview-tab" type="button" role="tab" aria-selected={view === "overview"} aria-controls="pattern-overview-panel" onClick={() => setView("overview")}>{t("Principle overview", "نمای کلی اصول")}</button><button id="pattern-map-tab" type="button" role="tab" aria-selected={view === "map"} aria-controls="pattern-map-panel" onClick={() => setView("map")}>{t("Pattern map", "نقشه الگوها")}</button></div>}
+    {!print && <div className="pattern-view-tabs" role="tablist" onKeyDown={navigateTabs} aria-label={t("Choose a pattern view", "انتخاب نمای الگوها")}><button id="pattern-overview-tab" type="button" role="tab" aria-selected={view === "overview"} tabIndex={view === "overview" ? 0 : -1} aria-controls="pattern-overview-panel" onClick={() => setView("overview")}>{t("Principle overview", "نمای کلی اصول")}</button><button id="pattern-map-tab" type="button" role="tab" aria-selected={view === "map"} tabIndex={view === "map" ? 0 : -1} aria-controls="pattern-map-panel" onClick={() => setView("map")}>{t("Pattern map", "نقشه الگوها")}</button></div>}
     {view === "map" && !print && <div className="practice-scale">
       <span>{t("Practiced share","سهم تمرین")}</span>
       {[0,25,50,75,100].map(n=><span key={n}><i style={{background:practiceTint(n)}}/>{n}%</span>)}

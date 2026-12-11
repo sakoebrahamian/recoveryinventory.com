@@ -24,7 +24,7 @@ export function Step10HeroChart({ analytics, bounds }: { analytics: Step10Analyt
   const { language, t } = useLanguage();
   const rtl = isRtlLanguage(language);
   const locale = languageLocale(language);
-  const points = React.useMemo(() => chartPracticeSeries(analytics.days, bounds), [analytics.days, bounds.from, bounds.through]);
+  const points = React.useMemo(() => chartPracticeSeries(analytics.days, bounds), [analytics.days, bounds]);
   const [selected, setSelected] = React.useState<string | null>(null);
   const answeredDays = points.filter((point) => point.rate !== null);
   const showWriting = points.some(p => p.note) && analytics.days.some(day =>
@@ -88,7 +88,7 @@ export function Step10HeroChart({ analytics, bounds }: { analytics: Step10Analyt
     {answeredDays.length < 2 ? <p className="trend-note">{t("Save inventories on more days to see how your answers change over this period.", "برای دیدن تغییر پاسخ‌هایتان در این بازه، در روزهای بیشتری ترازنامه ذخیره کنید.")}</p> : <>
       {answeredDays.length !== savedCount && <p className="trend-note" aria-hidden="true">{coverage}</p>}
       <div className="analytics-hero-frame">
-        <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={summary} className="analytics-hero-svg">
+        <svg viewBox={`0 0 ${width} ${height}`} role={detailed && showWriting && points.some(point => point.note) ? "group" : "img"} aria-label={summary} className="analytics-hero-svg">
           {daily && points.map((point, index) => (point.weekday === 0 || point.weekday === 6) && <rect key={`weekend-${point.date}`} className="hero-weekend" x={xFor(index) - Math.max(step, 6) / 2} y={padTop} width={Math.max(step, 6)} height={plotHeight} />)}
           {[0, 25, 50, 75, 100].map((rate) => <g key={rate}>
             <line className={rate % 50 === 0 ? "hero-grid is-major" : "hero-grid"} x1={rtl ? padEnd : padStart} x2={rtl ? width - padStart : width - padEnd} y1={yFor(rate)} y2={yFor(rate)} />

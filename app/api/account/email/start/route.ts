@@ -54,6 +54,9 @@ export async function POST(request: Request) {
       return Response.json({ error: "Please sign in before adding an email." }, { status: 401 });
     }
 
+    if (currentAccount?.email) {
+      return Response.json({ error: "Email login active" }, { status: 409 });
+    }
     const existing = await env.DB.prepare(
       "SELECT user_id FROM email_accounts WHERE email = ? LIMIT 1",
     ).bind(email).first<{ user_id: string }>();

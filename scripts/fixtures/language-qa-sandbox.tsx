@@ -14,14 +14,14 @@ export default function LanguageQA() {
   const [requests, setRequests] = React.useState<Array<{ language: string; step: string; message?: string; topic?: string; history?: unknown[] }>>([]);
   const [status, setStatus] = React.useState(200);
   const mock = React.useRef({ t, status });
-  mock.current = { t, status };
+  React.useLayoutEffect(() => { mock.current = { t, status }; }, [t, status]);
   useSerenityJournal(mockReady && !memberView && step !== "none" ? step : null, "2026-11-19");
   React.useEffect(() => {
     const original = window.fetch;
     const access = new URLSearchParams(window.location.search).get("access");
     window.fetch = async (input, options) => {
       const url = String(input);
-      if (url === "/api/account/me") {
+      if (url.split("?")[0] === "/api/account/me") {
         if (access === "guest") return Response.json({}, { status: 401 });
         if (access === "error") return Response.json({}, { status: 503 });
         const member = access !== "free";
@@ -29,6 +29,7 @@ export default function LanguageQA() {
           alias: "Synthetic member", email: null, hasEmailLogin: false, username: "synthetic-member",
           hasPasswordLogin: true, subscriptionStatus: member ? "active" : "free", currentPeriodEnd: 1900000000,
           membershipActive: member, step10CanSave: true, freeWeekActive: !member, freeWeekEndsAt: 1900000000,
+          trialZone: "UTC", trialStart: "2026-11-01", trialToday: "2026-11-19", trialLast: "2026-11-30",
           freeEntriesUsed: 0, freeEntriesLimit: 30, inventoryGuideAvailable: member, hasBillingProfile: false, analyticsOwner: false,
         });
       }
@@ -42,8 +43,8 @@ export default function LanguageQA() {
         ? Response.json({ error: "limit_reached", limit: "daily", resetAt: "2026-11-20T00:00:00.000Z" }, { status: 429 })
         : Response.json({ reply: mock.current.t("What helped you slow down and listen today?", "امروز چه چیزی به شما کمک کرد آرام‌تر شوید و گوش بدهید؟") });
     };
-    setMockReady(true);
-    return () => { window.fetch = original; };
+    const frame = window.requestAnimationFrame(() => setMockReady(true));
+    return () => { window.cancelAnimationFrame(frame); window.fetch = original; };
   }, []);
   return (
     <main style={{ maxWidth: 800, padding: 24, margin: "auto" }}>

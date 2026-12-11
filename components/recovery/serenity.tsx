@@ -5,7 +5,6 @@ import Link from "next/link";
 import { MessageCircle, Minus, Sparkles } from "lucide-react";
 import { inventoryGuideSteps, type InventoryGuideStep } from "@/lib/inventory-guide";
 import { isRtlLanguage } from "@/lib/languages";
-import { reflectionText } from "@/lib/reflection-copy";
 const SerenityConversation = React.lazy(() => import("./inventory-guide").then(m => ({ default: m.SerenityConversation })));
 import { useLanguage } from "./language-provider";
 
@@ -74,8 +73,8 @@ function SerenityWidget({ journal, notice }: { journal: JournalScope | null; not
   const stepLabels: Record<InventoryGuideStep, string> = {
     step4: t("Step 4", "گام ۴"),
     step10: t("Step 10", "گام ۱۰"),
-    step67: reflectionText(language, "step67Label"),
-    step89: reflectionText(language, "step89Label"),
+    step67: t("Steps 6 and 7", "گام‌های ۶ و ۷"),
+    step89: t("Steps 8 and 9", "گام‌های ۸ و ۹"),
   };
 
   const launch = React.useCallback(() => {

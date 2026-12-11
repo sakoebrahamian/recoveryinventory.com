@@ -8,10 +8,9 @@ import { localizedPath } from "@/lib/languages";
 import * as React from "react";
 import type { Language } from "@/lib/inventory";
 import { ThemePicker } from "./theme-picker";
+import { HeaderMenu } from "./header-menu";
 import { SerenityMenuButton } from "./serenity";
 import { BrandMark } from "./brand-mark";
-import { aboutLanguageRoutes } from "@/lib/about-content";
-import { contactRoutes } from "@/lib/contact";
 import {
   LanguageToggle,
   type LanguageRouteMap,
@@ -47,26 +46,26 @@ export function SiteHeader({
           <a href="/demo">{t("Demo", "نسخه آزمایشی")}</a>
           <a href={learnHref}>{t("Learn", "یادگیری")}</a>
           <a href={"/pricing?lang=" + language}>{t("Pricing", "قیمت‌ها")}</a>
-          <a href={aboutLanguageRoutes[language]}>{t("About", "درباره ما")}</a>
-          <a href={contactRoutes[language]}>{t("Contact Us", "تماس با ما")}</a>
+          <a href={localizedPath(language, "/about")}>{t("About", "درباره ما")}</a>
+          <a href={localizedPath(language, "/contact")}>{t("Contact Us", "تماس با ما")}</a>
         </nav>
         <div className="header-actions">
           <LanguageToggle languageOverride={languageOverride} languageRoutes={languageRoutes} />
           <div className="desktop-theme"><ThemePicker language={language} /></div>
-          <details className="public-menu">
+          <HeaderMenu className="public-menu">
             <summary aria-label={t("Menu","منو")}><Menu size={20} /></summary>
             <div>
         <nav className="compact-nav" aria-label={t("Primary navigation", "ناوبری اصلی")}>
           <a href="/demo">{t("Demo", "نسخه آزمایشی")}</a>
           <a href={learnHref}>{t("Learn", "یادگیری")}</a>
           <a href={"/pricing?lang=" + language}>{t("Pricing", "قیمت‌ها")}</a>
-          <a href={aboutLanguageRoutes[language]}>{t("About", "درباره ما")}</a>
-          <a href={contactRoutes[language]}>{t("Contact Us", "تماس با ما")}</a>
+          <a href={localizedPath(language, "/about")}>{t("About", "درباره ما")}</a>
+          <a href={localizedPath(language, "/contact")}>{t("Contact Us", "تماس با ما")}</a>
         </nav>
               <ThemePicker language={language} />
               <SerenityMenuButton>{t("Chat With Serenity", "گفت‌وگو با سرنیتی")}</SerenityMenuButton>
             </div>
-          </details>
+          </HeaderMenu>
           <a href="/recover" className="button button-small button-outline header-login">
             {t("Log in", "ورود")}
           </a>

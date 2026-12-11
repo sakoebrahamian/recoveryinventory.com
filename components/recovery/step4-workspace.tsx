@@ -92,7 +92,7 @@ function Step4PrintDocument({ data }: { data: Step4Data | null }) {
 export function Step4Workspace({ onOpenLearning, onDirtyChange }: Step4WorkspaceProps) {
   const { language, t } = useLanguage();
   const translation = React.useRef(t);
-  translation.current = t;
+  React.useLayoutEffect(() => { translation.current = t; }, [t]);
   const [workbooks, setWorkbooks] = React.useState<Step4WorkbookRecord[]>([]);
   const [selectedId, setSelectedId] = React.useState<string>("new");
   const [newDraft, setNewDraft] = React.useState<Partial<Step4Data>>({ startedDate: todayIso() });

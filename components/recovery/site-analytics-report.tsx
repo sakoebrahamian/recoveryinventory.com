@@ -1,5 +1,6 @@
 "use client";
 
+import { FullPageLink } from "@/components/recovery/full-page-link";
 import { dateTimeFormat, isRtlLanguage, languageLocale, languageNames, supportedLanguage, type Language } from "@/lib/languages";
 import { expandLocalizedRecord, translateForLanguage } from "@/lib/localization";
 import { SITE_ANALYTICS_RECENT_HOURS, type SiteAnalyticsReportData, type SiteAnalyticsTotals } from "@/lib/site-analytics-report";
@@ -507,7 +508,7 @@ export function SiteAnalyticsReport() {
         <div className="member-topbar"><BrandMark /><div className="member-header-actions"><LanguageToggle /><ThemePicker /></div></div><LanguageAvailability />
       </header>
       <div className="site-report-shell">
-        <a className="site-report-back" href="/app"><ArrowLeft size={16} />{copy.back}</a>
+        <FullPageLink className="site-report-back" href="/app"><ArrowLeft size={16} />{copy.back}</FullPageLink>
         <div className="site-report-heading">
           <div><span>{copy.eyebrow}</span><h1>{copy.title}</h1><p>{copy.intro}</p></div>
           <div className="dashboard-heading-actions">

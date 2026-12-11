@@ -1,5 +1,6 @@
 "use client";
 
+import { navigateTabs } from "./tab-keys";
 import { localizedText } from "@/lib/localization";
 
 import { languageLocale } from "@/lib/languages";
@@ -77,11 +78,11 @@ export function RecoveryLearningCenter({ demo = false, initialView = "defects" }
       </div>
 
       <div className="learning-toolbar">
-        <div className="learning-tabs" role="tablist" aria-label={t("Choose a learning library", "انتخاب کتابخانه آموزشی")}>
-          <button className={view === "defects" ? "is-active" : ""} type="button" role="tab" aria-selected={view === "defects"} onClick={() => setView("defects")}>
+        <div className="learning-tabs" role="tablist" onKeyDown={navigateTabs} aria-label={t("Choose a learning library", "انتخاب کتابخانه آموزشی")}>
+          <button className={view === "defects" ? "is-active" : ""} type="button" role="tab" aria-selected={view === "defects"} tabIndex={view === "defects" ? 0 : -1} onClick={() => setView("defects")}>
             <Compass size={17} />{t("Defects & recovery paths", "نقص‌ها و مسیرهای بهبودی")}
           </button>
-          <button className={view === "principles" ? "is-active" : ""} type="button" role="tab" aria-selected={view === "principles"} onClick={() => setView("principles")}>
+          <button className={view === "principles" ? "is-active" : ""} type="button" role="tab" aria-selected={view === "principles"} tabIndex={view === "principles" ? 0 : -1} onClick={() => setView("principles")}>
             <Sparkles size={17} />{t("Principles for personal reflection", "اصول برای تأمل شخصی")}
           </button>
         </div>

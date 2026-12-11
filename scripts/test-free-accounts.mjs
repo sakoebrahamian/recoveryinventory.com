@@ -60,6 +60,17 @@ try {
   assert.equal(local.endsAt, boundary);
   assert.equal(local.active, true);
   assert.equal(access.freeAccountWindow(spring, boundary, "America/Los_Angeles").active, false);
+  // The extra hour in autumn and the new year cannot shorten a calendar trial.
+  for (const [zone, joined, end] of [
+    ["America/Los_Angeles", "2026-11-01T06:55:00Z", "2026-11-30T08:00:00Z"],
+    ["Asia/Tehran", "2026-12-15T20:31:00Z", "2027-01-14T20:30:00Z"],
+  ]) {
+    const start = Date.parse(joined) / 1000;
+    const finish = Date.parse(end) / 1000;
+    assert.equal(access.freeAccountWindow(start, finish - 1, zone).active, true);
+    assert.equal(access.freeAccountWindow(start, finish, zone).active, false);
+    assert.equal(access.freeAccountWindow(start, start, zone).endsAt, finish);
+  }
   assert.equal(access.signupZone("invalid/timezone"), "UTC");
   const date = offset => { const day = new Date(); day.setUTCDate(day.getUTCDate() - offset); return day.toISOString().slice(0, 10); };
   const year = date(0).slice(0, 4);
@@ -94,7 +105,7 @@ try {
     const user = sqlite.prepare("SELECT id, created_at, subscription_status, stripe_customer_id FROM users WHERE alias = ?").get(name);
     assert.ok(user.created_at >= now && user.subscription_status === "inactive" && user.stripe_customer_id === null);
     assert.deepEqual({ ...readAcceptance(user.id) }, { terms_version: signupTermsVersion, language: "en", accepted_at: user.created_at });
-    return { cookie, id: user.id };
+    return { cookie, id: user.id, recoveryCode: (await response.json()).recoveryCode };
   }
   const first = await create("FreeTestOne");
   const email = "synthetic-member@example.test";
@@ -207,6 +218,43 @@ try {
   const list = await savedInventories(first.cookie);
   assert.equal(list.length, 30); assert.ok(list.some(item => item.payload.highlights === "Edited synthetic note"));
   assert.deepEqual(list.find(item => item.date === date(0)).payload, quickCheckIn);
+  // All three sign-in methods must still lead to the same saved work.
+  const linked = "linked@example.test";
+  async function issue(purpose, address, cookie) {
+    const result = await sendEmail(post(emailStartPath, { purpose, email: address, language: "en" }, cookie));
+    assert.equal(result.status, 200);
+    return { challengeId: (await result.json()).challengeId, code: sentEmails.at(-1).text.match(/^\d{6}$/m)[0] };
+  }
+  const link = await issue("add_email", linked, first.cookie);
+  const other = await issue("add_email", "other@example.test", first.cookie);
+  assert.equal((await verifyEmail(post(emailVerifyPath, link, first.cookie))).status, 200);
+  assert.equal((await verifyEmail(post(emailVerifyPath, other, first.cookie))).status, 409, "a pending second code must not replace a verified address");
+  assert.equal((await sendEmail(post(emailStartPath, { purpose: "add_email", email: "new@example.test" }, first.cookie))).status, 409);
+  sqlite.prepare("UPDATE email_challenges SET created_at=? WHERE id=?").run(now - 65, link.challengeId);
+  const signIn = await issue("login", linked);
+  const [recover, password, logout] = await Promise.all(["recover", "password/login", "logout"].map(route => server.ssrLoadModule("/app/api/account/" + route + "/route.ts")));
+  const emailSignIn = await verifyEmail(post(emailVerifyPath, signIn));
+  for (const response of [
+    emailSignIn,
+    await recover.POST(post("/api/account/recover", { recoveryCode: first.recoveryCode })),
+    await password.POST(post("/api/account/password/login", { username: "freetestone", password: anonymousSignup.password })),
+  ]) {
+    assert.equal(response.status, 200);
+    const session = response.headers.get("set-cookie").split(";")[0];
+    assert.deepEqual(await savedInventories(session), list);
+    const view = await (await me.GET(get("/api/account/me", session))).json();
+    assert.equal(view.email, linked);
+    assert.equal(view.freeEntriesUsed, 30);
+    assert.equal(view.draftScope, account.draftScope);
+    await logout.POST(post("/api/account/logout", {}, session));
+    assert.equal((await me.GET(get("/api/account/me", session))).status, 401);
+  }
+  assert.equal((await verifyEmail(post(emailVerifyPath, signIn))).status, 401);
+  sqlite.prepare("UPDATE email_challenges SET created_at=? WHERE id=?").run(now - 65, signIn.challengeId);
+  const expired = await issue("login", linked);
+  sqlite.prepare("UPDATE email_challenges SET expires_at=? WHERE id=?").run(now - 1, expired.challengeId);
+  assert.equal((await verifyEmail(post(emailVerifyPath, expired))).status, 401);
+  console.log("Email linking, three login methods, expired and replayed codes, sign-out and saved history passed.");
   const report = await analytics.GET(get(`/api/analytics/step10?from=${date(29)}&through=${date(0)}&mode=range`, first.cookie));
   assert.equal(report.status, 200); assert.equal((await report.json()).analytics.totalEntries, 30);
   sqlite.prepare("UPDATE users SET created_at = ? WHERE id = ?").run(now - 31 * 86400, first.id);

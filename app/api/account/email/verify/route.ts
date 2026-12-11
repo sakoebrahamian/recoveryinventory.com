@@ -62,6 +62,9 @@ export async function POST(request: Request) {
       if (!challenge.user_id) {
         return Response.json({ error: "No account was found for this email. Create an account first." }, { status: 404 });
       }
+      const linked = await env.DB.prepare("SELECT user_id FROM email_accounts WHERE user_id = ? AND email = ?")
+        .bind(challenge.user_id, challenge.email).first();
+      if (!linked) return Response.json({ error: "This code is no longer valid. Request a new one." }, { status: 401 });
       const session = await createSession(challenge.user_id);
       return Response.json(
         { ok: true, purpose: challenge.purpose },
@@ -109,18 +112,16 @@ export async function POST(request: Request) {
     if (!account || !challenge.user_id || challenge.user_id !== account.id) {
       return Response.json({ error: "Please sign in again before connecting this email." }, { status: 401 });
     }
-    const existing = await env.DB.prepare(
-      "SELECT user_id FROM email_accounts WHERE email = ? LIMIT 1",
-    ).bind(challenge.email).first<{ user_id: string }>();
-    if (existing && existing.user_id !== account.id) {
-      return Response.json({ error: "This email is already connected to another account." }, { status: 409 });
-    }
-    await env.DB.prepare(
+    // A second tab can have another code pending. Attaching an email must
+    // never replace an existing login or take the address from another member.
+    const attached = await env.DB.prepare(
       `INSERT INTO email_accounts (user_id, email, verified_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT(user_id) DO UPDATE SET email = excluded.email,
-       verified_at = excluded.verified_at, updated_at = excluded.updated_at`,
+       VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
     ).bind(account.id, challenge.email, now, now, now).run();
+    if (attached.meta.changes !== 1) {
+      const existing = await env.DB.prepare("SELECT user_id FROM email_accounts WHERE user_id = ?").bind(account.id).first();
+      return Response.json({ error: existing ? "Email login active" : "This email is already connected to another account." }, { status: 409 });
+    }
     return Response.json(
       { ok: true, purpose: challenge.purpose, email: challenge.email },
       { headers: { "cache-control": "no-store" } },

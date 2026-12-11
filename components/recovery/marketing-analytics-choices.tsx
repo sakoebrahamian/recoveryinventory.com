@@ -1,5 +1,6 @@
 "use client";
 
+import { FullPageLink } from "@/components/recovery/full-page-link";
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import { MARKETING_CHOICE_EVENT, MARKETING_CHOICE_KEY, browserRequestsPrivacy, marketingChoice, marketingPath, readMarketingChoice, type MarketingChoice } from "@/lib/heycatch-policy";
@@ -13,21 +14,20 @@ function useMarketingChoice() {
   React.useEffect(() => {
     let stored: MarketingChoice | null = null;
     try { stored = readMarketingChoice(window.localStorage); } catch { /* Optional storage. */ }
-    setChoice(stored); setBlocked(browserRequestsPrivacy(window)); setReady(true);
-    window.dispatchEvent(new CustomEvent(MARKETING_CHOICE_EVENT, { detail: stored }));
     function changed(event: Event) {
       if (event instanceof StorageEvent) {
         if (event.key !== MARKETING_CHOICE_KEY && event.key !== null) return;
         setChoice(marketingChoice(event.newValue));
       } else setChoice(marketingChoice((event as CustomEvent).detail));
       setBlocked(browserRequestsPrivacy(window));
+      setReady(true);
     }
     window.addEventListener(MARKETING_CHOICE_EVENT, changed);
     window.addEventListener("storage", changed);
+    window.dispatchEvent(new CustomEvent(MARKETING_CHOICE_EVENT, { detail: stored }));
     return () => { window.removeEventListener(MARKETING_CHOICE_EVENT, changed); window.removeEventListener("storage", changed); };
   }, [pathname]);
   function choose(next: MarketingChoice) {
-    setChoice(next);
     try { window.localStorage.setItem(MARKETING_CHOICE_KEY, next); } catch { /* Choice still applies on this page. */ }
     window.dispatchEvent(new CustomEvent(MARKETING_CHOICE_EVENT, { detail: next }));
   }
@@ -41,7 +41,7 @@ export function MarketingAnalyticsNotice({ home = false }: { home?: boolean }) {
   return <aside className="marketing-analytics-notice" aria-label={t("Optional website analytics", "آمار اختیاری وب‌سایت")}>
     <strong>{t("Optional website analytics", "آمار اختیاری وب‌سایت")}</strong>
     <p>{t("Allow HeyCatch to measure public-page visits and clicks using random browser identifiers? Private journals, account forms and AI conversations are excluded.", "آیا اجازه می‌دهید HeyCatch بازدید و کلیک صفحه‌های عمومی را با شناسه‌های تصادفی مرورگر بررسی کند؟ دفترهای خصوصی، فرم‌های حساب و گفت‌وگوهای هوش مصنوعی شامل نمی‌شوند.")}</p>
-    <div><button className="button button-primary button-small" type="button" onClick={() => choose("allowed")}>{t("Allow analytics", "اجازه آمارگیری")}</button><button className="button button-outline button-small" type="button" onClick={() => choose("declined")}>{t("No thanks", "نه، ممنون")}</button><a href="/privacy#analytics-choices">{t("Analytics choices", "انتخاب‌های آمارگیری")}</a></div>
+    <div><button className="button button-primary button-small" type="button" onClick={() => choose("allowed")}>{t("Allow analytics", "اجازه آمارگیری")}</button><button className="button button-outline button-small" type="button" onClick={() => choose("declined")}>{t("No thanks", "نه، ممنون")}</button><FullPageLink href="/privacy#analytics-choices">{t("Analytics choices", "انتخاب‌های آمارگیری")}</FullPageLink></div>
   </aside>;
 }
 

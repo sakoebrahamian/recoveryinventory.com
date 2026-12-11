@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccountFeedback, verificationDigits } from "./account-form-feedback";
+import { navigateTabs } from "./tab-keys";
 import * as React from "react";
 import { ArrowLeft, CheckCircle2, Copy, Download, Eye, EyeOff, KeyRound, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { trialRule } from "@/lib/trial-copy";
@@ -32,8 +34,9 @@ export function JoinForm() {
   const [emailVerified, setEmailVerified] = React.useState(false);
   const [termsAcceptedLanguage, setTermsAcceptedLanguage] = React.useState<Language | null>(null);
   const [ageConfirmed, setAgeConfirmed] = React.useState(false);
-  const [message, setMessage] = React.useState("");
+  const { message, success, clearMessage, showError, showSuccess } = useAccountFeedback();
   const [promotionCode, setPromotionCode] = React.useState("");
+  const openingCheckout = React.useRef(false);
   const [billingError, setBillingError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [subscribe, setSubscribe] = React.useState(false);
@@ -58,7 +61,7 @@ export function JoinForm() {
 
   function chooseMethod(next: JoinMethod) {
     setMethod(next);
-    setMessage("");
+    clearMessage();
     setChallengeId("");
     setEmailCode("");
     setTermsAcceptedLanguage(null);
@@ -74,11 +77,11 @@ export function JoinForm() {
   async function createAnonymousAccount(event: React.FormEvent) {
     event.preventDefault();
     if (password !== passwordConfirmation) {
-      setMessage(t("The passwords do not match.", "رمزهای عبور یکسان نیستند."));
+      showError(t("The passwords do not match.", "رمزهای عبور یکسان نیستند."));
       return;
     }
     setBusy(true);
-    setMessage("");
+    clearMessage();
     try {
       const response = await fetch("/api/account/create", {
         method: "POST",
@@ -92,7 +95,7 @@ export function JoinForm() {
       recordSiteAction("account_created");
       setRecoveryCode(result.recoveryCode);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
+      showError(error instanceof Error ? error.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
     } finally {
       setBusy(false);
     }
@@ -101,7 +104,7 @@ export function JoinForm() {
   async function startEmailSignup(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
-    setMessage("");
+    clearMessage();
     try {
       const response = await fetch("/api/account/email/start", {
         method: "POST",
@@ -112,9 +115,9 @@ export function JoinForm() {
       if (!response.ok || !result.challengeId) throw new Error(signupError(result.error, t(result.error || "The verification email could not be sent.", "ایمیل تأیید ارسال نشد.")));
       setChallengeId(result.challengeId);
       setMaskedEmail(result.maskedEmail || email);
-      setMessage(t("We sent a six-digit code to your email.", "یک کد شش‌رقمی به ایمیل شما فرستادیم."));
+      showSuccess(t("We sent a six-digit code to your email.", "یک کد شش‌رقمی به ایمیل شما فرستادیم."));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
+      showError(error instanceof Error ? error.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
     } finally {
       setBusy(false);
     }
@@ -123,7 +126,7 @@ export function JoinForm() {
   async function verifyEmailSignup(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
-    setMessage("");
+    clearMessage();
     try {
       const response = await fetch("/api/account/email/verify", {
         method: "POST",
@@ -134,9 +137,9 @@ export function JoinForm() {
       if (!response.ok) throw new Error(signupError(result.error, t(result.error || "That code was not recognized.", "این کد شناخته نشد.")));
       recordSiteAction("account_created");
       setEmailVerified(true);
-      setMessage(t("Your email account is ready.", "حساب ایمیلی شما آماده است."));
+      showSuccess(t("Your email account is ready.", "حساب ایمیلی شما آماده است."));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
+      showError(error instanceof Error ? error.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
     } finally {
       setBusy(false);
     }
@@ -144,7 +147,7 @@ export function JoinForm() {
 
   async function copyCode() {
     await navigator.clipboard.writeText(recoveryCode);
-    setMessage(t("Recovery code copied.", "کد بازیابی کپی شد."));
+    showSuccess(t("Recovery code copied.", "کد بازیابی کپی شد."));
   }
 
   function downloadCode() {
@@ -155,10 +158,12 @@ export function JoinForm() {
     link.download = "recovery-inventory-code.txt";
     link.click();
     URL.revokeObjectURL(url);
-    setMessage(t("Recovery code downloaded.", "کد بازیابی دانلود شد."));
+    showSuccess(t("Recovery code downloaded.", "کد بازیابی دانلود شد."));
   }
 
   async function beginCheckout() {
+    if (openingCheckout.current) return;
+    openingCheckout.current = true;
     setBusy(true);
     setBillingError("");
     try {
@@ -182,6 +187,7 @@ export function JoinForm() {
         ? t("This is taking longer than expected. Open your workspace to check your website subscription before trying again.", "این کار بیش از حد انتظار طول کشیده است. پیش از تلاش دوباره، فضای کاری خود را باز کنید و وضعیت اشتراک وب‌سایت را بررسی کنید.")
         : error instanceof Error ? error.message : t("Please try again.", "لطفاً دوباره تلاش کنید."));
     } finally {
+      openingCheckout.current = false;
       setBusy(false);
     }
   }
@@ -195,7 +201,7 @@ export function JoinForm() {
         <SubscriptionPlanPicker value={billingPlan} onChange={(plan) => { setBillingPlan(plan); setRenewalConsent(null); }} disabled={busy} />
         <div className="promotion-code-field join-promotion-code">
           <label htmlFor="join-promotion-code">{t("Promotion code (optional)", "کد تخفیف (اختیاری)")}</label>
-          <input id="join-promotion-code" className="form-input" value={promotionCode} onChange={(event) => setPromotionCode(event.target.value)} autoComplete="off" placeholder={t("Enter code", "کد را وارد کنید")} />
+          <input id="join-promotion-code" className="form-input" value={promotionCode} disabled={busy} onChange={(event) => setPromotionCode(event.target.value)} autoComplete="off" placeholder={t("Enter code", "کد را وارد کنید")} />
           <p>{t("Enter a 100%-off forever code here to activate without payment or billing details. Other discounts open secure Stripe checkout for the remaining balance.", "برای فعال‌سازی بدون پرداخت یا اطلاعات صورتحساب، کد تخفیف دائمی ۱۰۰٪ را اینجا وارد کنید. تخفیف‌های دیگر برای پرداخت مبلغ باقی‌مانده، پرداخت امن Stripe را باز می‌کنند.")}</p>
         </div>
         <RenewalConsent plan={billingPlan} checked={Boolean(acceptedRenewalVersion)} onChange={(checked) => setRenewalConsent(checked ? renewalChoice : null)} disabled={disabled || busy} />
@@ -238,11 +244,11 @@ export function JoinForm() {
           <div className="account-card-header">
             <h2>{t("Choose how to create your account", "روش ایجاد حساب را انتخاب کنید")}</h2>
           </div>
-          <div className="account-method-picker" role="tablist" aria-label={t("Account type", "نوع حساب")}>
-            <button type="button" role="tab" aria-selected={method === "anonymous"} className={method === "anonymous" ? "is-active" : ""} onClick={() => chooseMethod("anonymous")}>
+          <div className="account-method-picker" role="tablist" onKeyDown={navigateTabs} aria-label={t("Account type", "نوع حساب")}>
+            <button type="button" role="tab" aria-selected={method === "anonymous"} tabIndex={method === "anonymous" ? 0 : -1} className={method === "anonymous" ? "is-active" : ""} onClick={() => chooseMethod("anonymous")}>
               <KeyRound size={20} /><span><strong>{t("Anonymous account", "حساب ناشناس")}</strong><small>{t("Username + password + recovery code", "نام کاربری، رمز عبور و کد بازیابی")}</small></span>
             </button>
-            <button type="button" role="tab" aria-selected={method === "email"} className={method === "email" ? "is-active" : ""} onClick={() => chooseMethod("email")}>
+            <button type="button" role="tab" aria-selected={method === "email"} tabIndex={method === "email" ? 0 : -1} className={method === "email" ? "is-active" : ""} onClick={() => chooseMethod("email")}>
               <Mail size={20} /><span><strong>{t("Email account", "حساب ایمیلی")}</strong><small>{t("Email verification codes", "کدهای تأیید ایمیلی")}</small></span>
             </button>
           </div>
@@ -318,10 +324,10 @@ export function JoinForm() {
           <form className="form-stack" onSubmit={verifyEmailSignup}>
             <div className="form-field">
               <label htmlFor="join-email-code">{t("Six-digit verification code", "کد تأیید شش‌رقمی")}</label>
-              <input id="join-email-code" className="form-input email-code-input" value={emailCode} onChange={(event) => setEmailCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required dir="ltr" />
+              <input id="join-email-code" className="form-input email-code-input" value={emailCode} onChange={(event) => setEmailCode(verificationDigits(event.target.value))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required dir="ltr" />
             </div>
             {termsConfirmation}
-            {message && <p className={message.includes("sent") || message.includes("Enviamos") || message.includes("فرستادیم") ? "form-success" : "form-error"} role="status">{message}</p>}
+            {message && <p className={success ? "form-success" : "form-error"} role={success ? "status" : "alert"}>{message}</p>}
             <button className="button button-primary button-full" type="submit" disabled={busy || emailCode.length !== 6}>
               <ShieldCheck size={18} />{busy ? t("Verifying…", "در حال تأیید…") : t("Verify and create account", "تأیید و ایجاد حساب")}
             </button>
@@ -345,7 +351,7 @@ export function JoinForm() {
             </div>
           </div>
           <label className="confirmation-check"><input type="checkbox" checked={saved} onChange={(event) => setSaved(event.target.checked)} /><span>{t("I copied or downloaded my recovery code and stored it privately.", "کد بازیابی خود را کپی یا دانلود کردم و در جایی خصوصی نگه داشتم.")}</span></label>
-          {message && <p className={message.includes("copied") || message.includes("download") || message.includes("copiad") || message.includes("descargad") || message.includes("کپی") || message.includes("دانلود") ? "form-success" : "form-error"}>{message}</p>}
+          {message && <p className={success ? "form-success" : "form-error"} role={success ? "status" : "alert"}>{message}</p>}
           {activationControls(!saved)}
           <p className="fine-print"><ShieldCheck size={14} /> {t("You can add an email later without losing your inventories or website subscription.", "بعداً می‌توانید بدون از دست دادن ترازنامه‌ها یا اشتراک وب‌سایت، ایمیل اضافه کنید.")}</p>
         </>
