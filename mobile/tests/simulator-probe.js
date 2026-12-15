@@ -10,6 +10,19 @@
     }
     throw Error('Missing '+selector)
   }
+  // The iOS simulator can report the previous scroll offset while a new frame
+  // is being composited. Observe the one tap until the requested edge holds.
+  // Never issue another scroll or tap to get the expected result.
+  async function waitForScroll(action,atDestination){
+    let stable=0
+    await sleep(300)
+    for(let i=0;i<30;i++){
+      stable=atDestination()?stable+1:0
+      if(stable===3)return
+      await sleep(100)
+    }
+    throw Error(action+' y='+scrollY+' height='+document.documentElement.scrollHeight+' view='+innerHeight)
+  }
   async function verifyReports(){
     ;(await find('.workspace-tabs button:nth-child(3)')).click()
     const chart=await find('.analytics-pattern-visual .pattern-map-scroll')
@@ -24,17 +37,18 @@
     if(Math.abs(label.getBoundingClientRect().left-x)>1||Math.abs(principle.getBoundingClientRect().left-y)>1)
       throw Error('Moving category or principle')
     ;(await find('.page-jumps:not([hidden]) [data-jump=bottom]:not([hidden])')).click()
-    await sleep(300)
-    if(document.documentElement.scrollHeight-innerHeight-scrollY>10)throw Error('Jump to bottom')
+    await waitForScroll('Jump to bottom',()=>Math.abs(document.documentElement.scrollHeight-innerHeight-scrollY)<=10)
     ;(await find('[data-jump=top]:not([hidden])')).click()
-    await sleep(300)
-    if(scrollY>2)throw Error('Jump to top')
+    await waitForScroll('Jump to top',()=>Math.abs(scrollY)<=2)
     const reports=document.querySelectorAll('.pattern-summary-export')
     const section=reports[reports.length-1]
     section.querySelector('button').click()
     const image=await find('.report-thumbnail img')
     image.scrollIntoView({block:'center'})
-    await sleep(250)
+    await waitForScroll('Reveal preview',()=>{
+      const box=image.getBoundingClientRect()
+      return box.height>0 && box.bottom>0 && box.top<innerHeight
+    })
     const previous=scrollY
     image.click()
     const full=await find('.report-viewer[open] img')
@@ -46,9 +60,8 @@
     await sleep(220)
     if(full.clientWidth<=width)throw Error('Report zoom')
     window.riBack()
-    await sleep(300)
-    if(document.querySelector('.report-viewer[open]')||!image.isConnected||Math.abs(previous-scrollY)>3)
-      throw Error('Report return '+previous+' '+scrollY)
+    await waitForScroll('Report return '+previous,()=>!document.querySelector('.report-viewer[open]') &&
+      image.isConnected && Math.abs(previous-scrollY)<=3)
   }
   async function checkAccountNavigation(){
     await find('.account-panels')
