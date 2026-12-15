@@ -12,7 +12,7 @@ async function fixture(browser){
     window.RI={postMessage(raw){
       const {id,op,mime,value}=JSON.parse(raw)
       if(['document','sharePDF','printPage','external'].includes(op)){
-        window.sent.push({op,mime,signature:value.slice(0,10)})
+        window.sent.push({op,mime,signature:value.slice(0,10),href:op==='external'?value:null})
       }
       const result=op==='config'?{prefs:'{}',hasSession:false}:op==='api'?{status:401,body:{}}:true
       window.riReply(id,btoa(JSON.stringify({result})))
@@ -102,6 +102,21 @@ for(const engine of [chromium,webkit]){
           assert.equal(call.mime,png?'image/png':'application/pdf')
           assert.ok(call.signature.startsWith(png?'iVBOR':'JVBER'))
         }
+      }
+    }
+    for(const slug of ['12steps-online','innerascent']){
+      await p.evaluate(slug=>window.riGo('/vs/'+slug),slug)
+      await p.locator('.about-story-languages [hreflang=es]').tap()
+      await p.waitForFunction(()=>document.documentElement.lang==='es')
+      const sources=p.locator('a[hreflang=en][href^="https:"]')
+      assert.equal(await sources.count(),2)
+      for(const item of await sources.all()){
+        const url=await item.getAttribute('href')
+        await item.tap()
+        const command=await p.evaluate(()=>window.sent.shift())
+        assert.equal(command.op,'external')
+        assert.equal(command.href,url)
+        assert.equal(await p.locator('html').getAttribute('lang'),'es')
       }
     }
     assert.deepEqual(errors,[])

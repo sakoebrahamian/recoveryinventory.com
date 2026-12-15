@@ -90,8 +90,10 @@ function Application(){
   const {t,setLanguage}=useLanguage()
   useEffect(()=>{
     function choose(e){
-      const link=e.target?.closest?.('a[hreflang]')
-      if(!link)return
+      // A source citation can also describe the destination's language. Only
+      // the site's language pickers set both the label and destination locale.
+      const link=e.target?.closest?.('a[lang][hreflang]')
+      if(!link||e.defaultPrevented||link.lang!==link.hreflang||!link.getAttribute('href')?.startsWith('/'))return
       e.preventDefault()
       const locale=link.getAttribute('hreflang')
       setLanguage(locale).catch(()=>setMessage('Could not switch language.'))
