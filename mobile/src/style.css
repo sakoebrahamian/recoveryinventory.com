@@ -1,15 +1,19 @@
 /* The four original website stylesheets come first. Only device controls and
    viewport constraints belong here. The native hosts already apply safe areas. */
 @media screen {
-  html {scroll-behavior:auto;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+  html {scroll-behavior:auto;scroll-padding-top:calc(var(--app-bar-height,66px) + 10px);-webkit-text-size-adjust:100%}
   body {margin:0}
-  .device-nav {position:sticky;top:0;z-index:60;display:flex;gap:.5rem;justify-content:space-between;
-    padding:.3rem max(.75rem,calc((100vw - 1170px)/2));border-bottom:1px solid var(--rule);background:var(--paper)}
+  /* Keep controls in the viewport even during iPad document-height changes. */
+  #app {padding-top:var(--app-bar-height,0px)}
+  .device-nav,html.native-member .member-page .member-header {
+    position:fixed;inset:0 0 auto;z-index:60;background:var(--paper);border-bottom:1px solid var(--rule)
+  }
+  .device-nav {display:flex;gap:.5rem;justify-content:space-between;
+    padding:.3rem max(.75rem,calc((100vw - 1170px)/2))}
   .device-nav .button,.member-page .member-topbar .device-back{display:inline-flex;min-height:44px;width:auto;gap:.35rem;padding:.4rem .75rem}
   [dir=rtl] .device-back svg{transform:rotate(180deg)}
   html.native-member .device-nav{display:none}
-  html.native-member .member-page .member-header{position:sticky;top:0;background:var(--paper);z-index:60;border-bottom:1px solid var(--rule)}
-  html.native-member .member-page{overflow:visible}
+  html.native-member .member-page{overflow:visible;min-height:calc(100dvh - var(--app-bar-height,0px))}
   .public-learning-languages>div{min-width:0;max-width:100%;flex-wrap:wrap;border-radius:1.4rem}
   .public-learning-languages a{overflow-wrap:anywhere}
   .device-options label>span {display:flex;align-items:center;gap:.5rem}

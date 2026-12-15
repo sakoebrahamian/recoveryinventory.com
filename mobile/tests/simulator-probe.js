@@ -10,6 +10,29 @@
     }
     throw Error('Missing '+selector)
   }
+  async function checkAccountNavigation(){
+    await find('.account-panels')
+    window.scrollTo(0,document.documentElement.scrollHeight)
+    // The simulator may still be compositing a long workbook at the first frame.
+    await sleep(320)
+    let issue=''
+    for(let attempt=0;attempt<25;attempt++){
+      issue=''
+      for(const selector of ['.member-header [data-back]','.member-home']){
+        const button=await find(selector)
+        const r=button.getBoundingClientRect()
+        const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)
+        if(r.top< -1 || r.bottom>innerHeight || r.width<30 || r.height<40 ||
+           r.left< -1 || r.right>innerWidth+1 || !button.contains(hit)){
+          issue='Hidden '+selector+' '+[r.left,r.top,r.width,r.height,innerWidth,innerHeight,scrollY].map(Math.round).join(',')
+          break
+        }
+      }
+      if(!issue)return
+      await sleep(100)
+    }
+    throw Error(issue)
+  }
   try{
     record('{}')
     await find('.ri-hero-actions a[href^="/demo"]')
@@ -54,17 +77,11 @@
     ;(await find('.member-workspace-tabs button:nth-child(2)')).click()
     await find('[data-inventory=step4]')
     ;(await find('.member-workspace-tabs button:last-child')).click()
-    await find('.account-panels')
-    window.scrollTo(0,document.documentElement.scrollHeight)
-    await sleep(320)
-    for(const selector of ['.member-header [data-back]','.member-home']){
-      const r=(await find(selector)).getBoundingClientRect()
-      if(r.top< -1 || r.bottom>innerHeight || r.width<30)throw Error('Hidden '+selector)
-    }
+    await checkAccountNavigation()
     ;(await find('.member-header [data-back]')).click()
     await find('[data-inventory=step4]')
     ;(await find('.member-workspace-tabs button:last-child')).click()
-    await find('.account-panels')
+    await checkAccountNavigation()
     ;(await find('.member-home')).click()
     await find('.ri-hero')
     await sleep(300)

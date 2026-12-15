@@ -8,7 +8,7 @@ permissions:
 jobs:
   apple:
     runs-on: macos-latest
-    timeout-minutes: 18
+    timeout-minutes: 23
     defaults:
       run:
         working-directory: mobile
@@ -49,10 +49,12 @@ jobs:
       - name: Launch a test copy on iPhone and iPad
         run: bash tests/apple.sh
       - name: Record simulated layout with fictional account
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: iPhone-iPad-layout
           path: mobile/build/iP*-account.png
+          if-no-files-found: ignore
           retention-days: 2
   android:
     runs-on: ubuntu-latest

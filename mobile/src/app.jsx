@@ -108,14 +108,27 @@ function Application(){
   useLayoutEffect(()=>{
     const root=document.documentElement
     root.dataset.page=route.path
+    let bar
+    function reserveSpace(){
+      if(bar)root.style.setProperty('--app-bar-height',bar.getBoundingClientRect().height+'px')
+      else root.style.removeProperty('--app-bar-height')
+    }
+    const size=new ResizeObserver(reserveSpace)
     function header(){
       // Use the site's member header when available, even on loading and error screens.
-      root.classList.toggle('native-member',!!document.querySelector('.member-header [data-back]'))
+      const member=document.querySelector('.member-header [data-back]')?.closest('.member-header')
+      const next=member||document.querySelector('.device-nav')
+      if(next===bar)return
+      root.classList.toggle('native-member',!!member)
+      size.disconnect()
+      bar=next
+      reserveSpace()
+      if(bar)size.observe(bar)
     }
     const observer=new MutationObserver(header)
     observer.observe(document.getElementById('app'),{childList:true,subtree:true})
     header()
-    return ()=>observer.disconnect()
+    return ()=>{observer.disconnect();size.disconnect()}
   },[id])
   return <>
     {route.path!=='/' && <nav className="device-nav">

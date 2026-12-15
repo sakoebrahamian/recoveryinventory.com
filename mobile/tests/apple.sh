@@ -3,7 +3,7 @@ set -euo pipefail
 app=build/iOS/Build/Products/Debug-iphonesimulator/RecoveryInventory.app
 bundle=com.recoveryinventory.mobile
 RI_SIMULATOR_PROBE=1 npm run ios >build/simulator-build.log || { tail -60 build/simulator-build.log; exit 1; }
-for family in iPhone iPad; do
+for family in iPad iPhone; do
   device=$(xcrun simctl list devices available --json | python3 -c '
 import json,sys
 groups=json.load(sys.stdin)["devices"]
@@ -27,7 +27,7 @@ print(devices[0]["udid"])' "$family")
   if [[ "$result" != passed-* ]]; then
     xcrun simctl spawn "$device" log show --last 2m --predicate 'process == "RecoveryInventory"' --style compact | tail -40 || true
   fi
-  if [[ "$result" == passed-* ]]; then
+  if [[ "$result" == passed-* || "$result" == failed-* ]]; then
     xcrun simctl io "$device" screenshot "build/$family-account.png"
   fi
   xcrun simctl shutdown "$device"
