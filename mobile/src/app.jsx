@@ -1,6 +1,5 @@
 import {Component,useState,useEffect,useLayoutEffect} from 'react'
 import {createRoot} from 'react-dom/client'
-import {House} from 'lucide-react'
 import {LanguageProvider,useLanguage} from '@/components/recovery/language-provider'
 import {ThemeProvider} from '@/components/recovery/theme-provider'
 import {SerenityProvider} from '@/components/recovery/serenity'
@@ -25,11 +24,10 @@ import Join from '@/app/join/page'
 import Pricing from '@/app/pricing/page'
 import Terms from '@/app/terms/page'
 import Privacy from '@/app/privacy/page'
-import {MobileBack} from './adapters'
-import {PageJumps} from './page-tools'
+import {MobileBack,UnlockOffer} from './adapters'
 import {packaged} from './session'
 import {setup} from './device'
-import {bindRouter,usePage,route,home} from './navigation'
+import {bindRouter,usePage,route,home,root as firstScreen} from './navigation'
 import './style.css'
 
 function Screen(){
@@ -101,6 +99,23 @@ function Application(){
     document.addEventListener('click',choose)
     return ()=>document.removeEventListener('click',choose)
   },[setLanguage])
+  useEffect(()=>{
+    // The on-screen keyboard shrinks the visible area. Note when it is open, so the
+    // tab bar can step aside. Pinch zoom also shrinks it, so only count unzoomed changes.
+    const view=window.visualViewport
+    if(!view)return
+    let base={width:0,height:0}
+    function update(){
+      if(Math.abs(view.scale-1)>.01)return
+      const width=Math.round(innerWidth)
+      if(width!==base.width)base={width,height:view.height}
+      base.height=Math.max(base.height,view.height)
+      document.documentElement.classList.toggle('keyboard-open',base.height-view.height>120)
+    }
+    view.addEventListener('resize',update)
+    update()
+    return ()=>view.removeEventListener('resize',update)
+  },[])
   const [message,setMessage]=useState('')
   useEffect(()=>{
     let timer
@@ -112,6 +127,8 @@ function Application(){
     const root=document.documentElement
     root.dataset.page=route.path
     let bar
+    // One top bar per screen: the website's own header carries the Back button.
+    // The plain device bar is only a fallback for screens without that header.
     function reserveSpace(){
       if(bar)root.style.setProperty('--app-bar-height',bar.getBoundingClientRect().height+'px')
       else root.style.removeProperty('--app-bar-height')
@@ -119,10 +136,14 @@ function Application(){
     const size=new ResizeObserver(reserveSpace)
     function header(){
       // Use the site's member header when available, even on loading and error screens.
-      const member=document.querySelector('.member-header [data-back]')?.closest('.member-header')
-      const next=member||document.querySelector('.device-nav')
+      const member=document.querySelector('.member-page .member-header')
+      const site=!member&&document.querySelector('#app .site-header')
+      const next=member||site||document.querySelector('.device-nav')
       if(next===bar)return
       root.classList.toggle('native-member',!!member)
+      root.classList.toggle('native-site',!!site)
+      bar?.classList.remove('app-top-bar')
+      next?.classList.add('app-top-bar')
       size.disconnect()
       bar=next
       reserveSpace()
@@ -134,14 +155,11 @@ function Application(){
     return ()=>{observer.disconnect();size.disconnect()}
   },[id])
   return <>
-    {route.path!=='/' && <nav className="device-nav">
-      <MobileBack/>
-      <button type="button" className="button button-outline button-small" data-home onClick={home}><House size={16}/>{t('Home','خانه')}</button>
-    </nav>}
+    {route.path!==firstScreen() && <nav className="device-nav"><MobileBack/></nav>}
     <RecoverablePage key={id}>
       <SerenityProvider><Screen/></SerenityProvider>
     </RecoverablePage>
-    <PageJumps/>
+    <UnlockOffer/>
     {message && <div className="device-notice" role="status" onClick={()=>setMessage('')}>{message}</div>}
   </>
 }

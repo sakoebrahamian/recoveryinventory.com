@@ -1,6 +1,6 @@
 {
   "name": "recovery-inventory-mobile",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,6 +15,8 @@
     "react-dom": "19.2.6"
   },
   "devDependencies": {
+    "@fontsource-variable/gelasio": "5.3.1",
+    "@fontsource-variable/nunito-sans": "5.3.1",
     "@tailwindcss/postcss": "^4.2.1",
     "esbuild": "0.27.7",
     "playwright": "1.58.2",

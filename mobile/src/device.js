@@ -3,6 +3,7 @@ import {themePreferenceKey, supportedTheme, isDarkTheme} from '@/lib/journal-the
 import {supportedLanguage} from '@/lib/languages'
 import {packaged, native, pushDay, checkScope, equal} from './session'
 import {allowExit, notice, reset, route} from './navigation'
+import {word} from './adapters'
 
 const cachedDays=new Map()
 const drafts=new Map()
@@ -38,9 +39,38 @@ window.riPrefs={
   setItem(key,value){
     prefs.set(key,value)
     if(!packaged)return
-    const next={lang:prefs.get('ri-language'),skin:prefs.get(themePreferenceKey),trial:prefs.get('ri-trial-notice-hidden')}
+    const next={lang:prefs.get('ri-language'),skin:prefs.get(themePreferenceKey),trial:prefs.get('ri-trial-notice-hidden'),offer:prefs.get('ri-unlock-offered')}
     native('prefs',JSON.stringify(next)).catch(()=>notice('Could not remember preferences.'))
+    if(key===themePreferenceKey||key==='ri-language')syncChrome()
   }
+}
+
+// Match the phone's status bar, navigation bar and lock screen to the chosen theme and language.
+function hex(css){
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=1
+  const ctx=canvas.getContext('2d')
+  ctx.fillStyle=css
+  ctx.fillRect(0,0,1,1)
+  const [r,g,b]=ctx.getImageData(0,0,1,1).data
+  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('')
+}
+let chromeFrame=0
+export function syncChrome(){
+  if(!packaged)return
+  cancelAnimationFrame(chromeFrame)
+  // Wait one frame so the new theme's colors are applied before reading them.
+  chromeFrame=requestAnimationFrame(()=>{
+    const probe=document.createElement('span')
+    probe.style.cssText='position:absolute;visibility:hidden;color:var(--text);background:var(--paper)'
+    document.body.append(probe)
+    const style=getComputedStyle(probe)
+    const paper=hex(style.backgroundColor), ink=hex(style.color)
+    probe.remove()
+    const language=prefs.get('ri-language')||'en'
+    const text=Object.fromEntries(['locked','unlock','password','reason'].map(key=>[key,word(key,language)]))
+    native('chrome',JSON.stringify({paper,ink,dark:document.documentElement.hasAttribute('data-ri-dark'),rtl:['fa','ar'].includes(language),...text})).catch(()=>{})
+  })
 }
 
 function response(status,body){
@@ -133,7 +163,10 @@ async function request(input,init={}){
   const {body,status}=result
   if(status===401 && resource==='account/me')window.riSignedIn=false
   if(status>=200&&status<300){
-    if(['account/create','account/recover','account/password/login','account/email/verify'].includes(resource))window.riSignedIn=true
+    if(['account/create','account/recover','account/password/login','account/email/verify'].includes(resource)){
+      window.riSignedIn=true
+      window.dispatchEvent(new Event('ri-signed-in'))
+    }
     if(resource==='account/me'){
       const next=checkScope(body)
       if(owner && owner.draftScope!==next.draftScope){
@@ -155,9 +188,9 @@ async function request(input,init={}){
   return response(status,body)
 }
 export async function logOut(){
-  if(signingOut || !allowExit())return
-  if(syncing){notice('Finishing your save…');return}
-  if(drafts.size && !confirm('Discard unsaved Step 10 drafts on this device and sign out?'))return
+  if(signingOut || !allowExit())return false
+  if(syncing){notice('Finishing your save…');return false}
+  if(drafts.size && !confirm('Discard unsaved Step 10 drafts on this device and sign out?'))return false
   signingOut=true
   try{
     await native('api','',{path:'account/logout',body:'{}'}).catch(()=>{})
@@ -173,7 +206,8 @@ export async function logOut(){
       window.riConfig.alarm=''
     }
     reset('/recover')
-  }catch{notice('Could not clear the session on this device. Try signing out again.')}
+    return true
+  }catch{notice('Could not clear the session on this device. Try signing out again.');return false}
   finally{signingOut=false}
 }
 
@@ -185,6 +219,14 @@ export async function setup(){
   prefs.set(themePreferenceKey,theme)
   prefs.set('ri-language',supportedLanguage(saved.lang)||supportedLanguage(navigator.language)||supportedLanguage(navigator.language.split('-')[0])||'en')
   prefs.set('ri-trial-notice-hidden',saved.trial||'0')
+  prefs.set('ri-unlock-offered',saved.offer||'0')
+  // Avenir Next and Georgia ship with iPhones but not Android. Use the bundled look-alikes there.
+  const fonts=document.getElementById('android-fonts')
+  if(fonts && /Android/i.test(navigator.userAgent)){
+    const style=document.createElement('style')
+    style.textContent=fonts.innerHTML
+    document.head.append(style)
+  }
   document.documentElement.dataset.riTheme=theme
   if(isDarkTheme(theme))document.documentElement.dataset.riDark=''
   window.riSignedIn=!!config.hasSession
@@ -201,10 +243,15 @@ export async function setup(){
       }
     }catch{readFailed=true;throw Error('Unable to read protected data. Please reopen the app.')}
   }
+  // From the lock screen: sign out here so the member can log in with a password instead.
+  window.riPasswordInstead=async()=>{
+    if(await logOut())await native('signedOut').catch(()=>{})
+  }
   window.riResume=()=>{
     window.dispatchEvent(new Event('ri-calendar-refresh'))
     return retry()
   }
+  syncChrome()
   window.addEventListener('online',retry)
   window.setInterval(retry,60000)
   setTimeout(retry,3500)

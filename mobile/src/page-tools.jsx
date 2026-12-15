@@ -1,6 +1,6 @@
 import {useLayoutEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
-import {ArrowUpToLine,ArrowDownToLine,ZoomIn,ZoomOut,Maximize,X} from 'lucide-react'
+import {ZoomIn,ZoomOut,Maximize,X} from 'lucide-react'
 import {useLanguage} from '@/components/recovery/language-provider'
 
 const labels={
@@ -14,61 +14,6 @@ const labels={
   hy:['Անցնել էջի սկիզբ','Անցնել էջի վերջ','Մեծացնել','Փոքրացնել','Հարմարեցնել էկրանին'],
   it:['Vai in alto','Vai in fondo','Ingrandisci','Riduci','Adatta allo schermo'],
   el:['Στην αρχή','Στο τέλος','Μεγέθυνση','Σμίκρυνση','Προσαρμογή στην οθόνη']
-}
-
-export function PageJumps(){
-  const {language}=useLanguage()
-  const [up,down]=labels[language]||labels.en
-  const bar=useRef(null)
-  useLayoutEffect(()=>{
-    const nav=bar.current
-    const root=document.documentElement
-    let frame=0
-    function update(){
-      frame=0
-      const room=root.scrollHeight-innerHeight
-      const top=scrollY>4, bottom=room-scrollY>4
-      nav.hidden=room<Math.min(240,innerHeight*.4)||(!top&&!bottom)
-      if(nav.hidden)return
-      nav.firstElementChild.hidden=!top
-      nav.lastElementChild.hidden=!bottom
-      // Leave the website's Save bar and chat launcher fully usable on rotation.
-      let gap=12
-      for(const item of document.querySelectorAll('.step10-floating-actions,.serenity-launcher:not([hidden])')){
-        const r=item.getBoundingClientRect()
-        const position=getComputedStyle(item).position
-        if(r.height && r.top<innerHeight && (position==='fixed'||(position==='sticky'&&r.bottom>innerHeight-110))){
-          gap=Math.max(gap,Math.ceil(innerHeight-r.top)+10)
-        }
-      }
-      nav.style.bottom=gap+'px'
-    }
-    function schedule(){if(!frame)frame=requestAnimationFrame(update)}
-    const size=new ResizeObserver(schedule)
-    size.observe(document.getElementById('app'))
-    const changes=new MutationObserver(schedule)
-    changes.observe(document.getElementById('app'),{childList:true,subtree:true,attributes:true,attributeFilter:['open','class']})
-    window.addEventListener('resize',schedule)
-    window.addEventListener('scroll',schedule,{passive:true})
-    update()
-    return ()=>{
-      size.disconnect()
-      changes.disconnect()
-      cancelAnimationFrame(frame)
-      window.removeEventListener('resize',schedule)
-      window.removeEventListener('scroll',schedule)
-    }
-  },[])
-  function jump(end){
-    // On Home, offscreen sections normally have an estimated height. Measure
-    // their actual layout before jumping so WebKit lands on the last line.
-    if(end)document.querySelector('.landing-v2')?.setAttribute('data-measured','')
-    window.scrollTo({top:end?document.documentElement.scrollHeight:0,behavior:'instant'})
-  }
-  return <div className="page-jumps" ref={bar} hidden>
-    <button type="button" data-jump="top" aria-label={up} title={up} onClick={()=>jump(false)}><ArrowUpToLine aria-hidden size={21}/></button>
-    <button type="button" data-jump="bottom" aria-label={down} title={down} onClick={()=>jump(true)}><ArrowDownToLine aria-hidden size={21}/></button>
-  </div>
 }
 
 // The original report component owns and revokes this local URL. Keep it mounted

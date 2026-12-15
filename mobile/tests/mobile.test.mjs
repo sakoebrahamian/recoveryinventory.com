@@ -16,7 +16,10 @@ function device(){
     const {id,op,value,path,body}=JSON.parse(raw)
     const reply=r=>window.riReply(id,btoa(Array.from(new TextEncoder().encode(JSON.stringify(r)),v=>String.fromCharCode(v)).join('')))
     const done=result=>reply({result})
-    if(op==='config')return done({prefs:'{}',lock:false,alarm:''})
+    if(op==='config')return done({prefs:window.savedPrefs||'{}',lock:!!window.lockOn,alarm:'',biometry:'face'})
+    if(op==='prefs')window.savedPrefs=value
+    if(op==='lock'){window.lockOn=value==='on';return done(true)}
+    if(op==='chrome')window.chrome=JSON.parse(value)
     if(op==='read')return done(secret)
     if(op==='write'){window.deviceDraft=secret=value;return done(true)}
     if(op==='forget')user=false
@@ -46,22 +49,37 @@ function device(){
   }}
 }
 const sizes=[[320,568],[360,800],[390,844],[412,915],[600,960],[744,1133],[768,1024],[820,1180],[1024,1366]]
-const change=(p,n)=>p.locator('.member-workspace-tabs button').nth(n).click()
+// Members switch sections with the bottom tab bar. Learn is in the menu.
+const change=async(p,tool)=>{
+  if(tool==='learning'){
+    await p.locator('.member-settings summary').first().click()
+    return p.locator('.member-settings [data-menu-learn]').click()
+  }
+  return p.locator('.member-workspace-tabs [data-tool='+tool+']').click()
+}
 const visibleBack=p=>p.locator('[data-back]:visible').first().click()
-const top=p=>p.locator('[data-home]:visible,.member-home:visible').first().click()
+const top=p=>p.locator('a[aria-label="Recovery Inventory home"]:visible').first().click()
 const where=(p,path)=>p.waitForFunction(path=>document.documentElement.dataset.page===path,path)
 const go=(p,path)=>p.evaluate(path=>window.riGo(path),path)
+// One top bar per screen. Back appears everywhere except the first screen, and the
+// member tab bar shows all five sections. Every control must be fully tappable.
 async function check(p,label){
   const result=await p.evaluate(()=>{
-    const rects=[...document.querySelectorAll('[data-back],[data-home],.member-home')].filter(el=>el.offsetWidth>0)
-    const issue=rects.filter(el=>{
+    const first=document.documentElement.dataset.page===(window.riSignedIn?'/app':'/')
+    const visible=el=>el.offsetWidth>0&&getComputedStyle(el).visibility!=='hidden'
+    const backs=[...document.querySelectorAll('[data-back]')].filter(visible)
+    const tabs=[...document.querySelectorAll('.member-workspace-tabs .workspace-tab')].filter(visible)
+    const issue=[...backs,...tabs].filter(el=>{
       const r=el.getBoundingClientRect(), hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
-      return !el.contains(hit)||r.left< -1||r.right>innerWidth+1||r.top< -1||r.bottom>innerHeight+1
+      return !el.contains(hit)||r.left< -1||r.right>innerWidth+1||r.top< -1||r.bottom>innerHeight+1||r.height<40
     })
-    return {clipped:document.documentElement.scrollWidth-innerWidth,buttons:rects.length,bad:issue.map(e=>e.innerText),
+    const bars=[...document.querySelectorAll('.app-top-bar')].filter(visible).length
+    return {clipped:document.documentElement.scrollWidth-innerWidth,backs:backs.length,first,bars,
+      tabs:document.documentElement.dataset.page==='/app'?tabs.length:5,bad:issue.map(e=>e.innerText),
+      homes:[...document.querySelectorAll('[data-home],.member-home,.page-jumps')].filter(visible).length,
       failure:document.body.innerText.includes('Could not open this page.')||document.body.innerText.includes('This page is unavailable')}
   })
-  assert.ok(result.clipped<2&&!result.bad.length&&result.buttons===2&&!result.failure,label+' '+JSON.stringify(result))
+  assert.ok(result.clipped<2&&!result.bad.length&&result.backs===(result.first?0:1)&&result.bars===1&&result.tabs===5&&!result.homes&&!result.failure,label+' '+JSON.stringify(result))
 }
 async function rotate(p,label){
   for(const [a,b] of sizes){
@@ -116,43 +134,60 @@ for(const engine of [chromium,webkit]){
     await p.locator('#login-username').fill('Sample')
     await p.locator('#login-password').fill('not-a-real-login')
     await p.locator('.recover-shell form [type=submit]').click()
+    // Logging in offers face or fingerprint unlock once.
+    await p.locator('dialog.unlock-offer[open]').waitFor()
+    await p.locator('dialog.unlock-offer button').first().click()
+    await p.locator('dialog.unlock-offer').waitFor({state:'detached'})
+    assert.equal(await p.evaluate(()=>window.lockOn),true)
+    assert.equal(JSON.parse(await p.evaluate(()=>window.savedPrefs)).offer,'1')
+    assert.match(await p.evaluate(()=>window.chrome.paper),/^#[0-9a-f]{6}$/)
     const note=p.locator('.ri-quick-check-in textarea').first()
     await note.fill('Test draft')
+    // The tab bar steps aside while the keyboard is open, and returns afterwards.
+    await p.setViewportSize({width:390,height:480})
+    await p.locator('.member-workspace-tabs').waitFor({state:'hidden'})
+    await p.setViewportSize({width:390,height:844})
+    await p.locator('.member-workspace-tabs').waitFor()
     await rotate(p,'Step 10')
     assert.equal(await note.inputValue(),'Test draft')
-    await change(p,5)
+    await change(p,'account')
     await p.locator('.account-panels').waitFor()
+    assert.equal(await p.locator('.account-panels > .device-options').first().evaluate(el=>el===el.parentElement.firstElementChild),true)
+    assert.equal(await p.locator('.device-switch input[role=switch]').isChecked(),true)
+    assert.match(await p.locator('.device-switch strong').innerText(),/Face ID/)
+    assert.equal(await p.getByText('billing portal',{exact:false}).count(),0)
     await p.locator('.account-panels a[href*="account-deletion"]').first().click()
     await where(p,'/account-deletion')
     await visibleBack(p)
     await p.locator('.account-panels').waitFor()
     await rotate(p,'Account')
-    await visibleBack(p)
+    // Android's back gesture returns to the previous section.
+    assert.ok(await p.evaluate(()=>window.riBack()))
     assert.equal(await note.inputValue(),'Test draft')
-    await change(p,1)
+    await change(p,'step4')
     await p.locator('#step4-title').waitFor()
     assert.equal(await p.locator('.step4-type-tabs button').count(),6)
     await p.locator('#step4-intention').fill('Unfinished')
     approve=false
-    await top(p)
+    await p.locator('.member-brand a').click()
     assert.equal(await p.locator('#step4-intention').inputValue(),'Unfinished')
     approve=true
-    await change(p,5)
+    await change(p,'account')
     await p.locator('.account-panels').waitFor()
     assert.ok(await p.evaluate(()=>window.riBack()))
     await p.locator('#step4-title').waitFor()
-    await change(p,2)
+    await change(p,'journals')
     await p.locator('.ri-reflection-heading').waitFor()
     for(const i of [1,2]){
       await p.locator('.ri-reflection-navigation button').nth(i).click()
       await p.locator('.ri-reflection-heading').waitFor()
       await check(p,'other journal '+i)
     }
-    await change(p,3)
+    await change(p,'analytics')
     await p.locator('.analytics-header').waitFor()
-    await change(p,4)
+    await change(p,'learning')
     await p.locator('.dashboard-workspace-learning').waitFor()
-    await change(p,5)
+    await change(p,'account')
     await p.locator('.account-panels').waitFor()
     await p.locator('a[href="/app/inbox"]').first().click()
     await where(p,'/app/inbox')
@@ -160,12 +195,14 @@ for(const engine of [chromium,webkit]){
     await check(p,'Inbox')
     await visibleBack(p)
     await p.locator('.account-panels').waitFor()
-    await visibleBack(p)
+    assert.ok(await p.evaluate(()=>window.riBack()))
     await p.locator('.dashboard-workspace-learning').waitFor()
-    await change(p,5)
-    await p.locator('.account-panels').waitFor()
-    await top(p)
-    await p.locator('.header-login[href^="/app"]').click()
+    await p.locator('.member-settings summary').first().click()
+    await p.locator('.member-settings [data-menu-inbox]').click()
+    await where(p,'/app/inbox')
+    await visibleBack(p)
+    await where(p,'/app')
+    await change(p,'step10')
     assert.equal(await note.inputValue(),'Test draft')
     const save=p.locator('.step10-floating-save')
     await save.click()
@@ -183,7 +220,7 @@ for(const engine of [chromium,webkit]){
     await save.click()
     await p.getByText('This entry changed on another device.',{exact:false}).first().waitFor()
     assert.equal(prior,await p.evaluate(()=>window.calls.filter(x=>x==='inventories').length))
-    await change(p,5)
+    await change(p,'account')
     for(const lang of ['fa','ar','de','fr','es','pt-BR','it','hy','el','en']){
       await p.locator('.member-settings summary').first().click()
       await p.locator('.member-header .language-toggle select').selectOption(lang)
@@ -205,8 +242,11 @@ for(const engine of [chromium,webkit]){
     await p.evaluate(()=>window.riBack())
     await p.locator('.serenity-panel').waitFor({state:'hidden'})
     await p.locator('.member-brand a').click()
-    await p.locator('.header-login[href^="/app"]').click()
+    await where(p,'/app')
     await p.locator('.member-workspace-tabs').waitFor()
+    // With no history left, Back leaves the app instead of opening the website's home page.
+    while(await p.evaluate(()=>window.riBack()));
+    await where(p,'/app')
     assert.deepEqual(errors,[])
     assert.ok(!(await p.evaluate(()=>window.calls)).some(x=>x.includes('billing')))
   })

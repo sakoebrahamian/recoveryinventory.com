@@ -78,11 +78,20 @@ private enum Vault {
 
 final class Journal: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
     private var browser: WKWebView!
-    private var coverButton = UIButton(type: .system)
+    private let lockView = UIView()
+    private let lockLogo = UIImageView()
+    private let lockTitle = UILabel()
+    private let lockButton = UIButton(type: .system)
+    private let passwordButton = UIButton(type: .system)
     private let settings = UserDefaults.standard
     private var locked = false
     private var handlingAuth = false
+    private var autoPrompted = false
+    private var leftAt: Date?
     private var navigating = true
+    private var chrome: [String: Any] = [:]
+    private var darkChrome = false
+    override var preferredStatusBarStyle: UIStatusBarStyle { darkChrome ? .lightContent : .darkContent }
     private lazy var http: URLSession = {
         let config = URLSessionConfiguration.ephemeral
         config.httpShouldSetCookies = false
@@ -105,27 +114,32 @@ final class Journal: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
                 return
             }
         }
-        locked = settings.bool(forKey: "lock")
+        if let saved = settings.string(forKey: "chrome"),
+           let parsed = try? JSONSerialization.jsonObject(with: Data(saved.utf8)) as? [String: Any] { chrome = parsed }
+        locked = lockEnabled()
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.userContentController.add(self, name: "RI")
         browser = WKWebView(frame: .zero, configuration: config)
         browser.navigationDelegate = self
         browser.uiDelegate = self
-        view.backgroundColor = .systemBackground
+        // Long-pressing a link shows a web preview. This is an app, so open nothing extra.
+        browser.allowsLinkPreview = false
         browser.scrollView.contentInsetAdjustmentBehavior = .never
-        coverButton.backgroundColor = .systemBackground
-        coverButton.setTitle("Unlock journal", for: .normal)
-        coverButton.addTarget(self, action: #selector(unlock), for: .touchUpInside)
-        for child in [browser as UIView, coverButton] {
+        buildLockScreen()
+        for child in [browser as UIView, lockView] {
             view.addSubview(child)
             child.translatesAutoresizingMaskIntoConstraints = false
-            let g = child === coverButton ? view.layoutMarginsGuide : view.safeAreaLayoutGuide
+            let top = child === lockView ? view.topAnchor : view.safeAreaLayoutGuide.topAnchor
+            let bottom = child === lockView ? view.bottomAnchor : view.safeAreaLayoutGuide.bottomAnchor
+            let leading = child === lockView ? view.leadingAnchor : view.safeAreaLayoutGuide.leadingAnchor
+            let trailing = child === lockView ? view.trailingAnchor : view.safeAreaLayoutGuide.trailingAnchor
             NSLayoutConstraint.activate([
-                child.topAnchor.constraint(equalTo: g.topAnchor), child.bottomAnchor.constraint(equalTo: g.bottomAnchor),
-                child.leadingAnchor.constraint(equalTo: g.leadingAnchor), child.trailingAnchor.constraint(equalTo: g.trailingAnchor)
+                child.topAnchor.constraint(equalTo: top), child.bottomAnchor.constraint(equalTo: bottom),
+                child.leadingAnchor.constraint(equalTo: leading), child.trailingAnchor.constraint(equalTo: trailing)
             ])
         }
+        applyChrome()
         cover()
         loadJournal()
     }
@@ -154,24 +168,112 @@ final class Journal: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
         decisionHandler(allow ? .allow : .cancel)
     }
 
-    func cover() { browser?.isHidden = true; coverButton.isHidden = false }
-    func background() { if settings.bool(forKey: "lock") { locked = true }; cover() }
+    // The app switcher shows only the logo. The lock controls appear when the journal is locked.
+    func cover() { browser?.isHidden = true; lockView.isHidden = false; showLockControls() }
+    func background() { leftAt = Date(); autoPrompted = false; cover() }
     func resume() {
+        // Leaving briefly (to share, save a PDF or open a link) does not lock the journal again.
+        if let left = leftAt, Date().timeIntervalSince(left) > 60, lockEnabled() { locked = true }
+        leftAt = nil
         browser?.isHidden = locked
-        coverButton.isHidden = !locked
-        if !locked { browser?.evaluateJavaScript("window.riResume?.()") }
+        lockView.isHidden = !locked
+        showLockControls()
+        if locked {
+            // Ask for Face ID or Touch ID right away, once each time the app opens.
+            if !autoPrompted && !handlingAuth { autoPrompted = true; unlock() }
+        } else { browser?.evaluateJavaScript("window.riResume?.()") }
+    }
+
+    // The lock only guards a signed-in journal. Signed-out screens hold nothing private.
+    private func lockEnabled() -> Bool { settings.bool(forKey: "lock") && (try? Vault.token()) != nil }
+    private func showLockControls() {
+        for control in [lockTitle as UIView, lockButton, passwordButton] { control.isHidden = !locked }
     }
 
     @objc private func unlock() {
         guard locked else { return }
         authenticate { ok in if ok { self.locked = false; self.resume() } }
     }
+    @objc private func passwordInstead() { browser?.evaluateJavaScript("window.riPasswordInstead?.()") }
+
+    private func buildLockScreen() {
+        lockLogo.image = UIImage(named: "Logo")
+        lockLogo.contentMode = .scaleAspectFit
+        lockLogo.accessibilityLabel = "Recovery Inventory"
+        lockTitle.font = UIFont(name: "Georgia", size: 24) ?? .systemFont(ofSize: 24)
+        lockTitle.numberOfLines = 0
+        lockTitle.textAlignment = .center
+        lockButton.titleLabel?.font = .boldSystemFont(ofSize: 17)
+        lockButton.layer.cornerRadius = 27
+        lockButton.addTarget(self, action: #selector(unlock), for: .touchUpInside)
+        passwordButton.titleLabel?.font = .systemFont(ofSize: 15)
+        passwordButton.titleLabel?.numberOfLines = 0
+        passwordButton.titleLabel?.textAlignment = .center
+        passwordButton.addTarget(self, action: #selector(passwordInstead), for: .touchUpInside)
+        let stack = UIStackView(arrangedSubviews: [lockLogo, lockTitle, lockButton, passwordButton])
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 24
+        stack.setCustomSpacing(32, after: lockTitle)
+        stack.setCustomSpacing(10, after: lockButton)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        lockView.addSubview(stack)
+        NSLayoutConstraint.activate([
+            lockLogo.widthAnchor.constraint(equalToConstant: 84), lockLogo.heightAnchor.constraint(equalToConstant: 84),
+            lockButton.widthAnchor.constraint(equalToConstant: 280), lockButton.heightAnchor.constraint(equalToConstant: 54),
+            stack.centerXAnchor.constraint(equalTo: lockView.centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: lockView.centerYAnchor),
+            stack.leadingAnchor.constraint(greaterThanOrEqualTo: lockView.leadingAnchor, constant: 32),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: lockView.trailingAnchor, constant: -32)
+        ])
+    }
+
+    private func color(_ key: String, _ fallback: UIColor) -> UIColor {
+        guard let hex = chrome[key] as? String, hex.count == 7, hex.hasPrefix("#"),
+              let value = UInt32(hex.dropFirst(), radix: 16) else { return fallback }
+        return UIColor(red: CGFloat((value >> 16) & 255) / 255, green: CGFloat((value >> 8) & 255) / 255,
+                       blue: CGFloat(value & 255) / 255, alpha: 1)
+    }
+
+    // Match the status bar, the edges of the screen and the lock screen to the theme chosen in the app.
+    private func applyChrome() {
+        let paper = color("paper", UIColor(red: 0.965, green: 0.949, blue: 0.918, alpha: 1))
+        let ink = color("ink", UIColor(red: 0.090, green: 0.247, blue: 0.227, alpha: 1))
+        darkChrome = chrome["dark"] as? Bool ?? false
+        view.backgroundColor = paper
+        lockView.backgroundColor = paper
+        lockTitle.textColor = ink
+        lockTitle.text = chrome["locked"] as? String ?? "Your journal is locked"
+        lockButton.backgroundColor = ink
+        lockButton.setTitleColor(paper, for: .normal)
+        lockButton.setTitle(chrome["unlock"] as? String ?? "Unlock", for: .normal)
+        passwordButton.setTitleColor(ink, for: .normal)
+        passwordButton.setTitle(chrome["password"] as? String ?? "Sign out and log in with password", for: .normal)
+        lockView.semanticContentAttribute = (chrome["rtl"] as? Bool ?? false) ? .forceRightToLeft : .forceLeftToRight
+        overrideUserInterfaceStyle = darkChrome ? .dark : .light
+        setNeedsStatusBarAppearanceUpdate()
+    }
+
+    // What this device can use to unlock: Face ID, Touch ID, only the passcode, or nothing.
+    private func biometry() -> String {
+        let context = LAContext()
+        var error: NSError?
+        if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) {
+            switch context.biometryType {
+            case .faceID: return "face"
+            case .touchID: return "touch"
+            default: return "biometric"
+            }
+        }
+        return context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) ? "passcode" : "none"
+    }
 
     private func authenticate(_ accept: @escaping (Bool) -> Void) {
         guard !handlingAuth else { accept(false); return }
         handlingAuth = true
         let auth = LAContext()
-        auth.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Open your private journal") { ok, _ in
+        let reason = chrome["reason"] as? String ?? "Open your private journal"
+        auth.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { ok, _ in
             DispatchQueue.main.async { self.handlingAuth = false; accept(ok) }
         }
     }
@@ -245,7 +347,19 @@ final class Journal: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
                 switch op {
                 case "config":
                     out = ["prefs": settings.string(forKey: "prefs") ?? "{}", "hasSession": try Vault.token() != nil,
-                           "alarm": settings.string(forKey: "alarm") ?? "", "lock":settings.bool(forKey: "lock")] as [String:Any]
+                           "alarm": settings.string(forKey: "alarm") ?? "", "lock":settings.bool(forKey: "lock"),
+                           "biometry": biometry(), "platform": "ios"] as [String:Any]
+                case "chrome":
+                    guard let parsed = try JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any]
+                    else { throw Failure.invalid }
+                    chrome = parsed
+                    settings.set(value, forKey: "chrome")
+                    applyChrome()
+                case "signedOut":
+                    // Leave the lock screen only once this device holds no session.
+                    guard try Vault.token() == nil else { throw Failure.invalid }
+                    locked = false
+                    resume()
                 case "prefs": settings.set(value, forKey: "prefs")
                 case "read":
                     let url = try Vault.location()

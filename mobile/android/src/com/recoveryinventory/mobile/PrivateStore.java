@@ -23,6 +23,8 @@ final class PrivateStore {
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build());
         return generator.generateKey();
     }
+    // Whether a value is stored, without decrypting it.
+    synchronized boolean has(String name) { return new File(dir,name).exists(); }
     synchronized String read(String name) throws Exception {
         File target = new File(dir,name);
         if (!target.exists()) return "";

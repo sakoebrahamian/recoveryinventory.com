@@ -2,7 +2,10 @@ package com.recoveryinventory.mobile;
 
 import android.app.*;
 import android.content.*;
+import android.graphics.Color;
 import android.graphics.Insets;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.hardware.biometrics.*;
 import android.net.Uri;
 import android.os.*;
@@ -35,8 +38,18 @@ public final class Journal extends Activity {
     private WebView page;
     private byte[] download;
     private int downloadId;
-    private Button unlock;
-    private boolean locked, authenticating;
+    private FrameLayout frame;
+    private LinearLayout lockView;
+    private TextView lockTitle;
+    private Button lockButton, passwordButton;
+    private JSONObject chrome = new JSONObject();
+    private boolean locked, authenticating, autoPrompted;
+    private long leftAt;
+    // Leaving briefly (to save a PDF, share or open a link) does not lock the journal again.
+    private static final long GRACE_MS = 60_000;
+    // Class 2 biometrics include face unlock on most Android phones, not only fingerprints.
+    private static final int AUTHENTICATORS = BiometricManager.Authenticators.BIOMETRIC_WEAK
+        | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
     private int alarmId;
     private String pendingAlarm;
 
@@ -52,9 +65,10 @@ public final class Journal extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         getWindow().setDecorFitsSystemWindows(false);
         prefs = getSharedPreferences("settings",MODE_PRIVATE);
-        locked = prefs.getBoolean("lock",false);
         store = new PrivateStore(this);
-        FrameLayout frame = new FrameLayout(this);
+        locked = lockEnabled();
+        try { chrome = new JSONObject(prefs.getString("chrome","{}")); } catch(Exception e) { chrome = new JSONObject(); }
+        frame = new FrameLayout(this);
         frame.setOnApplyWindowInsetsListener((v,insets) -> {
             Insets p = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
             v.setPadding(p.left,p.top,p.right,p.bottom);
@@ -77,11 +91,9 @@ public final class Journal extends Activity {
         });
         page.addJavascriptInterface(new Bridge(), "RI");
         frame.addView(page);
-        unlock = new Button(this);
-        unlock.setText("Unlock journal");
-        unlock.setOnClickListener(v -> authenticate(ok -> { if(ok) { locked = false; showJournal(); } }));
-        frame.addView(unlock,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
+        frame.addView(buildLockScreen(), new FrameLayout.LayoutParams(-1,-1));
         setContentView(frame);
+        applyChrome();
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::back);
         try { page.loadDataWithBaseURL(BASE+"/", readText(getAssets().open("index.html")), "text/html","UTF-8", null); }
         catch(IOException ex) { finish(); }
@@ -94,14 +106,101 @@ public final class Journal extends Activity {
     }
     @Override public void onBackPressed() { back(); }
     @Override protected void onStop() {
-        if(prefs.getBoolean("lock",false)) { locked=true; showJournal(); }
+        leftAt = SystemClock.elapsedRealtime();
+        autoPrompted = false;
         super.onStop();
     }
+    @Override protected void onStart() {
+        super.onStart();
+        if(leftAt > 0 && SystemClock.elapsedRealtime() - leftAt > GRACE_MS && lockEnabled()) locked = true;
+        showJournal();
+    }
     @Override protected void onResume() { super.onResume(); showJournal(); }
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        // Ask for the face or fingerprint right away, once each time the app opens.
+        if(focused && locked && !authenticating && !autoPrompted) { autoPrompted = true; unlockJournal(); }
+    }
+    // The lock only guards a signed-in journal. Signed-out screens hold nothing private.
+    private boolean lockEnabled() { return prefs.getBoolean("lock",false) && store.has("token"); }
+    private void unlockJournal() { authenticate(ok -> { if(ok) { locked = false; showJournal(); } }); }
     private void showJournal() {
         page.setVisibility(locked ? View.INVISIBLE : View.VISIBLE);
-        unlock.setVisibility(locked ? View.VISIBLE : View.GONE);
+        lockView.setVisibility(locked ? View.VISIBLE : View.GONE);
         if(!locked) page.evaluateJavascript("window.riResume?.()",null);
+    }
+    private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
+    private View buildLockScreen() {
+        lockView = new LinearLayout(this);
+        lockView.setOrientation(LinearLayout.VERTICAL);
+        lockView.setGravity(Gravity.CENTER);
+        lockView.setPadding(dp(32),dp(32),dp(32),dp(32));
+        lockView.setClickable(true);
+        ImageView logo = new ImageView(this);
+        int art = getResources().getIdentifier("lock_logo","drawable",getPackageName());
+        if(art != 0) logo.setImageResource(art);
+        logo.setContentDescription("Recovery Inventory");
+        lockView.addView(logo, new LinearLayout.LayoutParams(dp(84),dp(84)));
+        lockTitle = new TextView(this);
+        lockTitle.setTextSize(22);
+        lockTitle.setTypeface(Typeface.SERIF);
+        lockTitle.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams title = new LinearLayout.LayoutParams(-1,-2);
+        title.topMargin = dp(24);
+        lockView.addView(lockTitle, title);
+        lockButton = new Button(this);
+        lockButton.setAllCaps(false);
+        lockButton.setTextSize(17);
+        lockButton.setTypeface(Typeface.DEFAULT_BOLD);
+        lockButton.setStateListAnimator(null);
+        lockButton.setOnClickListener(v -> unlockJournal());
+        LinearLayout.LayoutParams main = new LinearLayout.LayoutParams(dp(280),dp(54));
+        main.topMargin = dp(32);
+        lockView.addView(lockButton, main);
+        passwordButton = new Button(this);
+        passwordButton.setAllCaps(false);
+        passwordButton.setTextSize(15);
+        passwordButton.setBackgroundColor(Color.TRANSPARENT);
+        passwordButton.setStateListAnimator(null);
+        passwordButton.setOnClickListener(v -> page.evaluateJavascript("window.riPasswordInstead?.()",null));
+        LinearLayout.LayoutParams other = new LinearLayout.LayoutParams(-2,-2);
+        other.topMargin = dp(12);
+        lockView.addView(passwordButton, other);
+        return lockView;
+    }
+    private int color(String key, int fallback) {
+        try { return Color.parseColor(chrome.optString(key,"")); } catch(Exception e) { return fallback; }
+    }
+    // Match the status bar, navigation bar and lock screen to the theme chosen in the app.
+    private void applyChrome() {
+        int paper = color("paper",0xFFF6F2EA), ink = color("ink",0xFF173F3A);
+        boolean dark = chrome.optBoolean("dark",false);
+        frame.setBackgroundColor(paper);
+        lockView.setBackgroundColor(paper);
+        lockView.setLayoutDirection(chrome.optBoolean("rtl",false) ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        lockTitle.setTextColor(ink);
+        lockTitle.setText(chrome.optString("locked","Your journal is locked"));
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(ink);
+        shape.setCornerRadius(dp(27));
+        lockButton.setBackground(shape);
+        lockButton.setTextColor(paper);
+        lockButton.setText(chrome.optString("unlock","Unlock"));
+        passwordButton.setTextColor(ink);
+        passwordButton.setText(chrome.optString("password","Sign out and log in with password"));
+        WindowInsetsController bars = getWindow().getInsetsController();
+        if(bars != null) {
+            int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            bars.setSystemBarsAppearance(dark ? 0 : light, light);
+        }
+    }
+    // What this phone can use to unlock: a fingerprint or face, only the screen lock, or nothing.
+    private String biometry() {
+        BiometricManager manager = getSystemService(BiometricManager.class);
+        if(manager == null) return "none";
+        if(manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS) return "biometric";
+        if(manager.canAuthenticate(BiometricManager.Authenticators.DEVICE_CREDENTIAL) == BiometricManager.BIOMETRIC_SUCCESS) return "passcode";
+        return "none";
     }
     @Override protected void onDestroy() {
         network.shutdown(); disk.shutdown();
@@ -111,9 +210,8 @@ public final class Journal extends Activity {
     private void authenticate(Consumer<Boolean> callback) {
         if(authenticating) { callback.accept(false); return; }
         authenticating=true;
-        BiometricPrompt prompt=new BiometricPrompt.Builder(this).setTitle("Unlock journal")
-            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG
-                | BiometricManager.Authenticators.DEVICE_CREDENTIAL).build();
+        BiometricPrompt prompt=new BiometricPrompt.Builder(this).setTitle(chrome.optString("reason","Open your private journal"))
+            .setAllowedAuthenticators(AUTHENTICATORS).build();
         prompt.authenticate(new CancellationSignal(),getMainExecutor(),new BiometricPrompt.AuthenticationCallback() {
             @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) {
                 authenticating=false; callback.accept(true);
@@ -262,12 +360,27 @@ public final class Journal extends Activity {
                 try {
                     switch(op) {
                         case "config":
+                            String kind = biometry();
                             disk.execute(() -> {
                                 try {
                                     reply(id,new JSONObject().put("prefs",prefs.getString("prefs","{}"))
                                         .put("hasSession",!store.read("token").isEmpty())
-                                        .put("lock",prefs.getBoolean("lock",false)).put("alarm",prefs.getString("alarm","")));
+                                        .put("lock",prefs.getBoolean("lock",false)).put("alarm",prefs.getString("alarm",""))
+                                        .put("biometry",kind).put("platform","android"));
                                 } catch(Exception e) { reply(id,null); }
+                            }); return;
+                        case "chrome":
+                            chrome = new JSONObject(value);
+                            prefs.edit().putString("chrome",value).apply();
+                            applyChrome(); break;
+                        case "signedOut":
+                            // Leave the lock screen only once this phone holds no session.
+                            disk.execute(() -> {
+                                boolean out;
+                                try { out = store.read("token").isEmpty(); } catch(Exception e) { out = false; }
+                                final boolean done = out;
+                                runOnUiThread(() -> { if(done) { locked = false; showJournal(); } });
+                                reply(id, done ? Boolean.TRUE : null);
                             }); return;
                         case "prefs": prefs.edit().putString("prefs",value).apply(); break;
                         case "external": external(value); break;

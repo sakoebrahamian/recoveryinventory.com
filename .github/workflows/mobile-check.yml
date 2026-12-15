@@ -1,7 +1,7 @@
 name: Mobile build checks
 on:
   push:
-    branches: ["mobile/android-ios"]
+    branches: ["mobile/android-ios", "mobile/android-ios-fixes"]
     paths: ["mobile/src/**", "mobile/ios/**", "mobile/android/**", "mobile/tests/**", "mobile/build.mjs", "mobile/package*.json", ".github/workflows/mobile-check.yml"]
 permissions:
   contents: read
@@ -72,5 +72,11 @@ jobs:
       - run: npm ci
       - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - run: npm run android
+      - name: Keep the installable test app
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-phone-test-app
+          path: mobile/build/RecoveryInventory-test.apk
+          retention-days: 14
       - name: Launch a test copy on an Android phone and tablet
         run: bash tests/android.sh
