@@ -1,0 +1,10 @@
+node_modules/
+build/
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.xcuserstate
+xcuserdata/
+*.apk
+*.ipa

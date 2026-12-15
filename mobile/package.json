@@ -1,0 +1,22 @@
+{
+  "name": "recovery-inventory-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "android": "npm run build && bash android/build.sh",
+    "ios": "npm run build && xcodebuild -project ios/RecoveryInventory.xcodeproj -scheme RecoveryInventory -configuration Debug -sdk iphonesimulator -derivedDataPath build/iOS -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build"
+  },
+  "dependencies": {
+    "lucide-react": "0.577.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.7",
+    "sharp": "0.34.5",
+    "playwright": "1.58.2"
+  }
+}
