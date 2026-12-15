@@ -120,6 +120,7 @@ async function request(input,init={}){
         return response(200,{...owner,trialZone:owner.trialZone||'UTC',trialToday:owner.trialToday||todayIso()})
       }
       if(resource==='inventories'&&!init.body){
+        if(path.includes('dates=1'))throw Error('Saved dates are unavailable offline.')
         const inventories=[...drafts.values()].filter(v=>v.base)
           .map(v=>({type:'step10',date:v.day.date,payload:v.base}))
         return response(200,{inventories})
@@ -200,7 +201,10 @@ export async function setup(){
       }
     }catch{readFailed=true;throw Error('Unable to read protected data. Please reopen the app.')}
   }
-  window.riResume=retry
+  window.riResume=()=>{
+    window.dispatchEvent(new Event('ri-calendar-refresh'))
+    return retry()
+  }
   window.addEventListener('online',retry)
   window.setInterval(retry,60000)
   setTimeout(retry,3500)

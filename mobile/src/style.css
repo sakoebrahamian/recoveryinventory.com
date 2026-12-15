@@ -18,6 +18,20 @@
   .public-learning-languages a{overflow-wrap:anywhere}
   .device-options label>span {display:flex;align-items:center;gap:.5rem}
   .device-options input[type=time]{max-width:100%;min-width:0}
+  /* Use the website's saved-day tint and marker even on older WebViews
+     without :has(). Keep the selected numeral readable on every theme. */
+  .member-page .journal-date .calendar-day[data-saved]:not(.is-selected) {
+    background:var(--theme-tint);color:var(--text);font-weight:700
+  }
+  .member-page .journal-date .calendar-day.is-selected {
+    background:var(--text);color:var(--surface);border-color:var(--text)
+  }
+  .member-page .journal-date .calendar-day .dot-ten,
+  .member-page .journal-date .compact-calendar-footer span::before {
+    display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--text)
+  }
+  .member-page .journal-date .calendar-day.is-selected .dot-ten {background:var(--surface)}
+  .member-page .journal-date .compact-calendar-footer span::before {content:"";margin-inline-end:.4rem;vertical-align:middle}
   .device-notice{position:fixed;z-index:90;bottom:1.25rem;inset-inline:0;margin:auto;width:max-content;max-width:min(90vw,35rem);padding:.75rem 1.2rem;border-radius:1rem;background:var(--text);color:var(--surface);box-shadow:0 2px 18px #0002}
   :is(input,select,textarea){scroll-margin-block:80px}
   @media(max-width:760px){

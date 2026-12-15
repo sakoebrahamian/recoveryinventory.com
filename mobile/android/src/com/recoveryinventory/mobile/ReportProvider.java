@@ -19,13 +19,16 @@ public final class ReportProvider extends ContentProvider {
     private static volatile Report active;
     private static final class Report {
         final byte[] bytes;
-        final Uri uri=Uri.parse("content://com.recoveryinventory.mobile.summary/"+UUID.randomUUID()+"/"+NAME);
-        Report(byte[] value){ bytes=value; }
+        final Uri uri;
+        Report(String packageName,byte[] value){
+            bytes=value;
+            uri=Uri.parse("content://"+packageName+".summary/"+UUID.randomUUID()+"/"+NAME);
+        }
     }
     static void share(Activity activity,byte[] bytes){
         if(bytes.length<5 || bytes[0]!='%' || bytes[1]!='P' || bytes[2]!='D' || bytes[3]!='F' || bytes[4]!='-')
             throw new IllegalArgumentException();
-        Report report=new Report(bytes);
+        Report report=new Report(activity.getPackageName(),bytes);
         active=report;
         final Uri uri=report.uri;
         Context context=activity.getApplicationContext();

@@ -22,6 +22,7 @@ trap 'kill "$pid" 2>/dev/null || true' EXIT
 # Test copy only. The distributed application is built without these options.
 sed -i 's/<application /<application android:debuggable="true" /' android/AndroidManifest.xml
 RI_SIMULATOR_PROBE=1 npm run android
+RI_SEPARATE_TEST=1 bash android/build.sh
 for i in {1..100}; do
   kill -0 "$pid" || { tail -45 build/emulator.log; exit 1; }
   if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; then break; fi
@@ -29,24 +30,26 @@ for i in {1..100}; do
 done
 adb shell input keyevent 82
 adb install -r build/RecoveryInventory-test.apk
-app=com.recoveryinventory.mobile
-for geometry in "1080x2400 420" "2048x1536 320"; do
-  read -r size density <<< "$geometry"
-  adb shell pm clear "$app"
-  adb shell wm size "$size"
-  adb shell wm density "$density"
-  if [[ "$size" == "2048x1536" ]]; then adb shell wm user-rotation lock 0 || true; fi
-  sleep 3
-  adb shell am start -W -n "$app/.Journal"
-  result=""
-  for i in {1..30}; do
-    sleep 2
-    result=$(adb shell run-as "$app" cat shared_prefs/settings.xml 2>/dev/null | grep prefs || true)
-    case "$result" in *passed-*|*failed-*) break;; esac
+adb install -r build/RecoveryInventory-preview.apk
+for app in com.recoveryinventory.mobile com.recoveryinventory.mobile.preview; do
+  for geometry in "1080x2400 420" "2048x1536 320"; do
+    read -r size density <<< "$geometry"
+    adb shell pm clear "$app"
+    adb shell wm size "$size"
+    adb shell wm density "$density"
+    if [[ "$size" == "2048x1536" ]]; then adb shell wm user-rotation lock 0 || true; fi
+    sleep 3
+    adb shell am start -W -n "$app/com.recoveryinventory.mobile.Journal"
+    result=""
+    for i in {1..30}; do
+      sleep 2
+      result=$(adb shell run-as "$app" cat shared_prefs/settings.xml 2>/dev/null | grep prefs || true)
+      case "$result" in *passed-*|*failed-*) break;; esac
+    done
+    echo "Android $app $size probe result: $result"
+    if [[ "$result" != *passed-* ]]; then
+      adb logcat -d -t 500 | grep -E "AndroidRuntime|chromium|FATAL EXCEPTION|WebView" | cut -c 1-240 || true
+      exit 1
+    fi
   done
-  echo "Android $size probe result: $result"
-  if [[ "$result" != *passed-* ]]; then
-    adb logcat -d -t 500 | grep -E "AndroidRuntime|chromium|FATAL EXCEPTION|WebView" | cut -c 1-240 || true
-    exit 1
-  fi
 done

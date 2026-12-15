@@ -40,6 +40,35 @@ export const website = {
         contents+="\nimport {MobileBack} from '@/mobile/src/adapters'\n"
       }
       if(name==='member-dashboard.tsx'){
+        contents+="\nimport {useConfirmedDays} from '@/mobile/src/calendar'\n"
+        change('const loadInventories = React.useCallback(async (requestedYear: number) => {',`
+  useConfirmedDays(year,setRecords,setAnalyticsVersion)
+  const loadInventories = React.useCallback(async (requestedYear: number, requiredDay?: string) => {`)
+        change('if (loadId === inventoriesLoadId.current) setRecords(result.inventories ?? []);',`
+      if (loadId !== inventoriesLoadId.current) return
+      if(requiredDay && !result.inventories?.some(item=>item.date===requiredDay)) {
+        throw new Error(translation.current("Please try again.", "لطفاً دوباره تلاش کنید."))
+      }
+      setRecords(result.inventories ?? [])
+      return true`)
+        change('  function chooseDate(date: string) {',`
+  async function chooseCalendarDay(date: string, newlySaved: boolean) {
+    if (saving || recordsLoading) return
+    // A date saved elsewhere may not yet have its entry in the local year.
+    // Load it before displaying the day, so it never opens as an empty form.
+    if (newlySaved && date.startsWith(year+"-")) {
+      if (date===selectedDate && step10Dirty) return
+      try {
+        if (!await loadInventories(year,date)) return
+      } catch {
+        setMessage(translation.current("Please try again.", "لطفاً دوباره تلاش کنید."))
+        return
+      }
+    }
+    chooseDate(date)
+  }
+  function chooseDate(date: string) {`)
+        change('rates={rates} onSelect={chooseDate} disabled={saving}', 'rates={rates} onSelect={chooseCalendarDay} disabled={saving || recordsLoading}')
         contents+="\nimport {usePanel,route} from '@/mobile/src/navigation'\nimport {NativePreferences} from '@/mobile/src/adapters'\n"
         change('React.useState<MemberTool>("step10")','React.useState<MemberTool>(()=>route.tab || "step10")')
         change('const tool = search.get("tool");','const tool = route.initialTab || search.get("tool");')
@@ -51,6 +80,16 @@ export const website = {
         change(/\{account\.membershipActive \|\| account\.hasBillingProfile \? \([\s\S]*?\) : null\}/,'')
         change('window.history.replaceState', 'window.riLocation.replaceState')
         contents=contents.replaceAll('window.history.replaceState','window.riLocation.replaceState')
+      }
+      if(name==='journal-calendar.tsx'){
+        contents+="\nimport {useCalendarDates} from '@/mobile/src/calendar'\n"
+        change('const [markers, setMarkers] = React.useState<string[]>([]);','')
+        change(/\/\/ A Persian month[^]*?\}, \[otherYear\]\);/,
+          'const markers = useCalendarDates(Boolean(rates) && open, info.days);')
+        change('rates?.has(day) || (day.slice(0,4) === otherYear && markers.includes(day))',
+          'rates?.has(day) || markers.has(day)')
+        change('onSelect(day);','onSelect(day, markers.has(day) && !rates?.has(day));')
+        change('className={["calendar-day",', 'data-saved={saved || undefined} className={["calendar-day",')
       }
       if(name==='demo-workspace.tsx'){
         contents+="\nimport {usePanel,route} from '@/mobile/src/navigation'\n"

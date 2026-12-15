@@ -123,11 +123,23 @@
     ;(await find('.device-nav [data-home]')).click()
     await find('.ri-hero')
     // The CI copy supplies synthetic records only. No account or session reaches a server.
+    const dates=[]
     window.fetch=async path=>new Response(JSON.stringify(path.startsWith('/api/account/me')
       ?{alias:'Demo',draftScope:'test',membershipActive:true,step10CanSave:true}
       :path.startsWith('/api/account/navigation')?{signedIn:true,showSubscribe:false}
+      :path.includes('dates=1')?{dates}
       :{inventories:[],workbooks:[]}),{status:200})
     window.riGo('/app')
+    const date=await find('.journal-date summary')
+    date.click()
+    const today=await find('.journal-date[open] .calendar-day.is-selected:not(:disabled)')
+    if(today.querySelector('.dot-ten'))throw Error('Unrecorded day marked saved')
+    dates.push(date.querySelector('time').dateTime)
+    await window.riResume()
+    const dot=await find('.journal-date[open] .calendar-day.is-selected .dot-ten')
+    if(!dot.offsetWidth || getComputedStyle(today).backgroundColor===getComputedStyle(today).color)
+      throw Error('Hidden calendar marker')
+    date.click()
     ;(await find('.member-workspace-tabs button:nth-child(2)')).click()
     await find('[data-inventory=step4]')
     ;(await find('.member-workspace-tabs button:last-child')).click()
