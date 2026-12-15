@@ -217,8 +217,13 @@ public final class Journal extends Activity {
                 try {
                     switch(op) {
                         case "config":
-                            reply(id,new JSONObject().put("prefs",prefs.getString("prefs","{}"))
-                                .put("lock",prefs.getBoolean("lock",false)).put("alarm",prefs.getString("alarm",""))); return;
+                            disk.execute(() -> {
+                                try {
+                                    reply(id,new JSONObject().put("prefs",prefs.getString("prefs","{}"))
+                                        .put("hasSession",!store.read("token").isEmpty())
+                                        .put("lock",prefs.getBoolean("lock",false)).put("alarm",prefs.getString("alarm","")));
+                                } catch(Exception e) { reply(id,null); }
+                            }); return;
                         case "prefs": prefs.edit().putString("prefs",value).apply(); break;
                         case "link":
                             if(!Arrays.asList("/terms","/privacy","/account-deletion").contains(value)) throw new IOException();

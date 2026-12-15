@@ -93,7 +93,7 @@ function App(){
         const {lang,skin}=JSON.parse(settings.prefs||'{}')
         const locale=supportedLanguage(lang) || supportedLanguage(navigator.language) || supportedLanguage(navigator.language.split('-')[0]) || 'en'
         await loadTranslations(locale);setLanguage(locale);setTheme(supportedTheme(skin));setConfig(settings)
-        await restore(true)
+        if(settings.hasSession !== false) await restore(true)
       }
     })().catch(()=>notify('Could not open local data. Reopen the app.')).finally(()=>load(false))
   },[])

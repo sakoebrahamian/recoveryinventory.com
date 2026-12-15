@@ -241,7 +241,7 @@ final class Journal: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
                 var out: Any = true
                 switch op {
                 case "config":
-                    out = ["prefs": settings.string(forKey: "prefs") ?? "{}",
+                    out = ["prefs": settings.string(forKey: "prefs") ?? "{}", "hasSession": try Vault.token() != nil,
                            "alarm": settings.string(forKey: "alarm") ?? "", "lock":settings.bool(forKey: "lock")] as [String:Any]
                 case "prefs": settings.set(value, forKey: "prefs")
                 case "read":

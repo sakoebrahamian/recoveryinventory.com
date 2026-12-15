@@ -10,7 +10,11 @@ const bundle = await build({
   legalComments: 'none', alias: { '@': path.resolve('..') },
   define: { 'process.env.NODE_ENV': '"production"' }
 })
-const js = bundle.outputFiles.find(f => f.path.endsWith('.js')).text.replace(/<\/script/gi, '<\\/script')
+let js = bundle.outputFiles.find(f => f.path.endsWith('.js')).text.replace(/<\/script/gi, '<\\/script')
+// Simulator-only probe. Normal and distributable builds never embed the test.
+if (process.env.RI_SIMULATOR_PROBE === '1') {
+  js += '\n' + await readFile('tests/simulator-probe.js','utf8')
+}
 const css = bundle.outputFiles.find(f => f.path.endsWith('.css')).text
 const digest = createHash('sha256').update(js).digest('base64')
 const html = [
