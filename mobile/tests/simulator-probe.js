@@ -69,6 +69,12 @@
     await find('.ri-hero')
     await sleep(300)
     if(document.documentElement.scrollWidth>window.innerWidth+1)throw Error('content overflow')
+    // Leave the test device on the account view with entirely fictional content.
+    ;(await find('.header-login[href^="/app"]')).click()
+    ;(await find('.member-workspace-tabs button:last-child')).click()
+    await find('.account-panels')
+    await sleep(400)
+    if(document.documentElement.scrollWidth>innerWidth+1)throw Error('account overflow')
     record('passed-'+window.innerWidth+'x'+window.innerHeight)
   }catch(e){record('failed-'+e.message.slice(0,80))}
 })()

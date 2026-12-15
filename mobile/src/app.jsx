@@ -86,7 +86,18 @@ class RecoverablePage extends Component {
 }
 function Application(){
   const id=usePage()
-  const {t}=useLanguage()
+  const {t,setLanguage}=useLanguage()
+  useEffect(()=>{
+    function choose(e){
+      const link=e.target?.closest?.('a[hreflang]')
+      if(!link)return
+      e.preventDefault()
+      const locale=link.getAttribute('hreflang')
+      setLanguage(locale).catch(()=>setMessage('Could not switch language.'))
+    }
+    document.addEventListener('click',choose)
+    return ()=>document.removeEventListener('click',choose)
+  },[setLanguage])
   const [message,setMessage]=useState('')
   useEffect(()=>{
     let timer

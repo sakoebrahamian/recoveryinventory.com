@@ -10,6 +10,8 @@
   html.native-member .device-nav{display:none}
   html.native-member .member-page .member-header{position:sticky;top:0;background:var(--paper);z-index:60;border-bottom:1px solid var(--rule)}
   html.native-member .member-page{overflow:visible}
+  .public-learning-languages>div{min-width:0;max-width:100%;flex-wrap:wrap;border-radius:1.4rem}
+  .public-learning-languages a{overflow-wrap:anywhere}
   .device-options label>span {display:flex;align-items:center;gap:.5rem}
   .device-options input[type=time]{max-width:100%;min-width:0}
   .device-notice{position:fixed;z-index:90;bottom:1.25rem;inset-inline:0;margin:auto;width:max-content;max-width:min(90vw,35rem);padding:.75rem 1.2rem;border-radius:1rem;background:var(--text);color:var(--surface);box-shadow:0 2px 18px #0002}

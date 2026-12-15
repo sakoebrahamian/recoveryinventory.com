@@ -48,6 +48,12 @@ jobs:
           retention-days: 14
       - name: Launch a test copy on iPhone and iPad
         run: bash tests/apple.sh
+      - name: Record simulated layout with fictional account
+        uses: actions/upload-artifact@v4
+        with:
+          name: iPhone-iPad-layout
+          path: mobile/build/iP*-account.png
+          retention-days: 2
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 10

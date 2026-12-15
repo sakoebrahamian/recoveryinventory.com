@@ -1,17 +1,19 @@
 # Recovery Inventory for phones and tablets
 
-This preview includes an Android app for phones and tablets running Android 11 or later, and a universal app for iPhone and iPad running iOS or iPadOS 16 or later. The Android and iOS packages bundle a shared React interface. It opens locally and uses Java and Swift for sign-in sessions, device storage, app locking, reminders, printing and sharing.
+This preview includes an Android app for phones and tablets running Android 11 or later, and a universal app for iPhone and iPad running iOS or iPadOS 16 or later. Both packages bundle the actual React pages, styles and theme palettes from this repository. Changes to the website take effect in the apps on their next build. It opens locally and uses Java and Swift for sign-in sessions, device storage, app locking, reminders, printing and sharing.
 
 ## Try it
 
-Choose **Try the demo** on the sign-in screen. Use fictional writing. Change the date, enter a short reflection, then open the full inventory. Turn the device sideways and confirm the answer stays in place. The demo keeps changes in memory until you leave it. It never submits entries.
+Choose **Explore the free demo** on Home. Use fictional writing. Change the date, enter a short reflection, then open the full inventory. Turn the device sideways and confirm the answer stays in place. The demo uses temporary data. It never submits entries.
+
+Open **Log in** to reach the website’s account form. Signed-in members start in their workspace. **Back** returns to the previous page or workspace tab. **Home** and the RI logo return to the landing page without signing out. From there, choose **My workspace**. On Android the system Back gesture dismisses an open panel before leaving the page. Account includes app lock and local reminders. The blog and external resources open in the system browser.
 
 Signing in or creating an account in the packaged app uses the real Recovery Inventory service. Existing accounts keep their current access. The server controls the 30-day Step 10 trial and member features. Signing up creates a real account. The app has no checkout, store purchases or billing credentials.
 
 ## Features
 
-- Username and password, one-time email or recovery code sign-in. New accounts use a username and password.
-- A quick daily check-in, the full Step 10 questionnaire, saved dates, search, progress charts and report preview. Sharing starts with counts only. Including all notes requires a separate selection.
+- Username and password, one-time email or recovery code sign-in. New accounts can use a username and password or email verification.
+- A quick daily check-in, the full Step 10 questionnaire, the calendar, analytics, workbook library, inbox and report previews. Review the selected report before sharing. Full reports can include written reflections.
 - Step 4 workbooks, Steps 6 and 7, Steps 8 and 9, and morning reflection for Step 11.
 - Optional Chat with Serenity when the account service enables it. Only the typed message, language, step and recent conversation are sent after consent.
 - The site’s ten language choices and fifteen color themes. A few device prompts and status messages remain in English.
@@ -21,7 +23,7 @@ Signing in or creating an account in the packaged app uses the real Recovery Inv
 
 The native clients allow only the listed Recovery Inventory API routes. The embedded interface has no network access of its own. Authenticated requests use HTTPS with the website’s existing session cookie. Android uses a Keystore key to encrypt the stored session and Step 10 draft. Apple stores the session in the device-only Keychain and the draft in a protected file excluded from backups. The apps do not retain a full local copy of account history.
 
-One active Step 10 draft can be kept on the device. Choosing Save while offline queues that date. Reconnect and open the app to retry. Saving checks the account and compares the previous entry with the server before writing. A conflict leaves the draft available to review or export. Simultaneous edits can still race between the check and the write because the site does not yet offer conditional writes. Other journals require an internet connection to save. Sign out before sharing a device.
+Protected Step 10 drafts are separated by account and date. The update reads the first preview’s existing draft before writing the new format. Choosing Save while offline queues that date. Reconnect and open the app to retry. Saving checks the account and compares the previous entry with the server before writing. A conflict leaves the draft available to review or export. Simultaneous edits can still race between the check and the write because the site does not yet offer conditional writes. Other journals require an internet connection to save. Sign out before sharing a device.
 
 ## Build from the repository
 
@@ -33,11 +35,13 @@ npx playwright install --with-deps chromium webkit
 npm test
 ```
 
-The tests exercise the shared interface at phone and tablet dimensions, including rotated screens and right-to-left text. An integration test creates one temporary account using the actual site handlers and an in-memory SQLite database. Tests use fictional records and no live payments, email, or AI requests.
+The tests exercise the website pages at phone and tablet dimensions, including rotated screens and right-to-left text. They verify that the visible Back and Home controls can be tapped even after scrolling to the bottom of Account. The iPhone and iPad simulator images in the temporary test artifacts show a fictional account. The scripts inject test data only after packaging the distributable builds.
+
+The mobile bundler reads website sources without editing them. Changes to platform-specific integration points in src/web.mjs fail the build if the matching website markup changes. The compiled UI includes no marketing analytics client or Stripe checkout. Native code handles file dialogs and sharing. An integration test creates one temporary account using the actual site handlers and an in-memory SQLite database. Tests use fictional records and no live payments, email, or AI requests.
 
 ### Android
 
-Use JDK 21, Android SDK platform 36, Android build tools 36.0.0 and zip. Set ANDROID_HOME to the SDK directory and run `npm run android`. The output is `build/RecoveryInventory-test.apk`. The build generates a local testing key. Keep that key out of version control. This package is for direct testing. A Google Play release requires a production app bundle, store setup and a separate release key.
+Use JDK 21, Android SDK platform 36, Android build tools 36.0.0 and zip. Set ANDROID_HOME to the SDK directory and run `npm run android`. The output is `build/RecoveryInventory-test.apk`. The build generates a local testing key. Keep that key out of version control. This package is for direct testing. An in-place Android update must use the same key and package identifier with a higher version code. A Google Play release requires a production app bundle, store setup and a separate release key.
 
 ### Apple
 

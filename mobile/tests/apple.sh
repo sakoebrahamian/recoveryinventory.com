@@ -27,6 +27,9 @@ print(devices[0]["udid"])' "$family")
   if [[ "$result" != passed-* ]]; then
     xcrun simctl spawn "$device" log show --last 2m --predicate 'process == "RecoveryInventory"' --style compact | tail -40 || true
   fi
+  if [[ "$result" == passed-* ]]; then
+    xcrun simctl io "$device" screenshot "build/$family-account.png"
+  fi
   xcrun simctl shutdown "$device"
   [[ "$result" == passed-* ]] || exit 1
 done

@@ -9,7 +9,13 @@ let panel=null, sequence=0
 function page(url){
   const parts=url.pathname.split('/').filter(Boolean)
   if(supportedLanguage(parts[0]))parts.shift()
-  return {url,path:'/'+parts.join('/'),id:++sequence,tab:null,date:null,y:0}
+  const path='/'+parts.join('/')
+  // Direct links start in the requested panel, without an invisible Step 10 visit.
+  const allowed=path==='/demo'?['10','4','analytics','learning']:
+    path==='/app'?['step10','step4','step67','step89','step11','analytics','learning','account']:[]
+  const requested=url.searchParams.get(path==='/demo'?'step':'tool')
+  const tab=allowed.includes(requested)?requested:null
+  return {url,path,id:++sequence,tab,date:null,y:0}
 }
 export let route=page(new URL(origin))
 const subscribe=callback=>{ subscribers.add(callback);return ()=>subscribers.delete(callback) }

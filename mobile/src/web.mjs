@@ -59,6 +59,8 @@ export const website = {
         change('  const [demoDraft,','  usePanel(activeStep, step => {setActiveStep(step);return true});\n  const [demoDraft,')
       }
       if(name==='step10-inventory.tsx'){
+        change('  async function shareInventory() {',`  async function shareInventory() {
+          if(!demo && !window.confirm(t("The full report can include your written reflections. Open the share menu?", "گزارش کامل ممکن است شامل نوشته‌های شما باشد. منوی اشتراک باز شود؟")))return`)
         change('  const [mobileActionsOpen,',`  React.useEffect(()=>{
           function synced(event){
             if(!demo && onSave && event.detail.date===data.date && JSON.stringify(data)===JSON.stringify(event.detail)){
