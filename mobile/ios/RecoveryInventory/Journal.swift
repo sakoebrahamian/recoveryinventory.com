@@ -269,6 +269,8 @@ final class Journal: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
                     let hosts = ["recoveryinventory.com","www.aa.org","na.org","al-anon.org","12steps.io","innerascent.app"]
                     guard let url = URL(string:value),
                           value == "mailto:support@recoveryinventory.com" ||
+                          value == "https://developers.openai.com/api/docs/guides/your-data" ||
+                          value == "https://heycatch.ai/privacy" ||
                           (url.scheme == "https" && url.user == nil && url.port == nil && hosts.contains(url.host ?? ""))
                     else { throw Failure.invalid }
                     out = await UIApplication.shared.open(url)

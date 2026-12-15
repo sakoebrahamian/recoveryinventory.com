@@ -208,6 +208,8 @@ public final class Journal extends Activity {
     private void external(String value){
         Uri url=Uri.parse(value);
         if(!value.equals("mailto:support@recoveryinventory.com") &&
+           !value.equals("https://developers.openai.com/api/docs/guides/your-data") &&
+           !value.equals("https://heycatch.ai/privacy") &&
            !("https".equals(url.getScheme()) && url.getUserInfo()==null && url.getPort()==-1 &&
             Arrays.asList("recoveryinventory.com","www.aa.org","na.org","al-anon.org","12steps.io","innerascent.app").contains(url.getHost())))
             throw new IllegalArgumentException();
