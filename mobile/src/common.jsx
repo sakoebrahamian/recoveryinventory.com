@@ -2,7 +2,7 @@ import { useContext, createContext, useState } from 'react'
 import { languages,languageNames } from '@/lib/languages'
 import { signupTermsVersion } from '@/lib/signup-terms'
 import { reflectionText } from '@/lib/reflection-copy'
-import { Globe2,KeyRound,Check,ArrowRight,ArrowLeft,Eye,EyeOff,BookOpen,Sunrise,ShieldCheck } from 'lucide-react'
+import { Globe2,Check,ArrowRight,ArrowLeft,Eye,EyeOff,BookOpen,Sunrise,ShieldCheck } from 'lucide-react'
 import { api,native,packaged } from './session'
 
 export const Context = createContext({})
@@ -111,7 +111,7 @@ export function Login({startDemo,signIn,offline}) {
       <div className="entry">
         {!packaged?<><h2>Explore Recovery Inventory</h2><p>This offline preview uses sample entries. Changes last until you close it.</p></>:code?
           <div className="stack"><ShieldCheck/><h2>{t('Private recovery code','کد بازیابی خصوصی')}</h2>
-            <p>Keep this code somewhere safe. It gives access to your journal and is only shown once.</p>
+            <p>{t("Your username and password are your everyday login. This recovery code is your independent backup key, so copy or download it before continuing.", "نام کاربری و رمز عبور برای ورود روزانه هستند. این کد بازیابی کلید پشتیبان مستقل شماست، پس پیش از ادامه آن را کپی یا دانلود کنید.")}</p>
             <code dir="ltr">{code}</code><button className="primary" onClick={()=>signIn().catch(()=>notify('Check your connection.'))}><Check/>{t('Continue')}</button></div>:
           <form key={mode+challenge} className="stack" onSubmit={submit}>
             <h1>{signup?t('Create account'):t('Sign in')}</h1>
@@ -129,7 +129,8 @@ export function Login({startDemo,signIn,offline}) {
               </span></label></>}
             {signup&&<><small>{t('Use at least 10 characters for your password.')}</small>
               <div className="row"><Link href="/terms">{t('Terms of Use','شرایط استفاده')}</Link><Link href="/privacy">{t('Privacy Policy','حریم خصوصی')}</Link></div>
-              <label className="check"><input required type="checkbox" name="adult"/>I am 18 or older and agree to the Terms of Use and Privacy Policy.</label></>}
+              <label className="check"><input required type="checkbox" name="adult"/>{t("I am 18 or older.", "۱۸ سال یا بیشتر دارم.")}</label>
+              <label className="check"><input required type="checkbox" name="accept"/>{t("I agree to the Terms of Use.", "شرایط استفاده را می‌پذیرم.")}</label></>}
             {mode==='email'&&(challenge?<><label>{t('Six-digit sign-in code','کد ورود شش‌رقمی')}<input required name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}"/></label>
             <button className="text" type="button" onClick={()=>setChallenge('')}>Use another email</button></>:<label>{t('Email address','آدرس ایمیل')}<input type="email" name="email" autoComplete="email" required/></label>)}
             {mode==='recover'&&<label>{t('Private recovery code','کد بازیابی خصوصی')}<input name="recoveryCode" type="password" required/></label>}

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { BookOpen, Sun, Leaf, HeartHandshake, ChevronRight, MessageCircle, RefreshCw, LogOut, Plus, LockKeyhole, Bell, ShieldCheck, Trash2 } from 'lucide-react'
 import { useJournal, Language, Back, Field, Export, Link, SunriseArt } from './common'
 import { native, api, requireSame, equal, packaged } from './session'
@@ -14,11 +14,11 @@ function localID() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
 }
 function useRecords(kind) {
-  const {demo,notify,protect,t,me}=useJournal()
+  const {demo,demoBooks,notify,protect,t,me}=useJournal()
   const [records,list]=useState(null),[error,fail]=useState(false),[busy,wait]=useState(false)
   const path=kind==='step4'?'step4-workbooks':'reflections'
   async function read(){
-    if(demo)return []
+    if(demo)return demoBooks.current[kind]||[]
     if(kind==='step4')return (await api(path)).workbooks
     return (await api(path+'?kind='+kind)).entries
   }
@@ -39,7 +39,9 @@ function useRecords(kind) {
         if(kind==='step4') row.id=response.id
         else row=response.entry
       } else if(field==='id') row.id ||= localID()
-      list([row,...existing.filter(r=>r[field]!==row[field])])
+      const next=[row,...existing.filter(r=>r[field]!==row[field])]
+      if(demo)demoBooks.current[kind]=next
+      list(next)
       protect(false);done(row);notify(demo?'Saved for this demo only.':t('Saved'))
     }catch(e){notify(e.status===401?'Sign in again to save.':e.message)}
     finally{wait(false)}
@@ -145,19 +147,19 @@ function Serenity(){
       const {reply}=await api('inventory-guide',{step,language,consent:true,message:message.trim(),history:history.slice(-inventoryGuideHistoryLimit)})
       if(!reply)throw Error()
       set([...history,{role:'member',text:message.trim()},{role:'guide',text:reply}]);write('')
-    }catch(e){fail(e.status===429?'The usage limit has been reached. Please try later.':'Serenity is unavailable. Your message is still here.')}
+    }catch(e){fail(e.status===429?t('The AI guide has reached a usage limit. You can keep writing and try the guide again later.'):t('The AI guide couldn’t reply. Try again in a moment.'))}
     finally{wait(false)}
   }
   return <div className="stack narrow"><Back onClick={()=>go('journals')}/><h1>{t('Chat with Serenity')}</h1>
-    <div className="card stack"><p>Serenity is an AI writing aid. For personal or urgent help, contact a trusted person or a professional.</p>
-    <label className="check"><input type="checkbox" checked={consent} onChange={e=>allow(e.target.checked)}/>I agree to send my message and up to four recent chat messages to OpenAI. My journal stays separate.</label>
+    <div className="card stack"><p>{t("Your sponsor and fellowship remain your guides for step work. AI is a writing aid, not a sponsor or a group.", "راهنما و انجمن شما همچنان راهنمای کار کردن قدم‌ها هستند. هوش مصنوعی کمک‌نویس است، نه اسپانسر یا گروه.")}</p>
+    <label className="check"><input type="checkbox" checked={consent} onChange={e=>allow(e.target.checked)}/>{t("When you select Send to AI, OpenAI receives your message, recent chat messages, and your language. Avoid names and identifying details.", "با انتخاب «ارسال به هوش مصنوعی»، پیام شما، پیام‌های اخیر گفت‌وگو و زبان شما به OpenAI فرستاده می‌شود. از نوشتن نام و اطلاعات هویتی خودداری کنید.")}</label>
     <select aria-label="Step" value={step} disabled={busy} onChange={e=>{select(e.target.value);set([])}}>
       {Object.entries(inventoryGuideStepNames).map(([k,label])=><option key={k} value={k}>{t(label)}</option>)}</select>
     </div>
     {history.map((item,i)=><article className={'card '+item.role} key={i}><b>{item.role==='member'?t('You'):'Serenity'}</b><p dir="auto">{item.text}</p></article>)}
     {issue&&<p role="alert">{issue}</p>}
-    <Field title={t('Message','پیام')} max={inventoryGuideNoteLimit} value={message} update={write} readOnly={busy}/>
-    <button className="primary" disabled={!consent||busy||!message.trim()} onClick={send}>{busy?'…':t('Send')}</button>
+    <Field title={t('Your message','پیام شما')} max={inventoryGuideNoteLimit} value={message} update={write} readOnly={busy}/>
+    <button className="primary" disabled={!consent||busy||!message.trim()} onClick={send}>{busy?'…':t('Send to AI','ارسال به هوش مصنوعی')}</button>
   </div>
 }
 export function Journals(){
@@ -198,7 +200,7 @@ export function Account() {
     <h1>{t('Account','حساب')}</h1>
     <article className="card stack"><h2 dir="auto">{me.alias}</h2>
       <div className="row"><ShieldCheck size={18}/>{demo?t('Demo'):me.membershipActive?t('Active membership','عضویت فعال'):me.freeWeekActive?'Step 10 · '+formatDisplayDate(me.trialLast,language):'Read-only'}</div>
-      {!demo&&<button className="plain" disabled={waiting} onClick={refresh}><RefreshCw size={17}/> Refresh membership</button>}
+      {!demo&&<button className="plain" disabled={waiting} onClick={refresh}><RefreshCw size={17}/> {t('Refresh','بارگذاری مجدد')}</button>}
       <div className="line"><Language/><button className="outline" onClick={signOut} disabled={waiting}><LogOut size={17}/>{demo?t('Close'):t('Sign out','خروج')}</button></div>
     </article>
     {!demo&&<article className="card stack">

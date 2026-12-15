@@ -11,9 +11,27 @@
     throw Error('Missing '+selector)
   }
   try{
-    record('probe-start')
+    record('{}')
     await find('.entry [name=username]')
     record('login-loaded')
+    // Exercise the native file/Keystore boundary using only an isolated simulator.
+    const original=window.riReply
+    async function call(op,value=''){
+      return new Promise((resolve,reject)=>{
+        window.riReply=(id,data)=>{
+          if(id !== -2){ original(id,data); return }
+          window.riReply=original
+          const response=JSON.parse(atob(data))
+          if(response.error)reject(Error('Local '+op))
+          else resolve(response.result)
+        }
+        bridge.postMessage(JSON.stringify({id:-2,op,value}))
+      })
+    }
+    await call('write','temporary sample')
+    if(await call('read')!=='temporary sample')throw Error('Sample mismatch')
+    await call('write','')
+    if(await call('read')!=='')throw Error('Sample removal')
     ;(await find('button.wide')).click()
     ;(await find('[data-full]')).click()
     ;(await find('[data-pick=practiced]')).click()

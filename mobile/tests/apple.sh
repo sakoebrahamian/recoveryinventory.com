@@ -24,6 +24,9 @@ print(devices[0]["udid"])' "$family")
     fi
   done
   echo "$family probe result: $result"
+  if [[ "$result" != passed-* ]]; then
+    xcrun simctl spawn "$device" log show --last 2m --predicate 'process == "RecoveryInventory"' --style compact | tail -40 || true
+  fi
   xcrun simctl shutdown "$device"
   [[ "$result" == passed-* ]] || exit 1
 done

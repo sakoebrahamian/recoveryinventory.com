@@ -81,6 +81,7 @@ test('phone signup, tablet login and journal synchronization through the website
   const password=randomBytes(24).toString('hex')
   await phone.locator('[name=password]').fill(password)
   await phone.locator('[name=adult]').check()
+  await phone.locator('[name=accept]').check()
   await click(phone,'Create account')
   assert.match(await phone.locator('code').innerText(),/^RI-/)
   await click(phone,'Continue')

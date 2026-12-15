@@ -75,14 +75,14 @@ nav button[aria-current] svg{background:var(--tint);stroke-width:2.1}
 .date{color:var(--muted);font-weight:600}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:10px}
 .day{flex-direction:column;gap:3px;border-radius:24px;padding:9px 0 8px;font-weight:400;min-height:73px;color:var(--ink)}
-.day span{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:ellipsis}
+.day span{font-size:.83rem;color:var(--muted);white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:ellipsis}
 .day b{font-size:1.03rem}
 .day i{height:5px;width:5px;border-radius:100%}
 .day .recorded{background:var(--accent)}
 .day[aria-pressed=true]{background:var(--ink);color:var(--surface)}
 .day[aria-pressed=true] span{color:inherit}
 .day[aria-pressed=true] .recorded{background:var(--surface)}
-.day:disabled{opacity:.42}
+.day:disabled{opacity:.62}
 .desktop{display:none}
 .hero{position:relative;isolation:isolate;background:var(--ink);color:var(--surface);border-radius:22px;display:flex;align-items:center;justify-content:space-between;padding:20px 22px;gap:8px;overflow:hidden}
 .hero:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.14;background:repeating-radial-gradient(ellipse at 115% 180%,transparent 0 13px,currentColor 14px 14.7px,transparent 15.4px 18px);mask-image:linear-gradient(110deg,transparent 14%,black 88%)}
@@ -145,7 +145,7 @@ progress{width:100%;accent-color:var(--accent)}
   .welcomeBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(370px,1fr);align-items:center;margin:24px var(--g);min-height:min(74vh,680px);background:var(--surface);border-radius:28px;overflow:hidden}
   .welcome header{padding-block:24px}
   .picture{align-self:stretch;height:100%;min-height:470px;position:relative}
-  .picture .dawn{position:absolute;inset:0;object-fit:cover}
+  .picture .dawn{position:absolute;width:189%;right:0;top:0;object-fit:cover}
   .picture:after{background:linear-gradient(0deg,#0e3531 4%,#0b302ef2 18%,transparent 62%)}
   .pictureText{inset-inline:10%;bottom:9%}
   .pictureText svg,.pictureText p{display:block;color:inherit}
@@ -163,7 +163,7 @@ progress{width:100%;accent-color:var(--accent)}
   aside{position:sticky;top:18px}
   .week{gap:0}
   .day{border-radius:18px}
-  .day span{font-size:.74rem}
+  .day span{font-size:.8rem}
   .hero{padding:24px 21px}.ring{width:80px}
   .card{padding:22px}
 }

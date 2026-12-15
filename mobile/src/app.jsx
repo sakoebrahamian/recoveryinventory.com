@@ -1,11 +1,11 @@
 import { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BookHeart,ChartNoAxesCombined,UserRound,CalendarDays,Sun,BookOpen,RefreshCw,CheckCircle2,CloudOff,ArrowRight,AlertCircle } from 'lucide-react'
+import { BookHeart,ChartNoAxesCombined,UserRound,Sun,RefreshCw,CloudOff } from 'lucide-react'
 import { loadTranslations } from '@/lib/localization'
 import { supportedLanguage,isRtlLanguage } from '@/lib/languages'
 import { journalThemes,supportedTheme } from '@/lib/journal-themes'
 import { todayIso,formatDisplayDate } from '@/lib/inventory'
-import { api,native,packaged,readDays,checkScope,sampleDays,blankDay,canWrite,pushDay,hasWriting,shift } from './session'
+import { api,native,packaged,readDays,checkScope,sampleDays,blankDay,canWrite,pushDay,hasWriting } from './session'
 import { translator } from './strings'
 import { Context,Mark,Language,Login } from './common'
 import { Daily,DateRail,Progress } from './daily'
@@ -23,6 +23,7 @@ function App(){
   const [mode,choose]=useState('quick'), [saving,saveBusy]=useState(false), [conflict,setConflict]=useState(null)
   const [waiting,wait]=useState(false), [open,setOpen]=useState(''), [unsaved,protect]=useState(false)
   const [deviceError,setDeviceError]=useState(false)
+  const demoBooks=useRef({})
   const timer=useRef(), syncing=useRef(false), durable=useRef(null)
   const t=translator(language)
   const currentDay=me?.freeWeekActive? me.trialToday:today()
@@ -49,6 +50,7 @@ function App(){
 
   function enter(account,records,draft=null){
     const activeDate=draft?.day.date??(account.freeWeekActive? account.trialToday:today())
+    demoBooks.current={}
     setDays(records);login(account);setDate(activeDate);edit(draft);choose('quick');move('today')
     setOpen('');protect(false);setConflict(null)
   }
@@ -191,12 +193,13 @@ function App(){
     wait(true)
     try{
       if(!demo) {
-        try {await api('account/logout',{})}catch{/* local sign-out is still available */}
+        await api('account/logout',{}).catch(()=>null)
         await native('forget')
         await native('write','')
         durable.current=null
         if(config.alarm) {await native('alarm','');setConfig({...config,alarm:''})}
       }
+      demoBooks.current={}
       login(null);edit(null);setDays({});setOffline(false);note('');move('today')
     } catch { notify('Could not clear this device. Try signing out again.') }
     finally {wait(false)}
@@ -207,7 +210,7 @@ function App(){
     setConflict(null);edit(null);notify(t('Saved dates'))
   }
   const shared={t,language,changeLanguage,theme,changeTheme,me,config,setConfig,notify,go,signOut,refresh,
-    page,protect,demo,open,date,days,changeDay,currentDay,mode,showMode,data,writable,update,
+    page,protect,demo,demoBooks,open,date,days,changeDay,currentDay,mode,showMode,data,writable,update,
     saving,waiting,save:()=>sync(),local,base,discard,conflict}
   const nav=[
     ['today',Sun,t('Today','امروز')],['journals',BookHeart,t('Journals')],

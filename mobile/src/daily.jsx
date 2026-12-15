@@ -1,6 +1,6 @@
 import {useState} from 'react'
-import { CalendarDays,ChevronLeft,ChevronRight,Check,CircleMinus,Heart,Sun,BookOpenText,Share2,Save,Clock,CloudUpload,Undo2,ArrowRight } from 'lucide-react'
-import { step10Questions,step10QuestionSetVersion,principles,principleCategories,questionPrincipleName,formatDisplayDate } from '@/lib/inventory'
+import { CalendarDays,ChevronRight,Check,CircleMinus,Heart,Sun,Share2,Save,Undo2 } from 'lucide-react'
+import { step10Questions,step10QuestionSetVersion,principleCategories,questionPrincipleName,formatDisplayDate } from '@/lib/inventory'
 import { localizedText } from '@/lib/localization'
 import { formatStep10Inventory,step10ReflectionLabel } from '@/lib/step10-report'
 import { reflectionText } from '@/lib/reflection-copy'
@@ -13,7 +13,7 @@ function niceDay(date,lang,options) {
   return dateTimeFormat(languageLocale(lang,true),options).format(new Date(date+'T12:00:00'))
 }
 export function DateRail(){
-  const {date,t,language,days,currentDay,changeDay,local,base,mode,showMode,go}=useJournal()
+  const {date,t,language,days,currentDay,changeDay,go}=useJournal()
   const start=shift(date,-((new Date(date+'T12:00:00').getDay()+6)%7))
   const recent=Object.keys(days).filter(d=>days[d]&&d<=currentDay).sort().reverse().slice(0,6)
   return <aside>
@@ -82,8 +82,8 @@ function Review() {
     t('Didn’t come up today','امروز پیش نیامد')+' · '+states.filter(x=>x==='na').length,
   ].join('\n')
   return <section className="card stack"><Back onClick={()=>showMode('quick')}/><h2>{t('Sponsor summary','خلاصه برای راهنما')}</h2>
-    <p>Review exactly what you want to share. Your notes are excluded by default.</p>
-    <label className="check"><input type="checkbox" checked={all} onChange={e=>toggle(e.target.checked)}/>Include every question and all private notes</label>
+    <p>{!all&&t('Saved answers only. Written reflections and notes stay private.','فقط پاسخ‌ها. نوشته‌ها و یادداشت‌های شما خصوصی می‌ماند.')}</p>
+    <label className="check"><input type="checkbox" checked={all} onChange={e=>toggle(e.target.checked)}/>{t('Full journal','دفتر کامل')} · {t('Daily reflection','بازتاب روزانه')} + {t('Notes','یادداشت‌ها')}</label>
     <Export text={text}/></section>
 }
 
@@ -132,12 +132,12 @@ export function Progress(){
   const [period,select]=useState(7)
   const [filter,search]=useState('')
   const rows=Object.entries(days).filter(([,d])=>d).map(([date,payload])=>({date,payload}))
-  const end=date<shift(currentDay,-29)?date:currentDay
+  const end=date
   const stats=calculateStep10Analytics(rows,end,shift(end,1-period))
   const history=rows.filter(r=>r.date<=currentDay&&[r.date,...reflectionFields.map(k=>r.payload[k]),...Object.values(r.payload.attentionNotes||{})].join(' ').toLocaleLowerCase().includes(filter.toLocaleLowerCase())).sort((a,b)=>b.date.localeCompare(a.date))
   return <div className="spread">
     <section className="stack"><h1>{t('Progress')}</h1>
-      <div className="switch">{[7,14,30].map(n=><button key={n} aria-pressed={period===n} onClick={()=>select(n)}>{n} {t('days','روز')}</button>)}</div>
+      <div className="switch">{[7,14,30].map(n=><button key={n} aria-pressed={period===n} onClick={()=>select(n)}>{t('{count} days','{count} روز').replace('{count}',n)}</button>)}</div>
       <small>{formatDisplayDate(shift(end,1-period),language)} – {formatDisplayDate(end,language)}</small>
       <article className="card stack">
         <div className="line"><h2>{stats.totalAnswered?stats.practiceRate+'%':'—'}</h2><b>{t('Practiced','تمرین کردم')}</b></div>
@@ -156,7 +156,7 @@ export function Progress(){
     </section>
     <section className="stack"><h2>{t('History')}</h2><input type="search" aria-label={t('History')} placeholder={t('Search reflections','جستجوی بازتاب‌ها')} value={filter} onChange={e=>search(e.target.value)}/>
     <input type="date" aria-label="Open a different year" max={currentDay} value={date} onChange={e=>changeDay(e.target.value)}/>
-    {history.length===0?<p>No saved entries in this view.</p>:<div className="card">{history.map(({date,payload})=>
+    {history.length===0?<p>No saved entries in this view.</p>:<div className="card">{history.map(({date})=>
       <button key={date} className="listitem" onClick={()=>changeDay(date)}><CalendarDays size={17}/>{formatDisplayDate(date,language)}<ChevronRight className="direction" size={18}/></button>)}</div>}
     </section>
   </div>
