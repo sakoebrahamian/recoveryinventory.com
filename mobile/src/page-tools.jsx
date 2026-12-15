@@ -60,6 +60,9 @@ export function PageJumps(){
     }
   },[])
   function jump(end){
+    // On Home, offscreen sections normally have an estimated height. Measure
+    // their actual layout before jumping so WebKit lands on the last line.
+    if(end)document.querySelector('.landing-v2')?.setAttribute('data-measured','')
     window.scrollTo({top:end?document.documentElement.scrollHeight:0,behavior:'instant'})
   }
   return <div className="page-jumps" ref={bar} hidden>

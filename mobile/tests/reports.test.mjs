@@ -52,10 +52,14 @@ for(const engine of [chromium,webkit]){
     const p=await fixture(browser)
     const errors=[]
     p.on('pageerror',e=>errors.push(e.message))
+    await p.setViewportSize({width:820,height:1180})
+    await p.reload()
     await p.locator('[data-jump=bottom]').tap()
+    await p.waitForTimeout(300)
     await p.waitForFunction(()=>document.documentElement.scrollHeight-innerHeight-scrollY<=2)
     await p.locator('[data-jump=top]').tap()
     await p.waitForFunction(()=>scrollY===0)
+    await p.setViewportSize({width:390,height:844})
     await p.locator('.ri-hero a[href*="step=analytics"]').first().tap()
     await p.locator('.pattern-group-row').first().waitFor()
     for(const [width,height] of [[390,844],[820,1180],[320,640],[1032,1324]]){

@@ -38,6 +38,7 @@
 @media print {.device-nav,.device-notice{display:none!important}}
 
 @media screen {
+  .landing-v2[data-measured] :is(.ri-practices,.ri-testimonials,.ri-privacy,.ri-faq,.guide-showcase){content-visibility:visible}
   .page-jumps {
     position:fixed;z-index:48;inset-inline-end:.65rem;bottom:12px;
     background:var(--surface);color:var(--text);border:1px solid var(--rule);border-radius:24px;
