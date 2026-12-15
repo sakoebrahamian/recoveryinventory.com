@@ -27,7 +27,9 @@ private let origin = "https://recoveryinventory.com"
 private let allowed: Set<String> = [
     "account/me", "account/password/login", "account/create", "account/recover",
     "account/email/start", "account/email/verify", "account/logout", "account/deletion",
-    "inventories", "step4-workbooks", "reflections", "inventory-guide"
+    "inventories", "step4-workbooks", "reflections", "inventory-guide",
+    "account/password", "analytics/step10", "contact", "contact/inbox", "contact/updates",
+    "contact/reply", "site-analytics/report", "site-analytics/usernames"
 ]
 
 private final class NoRedirect: NSObject, URLSessionTaskDelegate {
@@ -94,7 +96,14 @@ final class Journal: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
         super.viewDidLoad()
         if !settings.bool(forKey: "installed") {
             do { try Vault.set(nil); settings.set(true, forKey: "installed") }
-            catch { return }
+            catch {
+                let error = UILabel(frame: view.bounds)
+                error.numberOfLines = 0
+                error.textAlignment = .center
+                error.text = "Unlock the device and reopen the journal."
+                view.addSubview(error)
+                return
+            }
         }
         locked = settings.bool(forKey: "lock")
         let config = WKWebViewConfiguration()
@@ -210,22 +219,16 @@ final class Journal: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
         settings.set(time, forKey: "alarm")
     }
 
-    private func send(_ text: String, printReport: Bool) {
-        let anchor = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
-        if printReport {
-            let job = UIPrintInteractionController.shared
-            let formatter = UISimpleTextPrintFormatter(text: text)
-            formatter.font = .systemFont(ofSize: 12)
-            job.printFormatter = formatter
-            job.present(from: anchor, in: view, animated: true) { job, _, _ in job.printFormatter = nil }
-        } else {
-            let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
-            sheet.popoverPresentationController?.sourceView = view
-            sheet.popoverPresentationController?.sourceRect = anchor
-            present(sheet, animated: true)
+    private func share(_ item: Any, temporary: URL? = nil) throws {
+        guard presentedViewController == nil else { throw Failure.invalid }
+        let sheet = UIActivityViewController(activityItems: [item], applicationActivities: nil)
+        sheet.popoverPresentationController?.sourceView = view
+        sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+        sheet.completionWithItemsHandler = { _,_,_,_ in
+            if let url = temporary { try? FileManager.default.removeItem(at: url) }
         }
+        present(sheet, animated: true)
     }
-
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, message.webView === browser,
               let raw = message.body as? String,
@@ -262,11 +265,35 @@ final class Journal: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
                     }
                     return
                 case "alarm": try await alarm(value)
-                case "link":
-                    guard ["/privacy","/terms","/account-deletion"].contains(value), let url = URL(string:origin+value)
+                case "external":
+                    let hosts = ["recoveryinventory.com","www.aa.org","na.org","al-anon.org","12steps.io","innerascent.app"]
+                    guard let url = URL(string:value),
+                          value == "mailto:support@recoveryinventory.com" ||
+                          (url.scheme == "https" && url.user == nil && url.port == nil && hosts.contains(url.host ?? ""))
                     else { throw Failure.invalid }
                     out = await UIApplication.shared.open(url)
-                case "print","share": send(value, printReport:op == "print")
+                case "copy":
+                    UIPasteboard.general.setItems([["public.utf8-plain-text":value]],
+                        options: [.localOnly:true, .expirationDate:Date().addingTimeInterval(120)])
+                case "printPage":
+                    let job = UIPrintInteractionController.shared
+                    job.printFormatter = browser.viewPrintFormatter()
+                    let anchor = CGRect(x:view.bounds.midX,y:view.bounds.midY,width:1,height:1)
+                    let didOpen = job.present(from:anchor,in:view,animated:true) { job, _, _ in
+                        job.printFormatter = nil
+                        respond(["result":true])
+                    }
+                    if !didOpen { throw Failure.invalid }
+                    return
+                case "document":
+                    let extensions = ["application/pdf":"pdf","image/png":"png","text/plain":"txt"]
+                    guard let mime=args["mime"] as? String, let ext=extensions[mime],
+                          value.utf8.count<=24000000, let data=Data(base64Encoded:value)
+                    else { throw Failure.invalid }
+                    let file=FileManager.default.temporaryDirectory.appendingPathComponent("Journal-"+UUID().uuidString+"."+ext)
+                    try data.write(to:file,options:[.atomic,.completeFileProtection])
+                    try share(file,temporary:file)
+                case "share": try share(value)
                 default: throw Failure.invalid
                 }
                 respond(["result":out])

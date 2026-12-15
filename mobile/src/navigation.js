@@ -1,0 +1,129 @@
+import {useLayoutEffect,useSyncExternalStore} from 'react'
+import {supportedLanguage} from '@/lib/languages'
+import {native,packaged} from './session'
+
+const origin='https://recoveryinventory.com'
+const stack=[]
+const subscribers=new Set()
+let panel=null, sequence=0
+function page(url){
+  const parts=url.pathname.split('/').filter(Boolean)
+  if(supportedLanguage(parts[0]))parts.shift()
+  return {url,path:'/'+parts.join('/'),id:++sequence,tab:null,date:null,y:0}
+}
+export let route=page(new URL(origin))
+const subscribe=callback=>{ subscribers.add(callback);return ()=>subscribers.delete(callback) }
+export function usePage(){
+  return useSyncExternalStore(subscribe,()=>route.id)
+}
+function remember(){
+  if(stack.length>80)stack.shift()
+  stack.push({...route,y:window.scrollY})
+}
+function show(next){
+  route=next
+  route.initialTab=route.tab
+  window.riLocation={...Object.fromEntries(['href','origin','pathname','hash','search'].map(key=>[key,next.url[key]])),assign:navigate,replaceState(){}}
+  for(const notify of subscribers)notify()
+  const id=route.id
+  requestAnimationFrame(()=>{
+    if(route.id!==id)return
+    const target=route.url.hash.slice(1)
+    const item=target && document.getElementById(target)
+    if(item)item.scrollIntoView()
+    else window.scrollTo({top:route.y,behavior:'instant'})
+  })
+}
+export function usePanel(tab,switchTo,detail={}){
+  useLayoutEffect(()=>{
+    if(route.tab && route.tab!==tab){
+      remember()
+      window.scrollTo({top:0,behavior:'instant'})
+    }
+    route.tab=tab
+    if(detail.date)route.date=detail.date
+    panel={...detail,switchTo}
+    return ()=>{panel=null}
+  })
+}
+export function notice(text){
+  window.dispatchEvent(new CustomEvent('ri-notice',{detail:text}))
+}
+function closeLayer(){
+  const modal=document.querySelector('dialog[open]')
+  if(modal){modal.close();return true}
+  const dismiss=document.querySelector('.serenity-panel:not([hidden]) .serenity-minimize')
+  if(dismiss){dismiss.click();return true}
+  const menu=document.querySelector('details.member-settings[open],details.public-menu[open],details.journal-date[open]')
+  if(menu){menu.open=false;return true}
+  const close=document.querySelector('.inventory-export-close,[data-thread-back],.step10-floating-actions [aria-expanded=true]')
+  if(close){close.click();return true}
+  return false
+}
+export function allowExit(){
+  if(panel?.saving){notice('Finishing your save…');return false}
+  if(document.querySelector('.recovery-code-box + label input:not(:checked)') &&
+    !window.confirm('Have you saved your recovery code? Leave this screen?'))return false
+  return !panel?.dirty || window.confirm('You have unsaved journal changes. Leave without saving?')
+}
+export function reset(path='/'){
+  stack.length=0
+  show(page(new URL(path,origin)))
+}
+export function home(){
+  if(!allowExit())return
+  if(route.path==='/'){
+    closeLayer()
+    window.scrollTo({top:0,behavior:'instant'})
+  }else reset()
+}
+export function back(){
+  if(closeLayer())return true
+  const last=stack.at(-1)
+  if(last?.id===route.id && panel){
+    if(panel.switchTo(last.tab)===false)return true
+    stack.pop()
+    route.tab=last.tab
+    requestAnimationFrame(()=>window.scrollTo({top:last.y,behavior:'instant'}))
+    return true
+  }
+  if(!allowExit())return true
+  if(last){stack.pop();show(last);return true}
+  if(route.path!=='/'){reset();return true}
+  return false
+}
+export function navigate(href){
+  const url=new URL(href,route.url)
+  if(url.origin!==origin || /^\/([a-z-]+\/)?blog(\/|$)/.test(url.pathname)){
+    if(packaged)native('external',url.href).catch(()=>notice('This link could not be opened on this device.'))
+    else notice('External links are unavailable in the offline preview.')
+    return
+  }
+  if(url.pathname==='/api/account/navigation'){
+    return navigate(window.riSignedIn?'/app':url.searchParams.get('to')==='join'?'/join':'/recover')
+  }
+  if(href.startsWith('#')){
+    document.getElementById(url.hash.slice(1))?.scrollIntoView()
+    return
+  }
+  const next=page(url)
+  if(next.path==='/')return home()
+  if(!allowExit())return
+  if(route.path==='/recover'||route.path==='/join'){
+    if(next.path.startsWith('/app')||window.riSignedIn)stack.length=0
+    else remember()
+  }else remember()
+  show(next)
+}
+export function bindRouter(first){
+  window.riBack=back
+  window.riGo=navigate
+  window.addEventListener('click',event=>{
+    if(event.defaultPrevented || !(event.target instanceof Element))return
+    const link=event.target.closest('a[href]')
+    if(!link || link.hasAttribute('download'))return
+    event.preventDefault()
+    navigate(link.getAttribute('href'))
+  })
+  reset(first)
+}

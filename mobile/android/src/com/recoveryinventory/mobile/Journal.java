@@ -27,10 +27,14 @@ public final class Journal extends Activity {
     private static final Set<String> PATHS = new HashSet<>(Arrays.asList(
         "account/me","account/password/login","account/create","account/recover","account/logout",
         "account/email/start","account/email/verify","account/deletion","inventories","reflections",
+        "account/password","analytics/step10","contact","contact/reply","contact/updates",
+        "contact/inbox","site-analytics/report","site-analytics/usernames",
         "step4-workbooks","inventory-guide"));
     private SharedPreferences prefs;
     private PrivateStore store;
-    private WebView page, printing;
+    private WebView page;
+    private byte[] download;
+    private int downloadId;
     private Button unlock;
     private boolean locked, authenticating;
     private int alarmId;
@@ -101,7 +105,6 @@ public final class Journal extends Activity {
     }
     @Override protected void onDestroy() {
         network.shutdown(); disk.shutdown();
-        if(printing!=null) printing.destroy();
         if(page!=null) { page.removeJavascriptInterface("RI"); page.destroy(); }
         super.onDestroy();
     }
@@ -177,17 +180,38 @@ public final class Journal extends Activity {
             pendingAlarm=null;
         }
     }
-    private void print(String text) {
-        if(printing!=null) printing.destroy();
-        printing=new WebView(this);
-        printing.getSettings().setBlockNetworkLoads(true);
-        printing.setWebViewClient(new WebViewClient(){
-            @Override public void onPageFinished(WebView v, String url) {
-                getSystemService(PrintManager.class).print("Journal",v.createPrintDocumentAdapter("Journal"),null);
-            }
+    private void saveDocument(int id,String type,String data) {
+        if(download!=null || data.length()>24000000) throw new IllegalArgumentException();
+        String suffix=type.equals("application/pdf")?".pdf":type.equals("image/png")?".png":type.equals("text/plain")?".txt":null;
+        if(suffix==null) throw new IllegalArgumentException();
+        Intent choose = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(type).putExtra(Intent.EXTRA_TITLE,"Recovery-Inventory"+suffix);
+        downloadId=id;
+        download=Base64.decode(data, Base64.NO_WRAP);
+        try { startActivityForResult(choose, 41); } catch(Exception e) { download=null; reply(id,null); }
+    }
+    @Override protected void onActivityResult(int request, int result, Intent target) {
+        super.onActivityResult(request,result,target);
+        if(request!=41 || download==null) return;
+        byte[] bytes=download;
+        int id=downloadId;
+        download=null;
+        if(result!=RESULT_OK || target==null || target.getData()==null) {reply(id,false);return;}
+        Uri dest=target.getData();
+        disk.execute(()->{
+            try(OutputStream out=getContentResolver().openOutputStream(dest,"w")){
+                out.write(bytes);out.flush();
+            } catch(Exception e){reply(id,null);return;}
+            reply(id,true);
         });
-        printing.loadDataWithBaseURL(null,"<meta charset=utf-8><div style='white-space:pre-wrap;overflow-wrap:anywhere' dir='auto'>"
-            +android.text.TextUtils.htmlEncode(text)+"</div>","text/html","UTF-8",null);
+    }
+    private void external(String value){
+        Uri url=Uri.parse(value);
+        if(!value.equals("mailto:support@recoveryinventory.com") &&
+           !("https".equals(url.getScheme()) && url.getUserInfo()==null && url.getPort()==-1 &&
+            Arrays.asList("recoveryinventory.com","www.aa.org","na.org","al-anon.org","12steps.io","innerascent.app").contains(url.getHost())))
+            throw new IllegalArgumentException();
+        startActivity(new Intent(Intent.ACTION_VIEW,url).addCategory(Intent.CATEGORY_BROWSABLE));
     }
     private final class Bridge {
         @JavascriptInterface public void postMessage(String raw) {
@@ -225,9 +249,15 @@ public final class Journal extends Activity {
                                 } catch(Exception e) { reply(id,null); }
                             }); return;
                         case "prefs": prefs.edit().putString("prefs",value).apply(); break;
-                        case "link":
-                            if(!Arrays.asList("/terms","/privacy","/account-deletion").contains(value)) throw new IOException();
-                            startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(BASE+value))); break;
+                        case "external": external(value); break;
+                        case "copy":
+                            ClipData clip = ClipData.newPlainText("Journal",value);
+                            PersistableBundle extra=new PersistableBundle();
+                            extra.putBoolean("android.content.extra.IS_SENSITIVE",true);
+                            clip.getDescription().setExtras(extra);
+                            getSystemService(ClipboardManager.class).setPrimaryClip(clip);
+                            break;
+                        case "document": saveDocument(id,msg.getString("mime"),value); return;
                         case "alarm": alarm(id,value); return;
                         case "lock":
                             authenticate(ok -> {
@@ -237,7 +267,9 @@ public final class Journal extends Activity {
                         case "share":
                             Intent share = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,value);
                             startActivity(Intent.createChooser(share,"Share journal")); break;
-                        case "print": print(value); break;
+                        case "printPage":
+                            getSystemService(PrintManager.class).print("Journal",page.createPrintDocumentAdapter("Journal"),null);
+                            break;
                         default: throw new IOException();
                     }
                     reply(id,true);

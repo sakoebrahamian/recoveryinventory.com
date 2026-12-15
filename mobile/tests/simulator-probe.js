@@ -12,8 +12,8 @@
   }
   try{
     record('{}')
-    await find('.entry [name=username]')
-    record('login-loaded')
+    await find('.ri-hero-actions a[href^="/demo"]')
+    record('home-loaded')
     // Exercise the native file/Keystore boundary using only an isolated simulator.
     const original=window.riReply
     async function call(op,value=''){
@@ -32,14 +32,41 @@
     if(await call('read')!=='temporary sample')throw Error('Sample mismatch')
     await call('write','')
     if(await call('read')!=='')throw Error('Sample removal')
-    ;(await find('button.wide')).click()
-    ;(await find('[data-full]')).click()
-    ;(await find('[data-pick=practiced]')).click()
-    await find('[data-pick=practiced][aria-pressed=true]')
-    ;(await find('[data-nav=journals]')).click()
-    ;(await find('[data-journal=step4]')).click()
-    ;(await find('.narrow .primary')).click()
-    await find('[data-book]')
+    ;(await find('.ri-hero-actions a[href^="/demo"]')).click()
+    const answer=await find('.state-picker .practiced')
+    answer.click()
+    await sleep(250)
+    if(answer.getAttribute('aria-pressed')!=='true')answer.click()
+    await sleep(250)
+    if(answer.getAttribute('aria-pressed')!=='true')throw Error('No answer')
+    ;(await find('.workspace-tabs button:nth-child(2)')).click()
+    await find('[data-inventory=step4]')
+    ;(await find('.device-nav [data-back]')).click()
+    await find('[data-inventory=step10]')
+    ;(await find('.device-nav [data-home]')).click()
+    await find('.ri-hero')
+    // The CI copy supplies synthetic records only. No account or session reaches a server.
+    window.fetch=async path=>new Response(JSON.stringify(path.startsWith('/api/account/me')
+      ?{alias:'Demo',draftScope:'test',membershipActive:true,step10CanSave:true}
+      :path.startsWith('/api/account/navigation')?{signedIn:true,showSubscribe:false}
+      :{inventories:[],workbooks:[]}),{status:200})
+    window.riGo('/app')
+    ;(await find('.member-workspace-tabs button:nth-child(2)')).click()
+    await find('[data-inventory=step4]')
+    ;(await find('.member-workspace-tabs button:last-child')).click()
+    await find('.account-panels')
+    window.scrollTo(0,document.documentElement.scrollHeight)
+    await sleep(320)
+    for(const selector of ['.member-header [data-back]','.member-home']){
+      const r=(await find(selector)).getBoundingClientRect()
+      if(r.top< -1 || r.bottom>innerHeight || r.width<30)throw Error('Hidden '+selector)
+    }
+    ;(await find('.member-header [data-back]')).click()
+    await find('[data-inventory=step4]')
+    ;(await find('.member-workspace-tabs button:last-child')).click()
+    await find('.account-panels')
+    ;(await find('.member-home')).click()
+    await find('.ri-hero')
     await sleep(300)
     if(document.documentElement.scrollWidth>window.innerWidth+1)throw Error('content overflow')
     record('passed-'+window.innerWidth+'x'+window.innerHeight)

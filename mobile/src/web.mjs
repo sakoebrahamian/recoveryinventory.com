@@ -1,0 +1,88 @@
+// Reuse the website at the same commit. Only the phone-specific integration points
+// are changed during bundling. Missing anchors should fail CI rather than silently
+// remove a navigation control, a privacy guard or a payment restriction.
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+import postcss from 'postcss'
+import tailwind from '@tailwindcss/postcss'
+
+export async function siteCSS(){
+  const read = file => readFile('../app/'+file+'.css','utf8')
+  const global = (await read('globals')).replace('@import "tailwindcss";',
+    '@import "tailwindcss" source(none);\n@source "../components/recovery";\n@source "../app";')
+  const result = await postcss([tailwind({base:process.cwd(),optimize:true})])
+    .process(global,{from:path.resolve('mobile.css')})
+  const rest = await Promise.all(['journal-theme-art','journal-theme-dark','workspace'].map(read))
+  return [result.css,...rest].join('\n')
+}
+
+export const website = {
+  name:'recovery-inventory-website',
+  setup(ctx) {
+    const adapters = path.resolve('src/adapters.jsx')
+    ctx.onResolve({filter:/^(next\/(image|link)|@\/lib\/(site-analytics|billing-client)|(\.\/|@\/components\/recovery\/)marketing-analytics-choices)$/},
+      ({path:p})=>p==='next/image' ? {path:path.resolve('src/image.jsx')} : {path:adapters})
+    ctx.onLoad({filter:/\/(components\/recovery|app)\/.*\.tsx?$/}, async ({path:file})=>{
+      let contents=await readFile(file,'utf8')
+      const name=path.basename(file)
+      const change=(pattern,replacement)=>{
+        const before=contents
+        contents=contents.replace(pattern,replacement)
+        if(contents===before)throw Error('Check mobile integration in '+name+' at '+String(pattern).slice(0,65))
+      }
+      // Never navigate the webview or put credentials or writing in web storage.
+      contents=contents.replaceAll('window.location','window.riLocation')
+        .replaceAll('window.sessionStorage','window.riDrafts')
+        .replaceAll('window.localStorage','window.riPrefs')
+      if(name==='member-header.tsx'){
+        change(/async function logout\(\) \{[\s\S]*?\n\}/,"import {logOut as logout} from '@/mobile/src/device'")
+        change('<FullPageLink className="button button-outline button-small member-home"', '<MobileBack /><FullPageLink className="button button-outline button-small member-home"')
+        contents+="\nimport {MobileBack} from '@/mobile/src/adapters'\n"
+      }
+      if(name==='member-dashboard.tsx'){
+        contents+="\nimport {usePanel,route} from '@/mobile/src/navigation'\nimport {NativePreferences} from '@/mobile/src/adapters'\n"
+        change('React.useState<MemberTool>("step10")','React.useState<MemberTool>(()=>route.tab || "step10")')
+        change('const tool = search.get("tool");','const tool = route.initialTab || search.get("tool");')
+        change('const day = result.membershipActive ? todayIso() : result.trialToday;', 'const day = route.date || window.riDrafts.initialDay(result.draftScope) || (result.membershipActive ? todayIso() : result.trialToday);')
+        change('  if (loading) return <main', '  usePanel(activeType, switchTool, {saving, dirty:step4Dirty || reflectionDirty, date:account ? selectedDate : null});\n  if (loading) return <main')
+        change('<AddEmailAccess email=', '<NativePreferences/><AddEmailAccess email=')
+        // No checkouts or billing portal in these test apps.
+        change(/<div className="promotion-code-field">[\s\S]*?<\/details>/,'</details>')
+        change(/\{account\.membershipActive \|\| account\.hasBillingProfile \? \([\s\S]*?\) : null\}/,'')
+        change('window.history.replaceState', 'window.riLocation.replaceState')
+        contents=contents.replaceAll('window.history.replaceState','window.riLocation.replaceState')
+      }
+      if(name==='demo-workspace.tsx'){
+        contents+="\nimport {usePanel,route} from '@/mobile/src/navigation'\n"
+        change('>("10");','>(()=>route.tab || "10");')
+        change('const step = new URLSearchParams','const step = route.initialTab || new URLSearchParams')
+        change('  const [demoDraft,','  usePanel(activeStep, step => {setActiveStep(step);return true});\n  const [demoDraft,')
+      }
+      if(name==='step10-inventory.tsx'){
+        change('  const [mobileActionsOpen,',`  React.useEffect(()=>{
+          function synced(event){
+            if(!demo && onSave && event.detail.date===data.date && JSON.stringify(data)===JSON.stringify(event.detail)){
+              setSavedSnapshot(JSON.stringify(data))
+              setRestoredDraft(false)
+              setMessage(t("Inventory saved privately.", "ترازنامه به‌صورت خصوصی ذخیره شد."))
+            }
+          }
+          window.addEventListener('ri-synced',synced)
+          return ()=>window.removeEventListener('ri-synced',synced)
+        },[demo,onSave,data,t])
+        const [mobileActionsOpen,`)
+      }
+      if(name==='step10-pattern-summary.tsx'){
+        change('function download(file: File) {','function download(file: File) { if(window.riDownload)return window.riDownload(file);')
+      }
+      if(name==='join-form.tsx'){
+        change(/<details className="join-optional-subscription"[\s\S]*?<\/details>/,'')
+        change('function downloadCode() {','function downloadCode() {\n    if (window.riDownloadCode) return window.riDownloadCode(recoveryCode);')
+      }
+      if(name==='contact-messages.tsx'){
+        change('onClick={() => setThread(null)}','data-thread-back onClick={() => setThread(null)}')
+      }
+      return {contents,loader:file.endsWith('.tsx')?'tsx':'ts'}
+    })
+  }
+}

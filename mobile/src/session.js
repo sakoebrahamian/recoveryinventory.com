@@ -1,6 +1,3 @@
-import { localDateIso, step10Questions, step10QuestionSetVersion } from '@/lib/inventory'
-import { reflectionFields } from '@/lib/step10-analytics'
-
 const bridge = window.webkit?.messageHandlers?.RI ?? window.RI
 export const packaged = !!bridge
 let sequence = 0
@@ -32,37 +29,14 @@ export async function api(path, body) {
   return r.body
 }
 
-export function shift(date, n) {
-  const d = new Date(date+'T12:00:00')
-  d.setDate(d.getDate()+n)
-  return localDateIso(d)
-}
-export const blankDay = date => ({
-  date, mood:'steady', questionSetVersion: step10QuestionSetVersion, states:{}, attentionNotes:{},
-  ...Object.fromEntries(reflectionFields.map(f => [f,'']))
-})
-export function hasWriting(d) {
-  return step10Questions.some(q=> d.states[q.id]) || reflectionFields.some(f => d[f]?.trim())
-}
-export function sampleDays(today) {
-  const demo = {}
-  for (const n of [1,2,4,5,6,9,10,12]) {
-    const date=shift(today,-n), d=blankDay(date)
-    step10Questions.slice(0, 14+n).forEach(({id},i)=>{
-      d.states[id] = (i+n)%5===0 ? 'attention' : (i+n)%8===0 ? 'na':'practiced'
-    })
-    demo[date]=d
-  }
-  return demo
-}
 export function canWrite(me,date) {
   return me.membershipActive || (me.step10CanSave && me.freeWeekActive &&
     date >= me.trialStart && date <= me.trialToday && date <= me.trialLast)
 }
 export function checkScope(info) {
   if (info.draftScope && typeof info.draftScope==='string') {
-    const {draftScope,alias,freeWeekActive,step10CanSave,trialStart,trialToday,trialLast,membershipActive,inventoryGuideAvailable} = info
-    return {draftScope,alias,freeWeekActive,step10CanSave,trialStart,trialToday,trialLast,membershipActive,inventoryGuideAvailable}
+    const {draftScope,alias,freeWeekActive,step10CanSave,trialStart,trialToday,trialLast,trialZone,freeEntriesLimit,freeEntriesUsed,freeWeekEndsAt,membershipActive,inventoryGuideAvailable} = info
+    return {draftScope,alias,freeWeekActive,step10CanSave,trialStart,trialToday,trialLast,trialZone,freeEntriesLimit,freeEntriesUsed,freeWeekEndsAt,membershipActive,inventoryGuideAvailable}
   }
   throw Error('Could not verify your account.')
 }
