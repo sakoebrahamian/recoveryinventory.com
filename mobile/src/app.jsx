@@ -26,6 +26,7 @@ import Pricing from '@/app/pricing/page'
 import Terms from '@/app/terms/page'
 import Privacy from '@/app/privacy/page'
 import {MobileBack} from './adapters'
+import {PageJumps} from './page-tools'
 import {packaged} from './session'
 import {setup} from './device'
 import {bindRouter,usePage,route,home} from './navigation'
@@ -138,6 +139,7 @@ function Application(){
     <RecoverablePage key={id}>
       <SerenityProvider><Screen/></SerenityProvider>
     </RecoverablePage>
+    <PageJumps/>
     {message && <div className="device-notice" role="status" onClick={()=>setMessage('')}>{message}</div>}
   </>
 }

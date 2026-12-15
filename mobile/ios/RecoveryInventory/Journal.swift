@@ -287,14 +287,16 @@ final class Journal: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
                     }
                     if !didOpen { throw Failure.invalid }
                     return
-                case "document":
+                case "document", "sharePDF":
                     let extensions = ["application/pdf":"pdf","image/png":"png","text/plain":"txt"]
                     guard let mime=args["mime"] as? String, let ext=extensions[mime],
+                          op != "sharePDF" || mime == "application/pdf",
                           value.utf8.count<=24000000, let data=Data(base64Encoded:value)
                     else { throw Failure.invalid }
                     let file=FileManager.default.temporaryDirectory.appendingPathComponent("Journal-"+UUID().uuidString+"."+ext)
                     try data.write(to:file,options:[.atomic,.completeFileProtection])
-                    try share(file,temporary:file)
+                    do { try share(file,temporary:file) }
+                    catch { try? FileManager.default.removeItem(at:file); throw error }
                 case "share": try share(value)
                 default: throw Failure.invalid
                 }

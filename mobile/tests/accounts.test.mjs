@@ -4,7 +4,6 @@ import { randomBytes } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 import { chromium } from 'playwright'
 
@@ -70,7 +69,11 @@ test('phone signup, tablet login and journal synchronization through the website
         window.riReply(msg.id,btoa(Array.from(bytes,v=>String.fromCharCode(v)).join('')))
       }}
     })
-    await p.goto(pathToFileURL(path.resolve('build/www/index.html')).href)
+    // Reproduce the native base URL: a local report blob has the website's origin.
+    // Fulfill the single document locally and keep all API requests in memory.
+    await p.route(/^https?:/,r=>r.request().isNavigationRequest()
+      ?r.fulfill({contentType:'text/html',path:path.resolve('build/www/index.html')}):r.abort())
+    await p.goto('https://recoveryinventory.com/')
     return p
   }
   const phone=await client(390,844)
@@ -103,6 +106,37 @@ test('phone signup, tablet login and journal synchronization through the website
   assert.equal(await tablet.locator('#step4-intention:visible').count(),0)
   db.exec("UPDATE users SET subscription_status='active'")
   await tablet.reload()
+  await tab(tablet,3)
+  const summary=tablet.locator('.pattern-summary-export').last()
+  await summary.locator(':scope>button').tap()
+  const thumb=summary.locator('img.pattern-summary-sheet')
+  await thumb.waitFor({timeout:15000})
+  await thumb.evaluate(el=>el.scrollIntoView({block:'center'}))
+  const before=await tablet.evaluate(()=>window.scrollY)
+  await thumb.tap()
+  const enlarged=tablet.locator('dialog[open].report-viewer img')
+  await enlarged.waitFor()
+  assert.equal(await enlarged.getAttribute('src'),await thumb.getAttribute('src'))
+  await tablet.getByRole('button',{name:'Close',exact:true}).tap()
+  await enlarged.waitFor({state:'detached'})
+  assert.ok(Math.abs(await tablet.evaluate(()=>window.scrollY)-before)<2)
+  assert.equal(await tablet.locator('html').getAttribute('data-page'),'/app')
+  await tablet.locator('.analytics-header-actions .analytics-share-actions button').first().click()
+  const formats=tablet.locator('.inventory-export-format-cards label')
+  await formats.first().waitFor()
+  assert.equal(await formats.count(),4)
+  for(const index of [0,2,3,1]){
+    await formats.nth(index).click()
+    assert.equal(await formats.nth(index).locator('input').isChecked(),true)
+  }
+  const map=tablet.locator('.inventory-export-panel .pattern-summary-export')
+  await map.locator(':scope>button').click()
+  await map.locator('img.pattern-summary-sheet').tap({timeout:15000})
+  await enlarged.waitFor()
+  await tablet.evaluate(()=>window.riBack())
+  await enlarged.waitFor({state:'detached'})
+  await tablet.locator('.inventory-export-close').tap()
+  await summary.locator('.report-thumbnail').waitFor()
   await tab(tablet,1)
   await tablet.locator('#step4-intention').fill('Workbook sample')
   await tablet.getByRole('button',{name:'Save Step 4 inventory'}).click()

@@ -204,7 +204,7 @@ export async function setup(){
   window.addEventListener('online',retry)
   window.setInterval(retry,60000)
   setTimeout(retry,3500)
-  window.riDownload=async file=>{
+  async function fileAction(file,op){
     try{
       const reader=new FileReader()
       const content=await new Promise((resolve,reject)=>{
@@ -212,9 +212,11 @@ export async function setup(){
         reader.onerror=reject
         reader.readAsDataURL(file)
       })
-      await native('document',content,{mime:file.type})
-    }catch{notice('Could not open the save dialog.')}
+      await native(op,content,{mime:file.type})
+    }catch{notice(op==='sharePDF'?'Could not open the share menu. Try Download PDF.':'Could not open the save dialog.')}
   }
+  window.riDownload=file=>fileAction(file,'document')
+  window.riShareReport=file=>fileAction(file,'sharePDF')
   window.riDownloadCode=code=>window.riDownload(new Blob([code],{type:'text/plain'}))
   window.print=()=>native('printPage').catch(()=>notice('Printing unavailable.')).finally(()=>window.dispatchEvent(new Event('afterprint')))
   try{

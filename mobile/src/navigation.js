@@ -100,8 +100,15 @@ export function back(){
 }
 export function navigate(href){
   const url=new URL(href,route.url)
+  // A blob created under our origin is still a local file, never a site route.
+  if(!['https:','mailto:'].includes(url.protocol)){
+    notice('This link cannot be opened here.')
+    return
+  }
   if(url.origin!==origin || /^\/([a-z-]+\/)?blog(\/|$)/.test(url.pathname)){
-    if(packaged)native('external',url.href).catch(()=>notice('This link could not be opened on this device.'))
+    if(packaged)native('external',url.href).then(opened=>{
+      if(!opened)notice('This link could not be opened on this device.')
+    },()=>notice('This link could not be opened on this device.'))
     else notice('External links are unavailable in the offline preview.')
     return
   }

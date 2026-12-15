@@ -215,6 +215,25 @@ public final class Journal extends Activity {
             throw new IllegalArgumentException();
         startActivity(new Intent(Intent.ACTION_VIEW,url).addCategory(Intent.CATEGORY_BROWSABLE));
     }
+    private void printJournal(int id){
+        // Keep the report mounted until Android has finished laying out and writing it.
+        PrintDocumentAdapter document=page.createPrintDocumentAdapter("Journal");
+        PrintDocumentAdapter adapter=new PrintDocumentAdapter(){
+            @Override public void onStart(){ document.onStart(); }
+            @Override public void onLayout(PrintAttributes old,PrintAttributes next,CancellationSignal signal,
+                                            LayoutResultCallback callback,Bundle extras){
+                document.onLayout(old,next,signal,callback,extras);
+            }
+            @Override public void onWrite(PageRange[] pages,ParcelFileDescriptor file,CancellationSignal signal,
+                                           WriteResultCallback callback){
+                document.onWrite(pages,file,signal,callback);
+            }
+            @Override public void onFinish(){
+                try { document.onFinish(); } finally { reply(id,true); }
+            }
+        };
+        if(getSystemService(PrintManager.class).print("Journal",adapter,null)==null)reply(id,null);
+    }
     private final class Bridge {
         @JavascriptInterface public void postMessage(String raw) {
             final JSONObject msg;
@@ -260,6 +279,11 @@ public final class Journal extends Activity {
                             getSystemService(ClipboardManager.class).setPrimaryClip(clip);
                             break;
                         case "document": saveDocument(id,msg.getString("mime"),value); return;
+                        case "sharePDF":
+                            if(!"application/pdf".equals(msg.getString("mime")) || value.length()>24000000)
+                                throw new IllegalArgumentException();
+                            ReportProvider.share(Journal.this,Base64.decode(value,Base64.NO_WRAP));
+                            break;
                         case "alarm": alarm(id,value); return;
                         case "lock":
                             authenticate(ok -> {
@@ -269,9 +293,7 @@ public final class Journal extends Activity {
                         case "share":
                             Intent share = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,value);
                             startActivity(Intent.createChooser(share,"Share journal")); break;
-                        case "printPage":
-                            getSystemService(PrintManager.class).print("Journal",page.createPrintDocumentAdapter("Journal"),null);
-                            break;
+                        case "printPage": printJournal(id); return;
                         default: throw new IOException();
                     }
                     reply(id,true);

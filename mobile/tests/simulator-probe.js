@@ -3,12 +3,52 @@
   const record = value => bridge.postMessage(JSON.stringify({id:-1,op:'prefs',value}))
   const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms))
   async function find(selector) {
-    for(let i=0;i<100;i++){
+    for(let i=0;i<180;i++){
       const node=document.querySelector(selector)
       if(node)return node
       await sleep(100)
     }
     throw Error('Missing '+selector)
+  }
+  async function verifyReports(){
+    ;(await find('.workspace-tabs button:nth-child(3)')).click()
+    const chart=await find('.analytics-pattern-visual .pattern-map-scroll')
+    const label=await find('.pattern-group-row th span')
+    const principle=await find('.pattern-map [scope=row]')
+    await sleep(300)
+    chart.scrollIntoView({block:'center'})
+    const x=label.getBoundingClientRect().left, y=principle.getBoundingClientRect().left
+    chart.scrollLeft=chart.scrollWidth
+    await sleep(260)
+    if(chart.scrollWidth>chart.clientWidth+30 && chart.scrollLeft<20)throw Error('Map could not scroll')
+    if(Math.abs(label.getBoundingClientRect().left-x)>1||Math.abs(principle.getBoundingClientRect().left-y)>1)
+      throw Error('Moving category or principle')
+    ;(await find('.page-jumps:not([hidden]) [data-jump=bottom]:not([hidden])')).click()
+    await sleep(300)
+    if(document.documentElement.scrollHeight-innerHeight-scrollY>10)throw Error('Jump to bottom')
+    ;(await find('[data-jump=top]:not([hidden])')).click()
+    await sleep(300)
+    if(scrollY>2)throw Error('Jump to top')
+    const reports=document.querySelectorAll('.pattern-summary-export')
+    const section=reports[reports.length-1]
+    section.querySelector('button').click()
+    const image=await find('.report-thumbnail img')
+    image.scrollIntoView({block:'center'})
+    await sleep(250)
+    const previous=scrollY
+    image.click()
+    const full=await find('.report-viewer[open] img')
+    await full.decode()
+    if(full.naturalWidth!==3200||full.src!==image.src)throw Error('Wrong report')
+    await sleep(250)
+    const width=full.clientWidth
+    ;(await find('.report-controls button:last-child')).click()
+    await sleep(220)
+    if(full.clientWidth<=width)throw Error('Report zoom')
+    window.riBack()
+    await sleep(300)
+    if(document.querySelector('.report-viewer[open]')||!image.isConnected||Math.abs(previous-scrollY)>3)
+      throw Error('Report return '+previous+' '+scrollY)
   }
   async function checkAccountNavigation(){
     await find('.account-panels')
@@ -66,6 +106,7 @@
     await find('[data-inventory=step4]')
     ;(await find('.device-nav [data-back]')).click()
     await find('[data-inventory=step10]')
+    await verifyReports()
     ;(await find('.device-nav [data-home]')).click()
     await find('.ri-hero')
     // The CI copy supplies synthetic records only. No account or session reaches a server.

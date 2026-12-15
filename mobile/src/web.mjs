@@ -74,8 +74,18 @@ export const website = {
         },[demo,onSave,data,t])
         const [mobileActionsOpen,`)
       }
+      if(name==='step10-pattern-visual.tsx'){
+        // A merged cell spans the entire scroller. Give category text the same
+        // frozen column as the principles, leaving the print layout intact.
+        change('<th scope="rowgroup" colSpan={Math.min(end, data.buckets.length) - start + 1}><span>{categoryName(area ?? "")}</span></th>',
+          '<th scope="rowgroup" colSpan={print ? Math.min(end, data.buckets.length) - start + 1 : 1}><span>{categoryName(area ?? "")}</span></th>{!print && <td aria-hidden="true" colSpan={Math.min(end, data.buckets.length) - start} />}')
+      }
       if(name==='step10-pattern-summary.tsx'){
+        contents+="\nimport {ReportPreview} from '@/mobile/src/page-tools'\n"
+        change(/<a href=\{activePage\.url\} target="_blank" rel="noopener noreferrer" ([^>]+)>([\s\S]*?)<\/a>/,
+          '<ReportPreview key={activePage.url} src={activePage.url} $1>$2</ReportPreview>')
         change('function download(file: File) {','function download(file: File) { if(window.riDownload)return window.riDownload(file);')
+        change('const file = summary.pdf;', 'const file = summary.pdf; if(window.riShareReport)return window.riShareReport(file);')
       }
       if(name==='join-form.tsx'){
         change(/<details className="join-optional-subscription"[\s\S]*?<\/details>/,'')

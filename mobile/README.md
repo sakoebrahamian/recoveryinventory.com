@@ -14,6 +14,8 @@ Signing in or creating an account in the packaged app uses the real Recovery Inv
 
 - Username and password, one-time email or recovery code sign-in. New accounts can use a username and password or email verification.
 - A quick daily check-in, the full Step 10 questionnaire, the calendar, analytics, workbook library, inbox and report previews. Review the selected report before sharing. Full reports can include written reflections.
+- On long pages, the arrow buttons jump to the top or bottom. Swipe horizontally within the Pattern map to change the dates in view. Category and principle names stay visible.
+- Tap a one-page summary or Pattern map image to enlarge it. Zoom in, scroll the enlarged sheet or use Fit to screen. Close returns to the same report. Android Back does the same. Share opens the system chooser for the report PDF. Android provides temporary read access to the selected summary for up to five minutes.
 - Step 4 workbooks, Steps 6 and 7, Steps 8 and 9, and morning reflection for Step 11.
 - Optional Chat with Serenity when the account service enables it. Only the typed message, language, step and recent conversation are sent after consent.
 - The site’s ten language choices and fifteen color themes. A few device prompts and status messages remain in English.
@@ -36,6 +38,8 @@ npm test
 ```
 
 The tests exercise the website pages at phone and tablet dimensions, including rotated screens and right-to-left text. They verify that the visible Back and Home controls can be tapped even after scrolling to the bottom of Account. The iPhone and iPad simulator images in the temporary test artifacts show a fictional account. The scripts inject test data only after packaging the distributable builds.
+
+The report tests use a locally fulfilled document with the same origin as the installed app. They check the generated sheet, zoom, return navigation, frozen labels, jump buttons and the file types passed to the native save and share actions. The in-memory member test also opens both image types through the paid workspace. These checks do not send reports to another person or a printer.
 
 The mobile bundler reads website sources without editing them. Changes to platform-specific integration points in src/web.mjs fail the build if the matching website markup changes. The compiled UI includes no marketing analytics client or Stripe checkout. Native code handles file dialogs and sharing. An integration test creates one temporary account using the actual site handlers and an in-memory SQLite database. Tests use fictional records and no live payments, email, or AI requests.
 

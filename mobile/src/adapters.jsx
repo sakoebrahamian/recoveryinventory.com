@@ -7,7 +7,7 @@ import {packaged,native} from './session'
 export default function LocalLink({prefetch,...props}){ return <a {...props}/> }
 export function recordSiteAction(){}
 export function MarketingAnalyticsNotice(){return null}
-export function MarketingAnalyticsChoices(){return <p id="analytics-choices">Marketing analytics are off in this app.</p>}
+export function MarketingAnalyticsChoices(){return <p>Marketing analytics are off in this app.</p>}
 export class BillingTimeoutError extends Error{}
 export async function requestBilling(){throw Error('Checkout is unavailable in this test app.')}
 
