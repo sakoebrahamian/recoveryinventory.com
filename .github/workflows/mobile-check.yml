@@ -2,12 +2,12 @@ name: Mobile build checks
 on:
   push:
     branches: ["mobile/android-ios"]
-    paths: ["mobile/**", ".github/workflows/mobile-check.yml"]
+    paths: ["mobile/src/**", "mobile/ios/**", "mobile/android/**", "mobile/tests/**", "mobile/build.mjs", "mobile/package*.json", ".github/workflows/mobile-check.yml"]
 permissions:
   contents: read
 jobs:
   apple:
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 18
     defaults:
       run:
@@ -36,6 +36,16 @@ jobs:
           name: iPhone-iPad-simulator
           path: mobile/build/RecoveryInventory-simulator.zip
           retention-days: 7
+      - name: Compile an unsigned archive for physical Apple devices
+        run: |
+          xcodebuild -project ios/RecoveryInventory.xcodeproj -scheme RecoveryInventory -configuration Release -destination 'generic/platform=iOS' -archivePath build/RecoveryInventory.xcarchive CODE_SIGNING_ALLOWED=NO archive
+          test -s build/RecoveryInventory.xcarchive/Products/Applications/RecoveryInventory.app/index.html
+          ditto -ck --keepParent build/RecoveryInventory.xcarchive build/RecoveryInventory-unsigned.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iPhone-iPad-unsigned-archive
+          path: mobile/build/RecoveryInventory-unsigned.zip
+          retention-days: 14
       - name: Launch a test copy on iPhone and iPad
         run: bash tests/apple.sh
   android:

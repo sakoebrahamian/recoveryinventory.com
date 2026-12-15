@@ -3,8 +3,19 @@ set -euo pipefail
 sdk="$ANDROID_HOME"
 image="system-images;android-35;google_apis;x86_64"
 export PATH="$sdk/platform-tools:$sdk/emulator:$sdk/cmdline-tools/latest/bin:$PATH"
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+if [[ -c /dev/kvm && ! -w /dev/kvm ]]; then
+  sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+fi
 sdkmanager "$image" "emulator" > build/tools.log
 echo no | avdmanager create avd --force --name journalTest --package "$image" --device pixel_6
+if [[ ! -s "$ANDROID_AVD_HOME/journalTest.ini" ]]; then
+  avd_file=$(find "$HOME" -name journalTest.ini -print -quit)
+  export ANDROID_AVD_HOME=$(dirname "$avd_file")
+fi
+emulator -list-avds
 emulator -avd journalTest -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none -memory 2600 >build/emulator.log 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
