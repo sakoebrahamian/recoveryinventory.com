@@ -1,0 +1,54 @@
+name: Mobile build checks
+on:
+  push:
+    branches: ["mobile/android-ios"]
+    paths: ["mobile/**", ".github/workflows/mobile-check.yml"]
+permissions:
+  contents: read
+jobs:
+  apple:
+    runs-on: macos-15
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run ios
+      - name: Verify iPhone and iPad support
+        run: |
+          app=build/iOS/Build/Products/Debug-iphonesimulator/RecoveryInventory.app
+          /usr/libexec/PlistBuddy -c "Print UIDeviceFamily" "$app/Info.plist"
+          python3 - "$app/Info.plist" <<'PY'
+          import sys, plistlib
+          assert set(plistlib.load(open(sys.argv[1], 'rb'))['UIDeviceFamily']) == {1,2}
+          PY
+          test -s "$app/index.html"
+          ditto -ck --keepParent "$app" build/RecoveryInventory-simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iPhone-iPad-simulator
+          path: mobile/build/RecoveryInventory-simulator.zip
+          retention-days: 7
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - run: npm run android
