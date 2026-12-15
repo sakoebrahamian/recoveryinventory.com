@@ -37,7 +37,19 @@ export const website = {
       if(name==='member-header.tsx'){
         change(/async function logout\(\) \{[\s\S]*?\n\}/,"import {logOut as logout} from '@/mobile/src/device'")
         change('<FullPageLink className="button button-outline button-small member-home"', '<MobileBack /><FullPageLink className="button button-outline button-small member-home"')
+        // Learn and the inbox move from the workspace into the menu, leaving the tab bar short.
+        change('<div className="member-header-actions">\n            <LanguageToggle />','<div className="member-header-actions">\n            <MemberShortcuts />\n            <LanguageToggle />')
+        contents+="\nimport {MobileBack,MemberShortcuts} from '@/mobile/src/adapters'\n"
+      }
+      if(name==='site-header.tsx'){
+        // One header per screen: Back lives in the website's own header.
+        change('<div className="site-header-inner">\n        <BrandMark />','<div className="site-header-inner">\n        <MobileBack /><BrandMark />')
         contents+="\nimport {MobileBack} from '@/mobile/src/adapters'\n"
+      }
+      if(name==='home-page.tsx'){
+        // The app opens on a short welcome screen. Returning members need Log in right there.
+        change('<a href={demoHref} className="button button-outline button-large">{demoLabel}</a>',
+          '{!signedIn && <a href="/recover" className="button button-outline button-large app-login">{t("Log in", "ورود")}</a>}<a href={demoHref} className="button button-outline button-large">{demoLabel}</a>')
       }
       if(name==='member-dashboard.tsx'){
         contents+="\nimport {useConfirmedDays} from '@/mobile/src/calendar'\n"
@@ -74,7 +86,28 @@ export const website = {
         change('const tool = search.get("tool");','const tool = route.initialTab || search.get("tool");')
         change('const day = result.membershipActive ? todayIso() : result.trialToday;', 'const day = route.date || window.riDrafts.initialDay(result.draftScope) || (result.membershipActive ? todayIso() : result.trialToday);')
         change('  if (loading) return <main', '  usePanel(activeType, switchTool, {saving, dirty:step4Dirty || reflectionDirty, date:account ? selectedDate : null});\n  if (loading) return <main')
-        change('<AddEmailAccess email=', '<NativePreferences/><AddEmailAccess email=')
+        // Face or fingerprint unlock and reminders come first on the Account tab.
+        change('<div className="account-panels">', '<div className="account-panels">\n              <NativePreferences/>')
+        // A bottom tab bar with short labels and icons, like other phone apps.
+        const tabs=[
+          ['"step10"','{t("Step 10 Daily Inventory", "ترازنامه روزانه گام دهم")}</span>','<CalendarCheck size={22} aria-hidden="true" /><span>{t("Step 10", "گام ۱۰")}</span>'],
+          ['"step4"','{t("Step 4 Personal Inventory", "ترازنامه شخصی گام چهارم")}</span>','<NotebookPen size={22} aria-hidden="true" /><span>{t("Step 4", "گام ۴")}</span>'],
+          ['"journals"','{reflectionText(language, "moreJournals")}</span>','<BookHeart size={22} aria-hidden="true" /><span>{word("journals", language)}</span>'],
+          ['"analytics"','<BarChart3 size={16} /><span>{t("Analytics", "تحلیل")}</span>','<BarChart3 size={22} aria-hidden="true" /><span>{t("Analytics", "تحلیل")}</span>'],
+          ['"learning"','<BookOpenText size={16} /><span>{t("Learn", "یادگیری")}</span>','<BookOpenText size={22} aria-hidden="true" /><span>{t("Learn", "یادگیری")}</span>'],
+          ['"account"','<UserRound size={16} /><span>{t("Account", "حساب")}</span>','<UserRound size={22} aria-hidden="true" /><span>{t("Account", "حساب")}</span>'],
+        ]
+        for(const [tool,label,replacement] of tabs){
+          const before=label.startsWith('{')?'<span>'+label:label
+          change(before, replacement)
+        }
+        for(const tool of ['step10','step4','analytics','learning','account']){
+          change('<button className={`workspace-tab${activeType === "'+tool+'"', '<button data-tool="'+tool+'" className={`workspace-tab${activeType === "'+tool+'"')
+        }
+        change('<button className={`workspace-tab${isReflectionKind(activeType)', '<button data-tool="journals" className={`workspace-tab${isReflectionKind(activeType)')
+        contents+="\nimport {CalendarCheck,NotebookPen,BookHeart} from 'lucide-react'\nimport {word} from '@/mobile/src/adapters'\n"
+        // There is no billing portal in the app.
+        change('<p className="fine-print">{t("View your billing period and next payment in the billing portal.", "دوره پرداخت و پرداخت بعدی خود را در پنل پرداخت ببینید.")}</p>','')
         // No checkouts or billing portal in these test apps.
         change(/<div className="promotion-code-field">[\s\S]*?<\/details>/,'</details>')
         change(/\{account\.membershipActive \|\| account\.hasBillingProfile \? \([\s\S]*?\) : null\}/,'')

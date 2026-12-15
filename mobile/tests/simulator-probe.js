@@ -4,7 +4,9 @@
   const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms))
   async function find(selector) {
     for(let i=0;i<180;i++){
-      const node=document.querySelector(selector)
+      // Prefer the copy that is on screen, for controls that exist in two places.
+      const nodes=[...document.querySelectorAll(selector)]
+      const node=nodes.find(n=>n.getClientRects().length)||nodes[0]
       if(node)return node
       await sleep(100)
     }
@@ -36,10 +38,7 @@
     if(chart.scrollWidth>chart.clientWidth+30 && chart.scrollLeft<20)throw Error('Map could not scroll')
     if(Math.abs(label.getBoundingClientRect().left-x)>1||Math.abs(principle.getBoundingClientRect().left-y)>1)
       throw Error('Moving category or principle')
-    ;(await find('.page-jumps:not([hidden]) [data-jump=bottom]:not([hidden])')).click()
-    await waitForScroll('Jump to bottom',()=>Math.abs(document.documentElement.scrollHeight-innerHeight-scrollY)<=10)
-    ;(await find('[data-jump=top]:not([hidden])')).click()
-    await waitForScroll('Jump to top',()=>Math.abs(scrollY)<=2)
+    if(document.querySelector('.page-jumps'))throw Error('Floating jump buttons')
     const reports=document.querySelectorAll('.pattern-summary-export')
     const section=reports[reports.length-1]
     section.querySelector('button').click()
@@ -65,13 +64,15 @@
   }
   async function checkAccountNavigation(){
     await find('.account-panels')
+    if(!document.querySelector('.account-panels > .device-options'))throw Error('Missing unlock setting')
     window.scrollTo(0,document.documentElement.scrollHeight)
     // The simulator may still be compositing a long workbook at the first frame.
     await sleep(320)
     let issue=''
     for(let attempt=0;attempt<25;attempt++){
       issue=''
-      for(const selector of ['.member-header [data-back]','.member-home']){
+      // The menu stays at the top and every section stays in the tab bar at the bottom.
+      for(const selector of ['.member-settings > summary','[data-tool=step10]','[data-tool=step4]','[data-tool=journals]','[data-tool=analytics]','[data-tool=account]']){
         const button=await find(selector)
         const r=button.getBoundingClientRect()
         const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)
@@ -117,11 +118,12 @@
     if(answer.getAttribute('aria-pressed')!=='true')throw Error('No answer')
     ;(await find('.workspace-tabs button:nth-child(2)')).click()
     await find('[data-inventory=step4]')
-    ;(await find('.device-nav [data-back]')).click()
+    ;(await find('.site-header [data-back]')).click()
     await find('[data-inventory=step10]')
     await verifyReports()
-    ;(await find('.device-nav [data-home]')).click()
+    ;(await find('.site-header a[aria-label="Recovery Inventory home"]')).click()
     await find('.ri-hero')
+    if(document.documentElement.scrollHeight>innerHeight*1.6)throw Error('Long welcome screen')
     // The CI copy supplies synthetic records only. No account or session reaches a server.
     const dates=[]
     window.fetch=async path=>new Response(JSON.stringify(path.startsWith('/api/account/me')
@@ -129,6 +131,7 @@
       :path.startsWith('/api/account/navigation')?{signedIn:true,showSubscribe:false}
       :path.includes('dates=1')?{dates}
       :{inventories:[],workbooks:[]}),{status:200})
+    window.riSignedIn=true
     window.riGo('/app')
     const date=await find('.journal-date summary')
     date.click()
@@ -140,21 +143,21 @@
     if(!dot.offsetWidth || getComputedStyle(today).backgroundColor===getComputedStyle(today).color)
       throw Error('Hidden calendar marker')
     date.click()
-    ;(await find('.member-workspace-tabs button:nth-child(2)')).click()
+    ;(await find('[data-tool=step4]')).click()
     await find('[data-inventory=step4]')
-    ;(await find('.member-workspace-tabs button:last-child')).click()
+    ;(await find('[data-tool=account]')).click()
     await checkAccountNavigation()
-    ;(await find('.member-header [data-back]')).click()
+    // The system back gesture returns to the previous section.
+    if(window.riBack()!==true)throw Error('Back between sections')
     await find('[data-inventory=step4]')
-    ;(await find('.member-workspace-tabs button:last-child')).click()
+    ;(await find('[data-tool=account]')).click()
     await checkAccountNavigation()
-    ;(await find('.member-home')).click()
-    await find('.ri-hero')
+    ;(await find('.member-brand a')).click()
     await sleep(300)
+    if(document.documentElement.dataset.page!=='/app')throw Error('Logo left the workspace')
     if(document.documentElement.scrollWidth>window.innerWidth+1)throw Error('content overflow')
     // Leave the test device on the account view with entirely fictional content.
-    ;(await find('.header-login[href^="/app"]')).click()
-    ;(await find('.member-workspace-tabs button:last-child')).click()
+    ;(await find('[data-tool=account]')).click()
     await find('.account-panels')
     await sleep(400)
     if(document.documentElement.scrollWidth>innerWidth+1)throw Error('account overflow')

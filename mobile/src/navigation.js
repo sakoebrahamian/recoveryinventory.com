@@ -76,12 +76,14 @@ export function reset(path='/'){
   stack.length=0
   show(page(new URL(path,origin)))
 }
+// Signed-in members start in their workspace. Everyone else starts on the welcome screen.
+export function root(){return window.riSignedIn?'/app':'/'}
 export function home(){
   if(!allowExit())return
-  if(route.path==='/'){
+  if(route.path===root()){
     closeLayer()
     window.scrollTo({top:0,behavior:'instant'})
-  }else reset()
+  }else reset(root())
 }
 export function back(){
   if(closeLayer())return true
@@ -95,7 +97,8 @@ export function back(){
   }
   if(!allowExit())return true
   if(last){stack.pop();show(last);return true}
-  if(route.path!=='/'){reset();return true}
+  // With nothing left to go back to, leave the app from its first screen.
+  if(route.path!==root()){reset(root());return true}
   return false
 }
 export function navigate(href){

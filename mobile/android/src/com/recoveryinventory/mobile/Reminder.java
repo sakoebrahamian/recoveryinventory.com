@@ -20,6 +20,11 @@ public final class Reminder extends BroadcastReceiver {
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, date.getTimeInMillis(), next);
     }
 
+    // The app's own letters in the status bar, with the system bell as a fallback.
+    private static int icon(Context context) {
+        int id = context.getResources().getIdentifier("ic_stat_ri","drawable",context.getPackageName());
+        return id != 0 ? id : android.R.drawable.ic_popup_reminder;
+    }
     @Override public void onReceive(Context context, Intent intent) {
         String time = context.getSharedPreferences("settings", 0).getString("alarm", "");
         schedule(context, time);
@@ -29,7 +34,7 @@ public final class Reminder extends BroadcastReceiver {
         service.createNotificationChannel(new NotificationChannel("daily","Daily check-in",NotificationManager.IMPORTANCE_DEFAULT));
         Intent open = new Intent(context,Journal.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         Notification alarm = new Notification.Builder(context, "daily")
-            .setSmallIcon(android.R.drawable.ic_popup_reminder)
+            .setSmallIcon(icon(context)).setColor(0xFF173F3A)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setContentTitle("A moment for yourself").setContentText("Your daily check-in is ready.")
             .setContentIntent(PendingIntent.getActivity(context, 9, open, FLAGS)).setAutoCancel(true).build();

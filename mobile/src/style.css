@@ -5,14 +5,24 @@
   body {margin:0}
   /* Keep controls in the viewport even during iPad document-height changes. */
   #app {padding-top:var(--app-bar-height,0px)}
-  .device-nav,html.native-member .member-page .member-header {
-    position:fixed;inset:0 0 auto;z-index:60;background:var(--paper);border-bottom:1px solid var(--rule)
+  /* One fixed top bar per screen: the website's header, or the plain device bar as a fallback. */
+  .app-top-bar {
+    position:fixed!important;inset:0 0 auto!important;z-index:60;background:var(--paper)!important;
+    border-bottom:1px solid var(--rule);backdrop-filter:none!important;margin:0!important
   }
   .device-nav {display:flex;gap:.5rem;justify-content:space-between;
     padding:.3rem max(.75rem,calc((100vw - 1170px)/2))}
-  .device-nav .button,.member-page .member-topbar .device-back{display:inline-flex;min-height:44px;width:auto;gap:.35rem;padding:.4rem .75rem}
+  .device-nav .button,.member-page .member-topbar .device-back,.site-header .device-back{display:inline-flex;align-items:center;min-height:44px!important;height:auto;width:auto;gap:.35rem;padding:.4rem .75rem;flex-shrink:0}
   [dir=rtl] .device-back svg{transform:rotate(180deg)}
-  html.native-member .device-nav{display:none}
+  html:is(.native-member,.native-site) .device-nav{display:none}
+  /* Members move between sections with the tab bar. Home would only lead to the welcome screen. */
+  .member-header .member-home{display:none!important}
+  .site-header-inner{gap:.5rem}
+  @media(max-width:520px){
+    .site-header .device-back{padding-inline:.55rem}
+    .site-header:has(.device-back) .brand-words{display:none}
+    .site-header .header-actions{gap:.35rem}
+  }
   html.native-member .member-page{overflow:visible;min-height:calc(100dvh - var(--app-bar-height,0px))}
   .public-learning-languages>div{min-width:0;max-width:100%;flex-wrap:wrap;border-radius:1.4rem}
   .public-learning-languages a{overflow-wrap:anywhere}
@@ -52,22 +62,12 @@
 @media print {.device-nav,.device-notice{display:none!important}}
 
 @media screen {
-  .landing-v2[data-measured] :is(.ri-practices,.ri-testimonials,.ri-privacy,.ri-faq,.guide-showcase){content-visibility:visible}
-  .page-jumps {
-    position:fixed;z-index:48;inset-inline-end:.65rem;bottom:12px;
-    background:var(--surface);color:var(--text);border:1px solid var(--rule);border-radius:24px;
-    box-shadow:0 3px 14px #18332d22
-  }
-  .page-jumps button:not([hidden]),.report-controls button {
+  .report-controls button {
     display:flex;justify-content:center;align-items:center;min-width:44px;min-height:44px;
     padding:.4rem;border-radius:24px;color:inherit;cursor:pointer
   }
-  .page-jumps button[hidden],.page-jumps[hidden],
-  body:has(dialog[open],.serenity-panel:not([hidden]),.step10-mobile-menu:not([hidden]),.public-menu[open],.member-settings[open]) .page-jumps,
-  body:has(input:focus,textarea:focus,[contenteditable]:focus) .page-jumps{display:none}
-  .page-jumps button:active,.report-controls button:active{background:var(--soft)}
-  .page-jumps button:focus-visible,.report-viewer button:focus-visible,.report-thumbnail:focus-visible{outline:3px solid var(--text);outline-offset:2px}
-  @media(max-height:430px){.page-jumps:not([hidden]){display:flex}}
+  .report-controls button:active{background:var(--soft)}
+  .report-viewer button:focus-visible,.report-thumbnail:focus-visible{outline:3px solid var(--text);outline-offset:2px}
   .report-thumbnail{display:block;width:100%;border:0;background:none;cursor:zoom-in;padding:0;border-radius:8px}
   html.viewing-report,html.viewing-report body{overflow:hidden;overscroll-behavior:none}
   dialog.report-viewer[open] {
@@ -106,4 +106,79 @@
     .analytics-pattern-visual .pattern-map .pattern-group-row th:first-child{width:7.5rem;min-width:7.5rem;max-width:7.5rem}
   }
 }
-@media print {.page-jumps,.report-viewer{display:none!important}}
+@media print {.report-viewer,.member-workspace-tabs{display:none!important}}
+
+@media screen {
+  /* Bottom tab bar for the member workspace. Same buttons as the website's tabs, phone layout. */
+  html[data-page="/app"] {--app-tab-height:64px}
+  html[data-page="/app"] #app{padding-bottom:var(--app-tab-height)}
+  html[data-page="/app"] .member-inventory-heading{margin:0;padding:0;min-height:0;border:0}
+  html[data-page="/app"] .member-workspace-tabs{
+    position:fixed;inset:auto 0 0;z-index:58;display:flex!important;gap:.15rem;width:auto;max-width:none;margin:0;
+    padding:.3rem max(.3rem,calc((100vw - 720px)/2));min-height:var(--app-tab-height);
+    background:var(--paper);border:0;border-top:1px solid var(--rule);border-radius:0;box-shadow:0 -6px 18px rgb(7 28 43 / .06);overflow:visible
+  }
+  html[data-page="/app"] .member-workspace-tabs .workspace-tab{
+    flex:1 1 0;min-width:0;width:auto;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.18rem;
+    margin:0;padding:.25rem .1rem;border:0;border-radius:14px;background:none;box-shadow:none;color:var(--text);opacity:.72;
+    font-size:.72rem;font-weight:700;line-height:1.12;text-align:center;letter-spacing:0
+  }
+  html[data-page="/app"] .member-page .member-inventory-heading .member-inventory-tools .workspace-tab span{display:block;max-width:100%;overflow-wrap:anywhere;hyphens:auto;color:inherit;font-size:.72rem;font-weight:700}
+  html[data-page="/app"] .member-page .member-workspace-tabs .workspace-tab svg{display:block!important;flex:none;width:44px;height:28px;padding:3px 11px;border-radius:14px;box-sizing:border-box}
+  html[data-page="/app"] .member-workspace-tabs .workspace-tab.is-active{color:var(--text);opacity:1;background:none}
+  html[data-page="/app"] .member-workspace-tabs .workspace-tab.is-active svg{background:var(--theme-tint,var(--soft))}
+  html[data-page="/app"] .member-workspace-tabs .workspace-tab:focus-visible{outline:3px solid var(--text);outline-offset:-3px}
+  html[data-page="/app"] .member-workspace-tabs [data-tool=learning]{display:none}
+  /* While the keyboard is open, give it the room. */
+  html.keyboard-open[data-page="/app"] .member-workspace-tabs{display:none!important}
+  html.keyboard-open[data-page="/app"] #app{padding-bottom:0}
+  html[data-page="/app"] .step10-floating-actions{bottom:calc(var(--app-tab-height) + .6rem)}
+  html.keyboard-open[data-page="/app"] .step10-floating-actions{bottom:.6rem}
+  html[data-page="/app"] .device-notice{bottom:calc(var(--app-tab-height) + 1rem)}
+  /* Serenity opens from the menu. A second floating button would cover the tab bar. */
+  html[data-page="/app"] .serenity-launcher{display:none!important}
+
+  /* Fewer things on each screen. The greeting, inbox and footer stay on the Account tab. */
+  html[data-page="/app"] .dashboard-shell:not(:has(.dashboard-workspace-account)) > .dashboard-heading{display:none}
+  html[data-page="/app"] .member-page:not(:has(.dashboard-workspace-account)) .site-footer{display:none}
+  html[data-page="/app"] .dashboard-heading h1{font-size:clamp(1.6rem,7vw,2.2rem)}
+
+  /* Welcome screen: the website's own hero, without the long marketing page below it. */
+  html[data-page="/"] .landing-v2 > :not(.site-header,.ri-hero){display:none!important}
+  html[data-page="/"] .ri-hero{min-height:calc(100dvh - var(--app-bar-height,66px));align-content:center}
+  html[data-page="/"] .ri-hero-figure,html[data-page="/"] .ri-hero .ri-member-testimonial{display:none}
+  html[data-page="/"] .ri-hero-actions{flex-direction:column;align-items:stretch}
+  html[data-page="/"] .ri-hero-actions .button{width:100%;justify-content:center}
+  html[data-page="/"] .ri-hero-actions a[href^="/demo"]{border-color:transparent;background:none;box-shadow:none;text-decoration:underline;text-underline-offset:.25em}
+
+  /* Log in: the form comes first. Its own tabs already explain each way to log in. */
+  html[data-page="/recover"] .recover-shell .auth-copy > :not(h1),
+  html:is([data-page="/"],[data-page="/recover"]) .site-footer{display:none}
+  html[data-page="/recover"] .recover-shell{padding-top:1rem;gap:1rem}
+  html[data-page="/recover"] .site-header .header-login{display:none}
+  html[data-page="/recover"] .recover-shell .auth-copy h1{margin:0}
+
+  /* Face or fingerprint unlock switch. */
+  .device-options .device-switch{display:flex;align-items:center;gap:.85rem;cursor:pointer}
+  .device-switch>svg{flex:none;color:var(--text)}
+  .device-switch>span{flex:1;display:flex;flex-direction:column;gap:.15rem;min-width:0}
+  .device-switch strong{font-size:1.02rem;line-height:1.25}
+  .device-switch small{opacity:.75;font-size:.85rem;line-height:1.3}
+  .device-switch input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:52px;height:32px;margin:0;border-radius:16px;
+    background:var(--rule);border:1px solid var(--rule);transition:background .15s;cursor:pointer}
+  .device-switch input::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:26px;height:26px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 3px #0003;transition:transform .15s}
+  .device-switch input:checked{background:var(--text);border-color:var(--text)}
+  .device-switch input:checked::after{transform:translateX(20px)}
+  [dir=rtl] .device-switch input:checked::after{transform:translateX(-20px)}
+  .device-switch input:disabled{opacity:.5}
+  .device-switch input:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+
+  /* One-time offer after logging in. */
+  dialog.unlock-offer[open]{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100dvh - 2rem);overflow:auto;display:flex;flex-direction:column;align-items:center;gap:.75rem;width:min(26rem,calc(100vw - 2rem));
+    padding:1.6rem 1.4rem 1.3rem;border:1px solid var(--rule);border-radius:24px;background:var(--surface);color:var(--text);text-align:center}
+  .unlock-offer::backdrop{background:rgb(7 28 43 / .45)}
+  .unlock-offer h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:1.5rem;font-weight:400}
+  .unlock-offer p{margin:0 0 .4rem;line-height:1.45}
+  .unlock-offer-icon{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--theme-tint,var(--soft))}
+}

@@ -46,7 +46,7 @@ async function checkMap(p){
 }
 
 for(const engine of [chromium,webkit]){
-  test(engine.name()+' jumps, frozen pattern labels, full-size reports and file actions',{timeout:120000},async t=>{
+  test(engine.name()+' welcome screen, frozen pattern labels, full-size reports and file actions',{timeout:120000},async t=>{
     const browser=await engine.launch(engine===chromium&&process.env.CHROME?{executablePath:process.env.CHROME,args:['--disable-gpu']}: {})
     t.after(()=>browser.close())
     const p=await fixture(browser)
@@ -54,11 +54,15 @@ for(const engine of [chromium,webkit]){
     p.on('pageerror',e=>errors.push(e.message))
     await p.setViewportSize({width:820,height:1180})
     await p.reload()
-    await p.locator('[data-jump=bottom]').tap()
-    await p.waitForTimeout(300)
-    await p.waitForFunction(()=>document.documentElement.scrollHeight-innerHeight-scrollY<=2)
-    await p.locator('[data-jump=top]').tap()
-    await p.waitForFunction(()=>scrollY===0)
+    // The app opens on a short welcome screen, not the website's long home page.
+    for(const [width,height] of [[820,1180],[390,844],[320,568]]){
+      await p.setViewportSize({width,height})
+      const screen=await p.evaluate(()=>({tall:document.documentElement.scrollHeight/innerHeight,wide:document.documentElement.scrollWidth-innerWidth,
+        buttons:[...document.querySelectorAll('.ri-hero-actions a')].map(a=>a.getAttribute('href').split('?')[0])}))
+      assert.ok(screen.tall<1.6&&screen.wide<2,JSON.stringify(screen))
+      assert.deepEqual(screen.buttons.slice(1),['/recover','/demo'])
+      assert.equal(await p.locator('.page-jumps').count(),0)
+    }
     await p.setViewportSize({width:390,height:844})
     await p.locator('.ri-hero a[href*="step=analytics"]').first().tap()
     await p.locator('.pattern-group-row').first().waitFor()
