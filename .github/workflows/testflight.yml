@@ -1,0 +1,79 @@
+name: iPhone TestFlight upload
+# Signs the iPhone and iPad app with Apple's cloud-managed certificate and sends it to
+# TestFlight. Needs the App Store Connect API key (Admin access) in three repository secrets.
+on:
+  push:
+    branches: ["mobile/android-ios", "mobile/testflight"]
+    paths: ["mobile/src/**", "mobile/ios/**", "mobile/build.mjs", "mobile/package*.json", ".github/workflows/testflight.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+jobs:
+  testflight:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: mobile
+    env:
+      TEAM_ID: 43KECV3Q4L
+      KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - name: Prepare the App Store Connect key
+        env:
+          KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+        run: |
+          test -n "$KEY_ID" && test -n "$ISSUER_ID" || { echo "::error::Add the APP_STORE_CONNECT_KEY_ID and APP_STORE_CONNECT_ISSUER_ID secrets."; exit 1; }
+          mkdir -p ~/.appstoreconnect/private_keys
+          umask 077
+          printf '%s\n' "$KEY" | tr -d '\r' > ~/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8
+          grep -q "BEGIN PRIVATE KEY" ~/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8 || { echo "::error::APP_STORE_CONNECT_KEY must hold the whole .p8 file."; exit 1; }
+      - name: Build for iPhone and iPad
+        run: |
+          # Each upload needs a higher build number than the last one.
+          echo "BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))" >> $GITHUB_ENV
+          xcodebuild -project ios/RecoveryInventory.xcodeproj -scheme RecoveryInventory -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/RecoveryInventory.xcarchive \
+            CURRENT_PROJECT_VERSION=$((100 + GITHUB_RUN_NUMBER)) DEVELOPMENT_TEAM=$TEAM_ID \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO archive | tail -n 25
+          test -s build/RecoveryInventory.xcarchive/Products/Applications/RecoveryInventory.app/index.html
+      - name: Sign for the App Store
+        run: |
+          cat > build/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>export</string>
+          <key>signingStyle</key><string>automatic</string>
+          <key>teamID</key><string>$TEAM_ID</string>
+          <key>uploadSymbols</key><true/>
+          <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          plutil -lint build/ExportOptions.plist
+          xcodebuild -exportArchive -archivePath build/RecoveryInventory.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist -exportPath build/export -allowProvisioningUpdates \
+            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8 \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
+          ls -la build/export
+      - name: Send to TestFlight
+        run: |
+          ipa=$(ls build/export/*.ipa | head -n 1)
+          xcrun altool --upload-app --type ios --file "$ipa" --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID"
+          echo "Uploaded build $BUILD_NUMBER. It appears in TestFlight after Apple finishes processing it." >> $GITHUB_STEP_SUMMARY
+      - name: Remove the key
+        if: always()
+        run: rm -rf ~/.appstoreconnect

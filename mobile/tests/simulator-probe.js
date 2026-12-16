@@ -65,6 +65,8 @@
   async function checkAccountNavigation(){
     await find('.account-panels')
     if(!document.querySelector('.account-panels > .device-options'))throw Error('Missing unlock setting')
+    const tabBar=document.querySelector('.member-workspace-tabs').getBoundingClientRect()
+    if(Math.abs(innerHeight-tabBar.bottom)>1)throw Error('Tab bar is not at the bottom edge')
     window.scrollTo(0,document.documentElement.scrollHeight)
     // The simulator may still be compositing a long workbook at the first frame.
     await sleep(320)

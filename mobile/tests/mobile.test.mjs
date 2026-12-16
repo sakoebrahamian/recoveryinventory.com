@@ -74,12 +74,14 @@ async function check(p,label){
       return !el.contains(hit)||r.left< -1||r.right>innerWidth+1||r.top< -1||r.bottom>innerHeight+1||r.height<40
     })
     const bars=[...document.querySelectorAll('.app-top-bar')].filter(visible).length
-    return {clipped:document.documentElement.scrollWidth-innerWidth,backs:backs.length,first,bars,
+    const tabBar=document.querySelector('.member-workspace-tabs')
+    const gap=document.documentElement.dataset.page==='/app'&&tabBar&&visible(tabBar)?Math.round(innerHeight-tabBar.getBoundingClientRect().bottom):0
+    return {clipped:document.documentElement.scrollWidth-innerWidth,backs:backs.length,first,bars,gap,
       tabs:document.documentElement.dataset.page==='/app'?tabs.length:5,bad:issue.map(e=>e.innerText),
       homes:[...document.querySelectorAll('[data-home],.member-home,.page-jumps')].filter(visible).length,
       failure:document.body.innerText.includes('Could not open this page.')||document.body.innerText.includes('This page is unavailable')}
   })
-  assert.ok(result.clipped<2&&!result.bad.length&&result.backs===(result.first?0:1)&&result.bars===1&&result.tabs===5&&!result.homes&&!result.failure,label+' '+JSON.stringify(result))
+  assert.ok(result.clipped<2&&!result.gap&&!result.bad.length&&result.backs===(result.first?0:1)&&result.bars===1&&result.tabs===5&&!result.homes&&!result.failure,label+' '+JSON.stringify(result))
 }
 async function rotate(p,label){
   for(const [a,b] of sizes){
