@@ -2593,5 +2593,8 @@
   "On": "مفعّل",
   "Save": "حفظ",
   "Turn off": "إيقاف",
-  "The full report can include your written reflections. Open the share menu?": "قد يتضمن التقرير الكامل تأملاتك المكتوبة. هل تريد فتح قائمة المشاركة؟"
+  "The full report can include your written reflections. Open the share menu?": "قد يتضمن التقرير الكامل تأملاتك المكتوبة. هل تريد فتح قائمة المشاركة؟",
+  "New reply": "ردّ جديد",
+  "Your reply will appear in your member inbox. When it arrives, you will see a notice after you sign in, and we email a short notice if your account has a verified email address.": "سيظهر الرد في صندوق رسائل الأعضاء الخاص بك. عند وصوله سترى تنبيهًا بعد تسجيل الدخول، وإذا كان لحسابك بريد إلكتروني موثّق فسنرسل إليك تنبيهًا قصيرًا بالبريد.",
+  "If you choose a reply in your member inbox and your account has a verified email address, we email you a short notice when a reply arrives. The notice does not include the reply.": "إذا اخترت تلقّي الرد في صندوق رسائل الأعضاء وكان لحسابك بريد إلكتروني موثّق، نرسل إليك تنبيهًا قصيرًا بالبريد عند وصول الرد. لا يتضمن التنبيه نص الرد."
 }

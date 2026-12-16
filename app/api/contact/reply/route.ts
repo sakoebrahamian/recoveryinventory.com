@@ -2,9 +2,12 @@ import { env } from "cloudflare:workers";
 import { getAccount, isAnalyticsOwner } from "@/lib/auth";
 import { contactLifetime, contactRecipients, type ContactTranslation } from "@/lib/contact";
 import { contactLanguageName, contactReplyRequest, contactReplyTicket, contactResponse, isEnglish, readContactRequest, translateContact } from "@/lib/contact-server";
-import { readContactReplies, readContactThread, saveContactReply, saveContactThread, saveContactTranslation } from "@/lib/contact-store";
+import { readContactReplies, readContactThread, replyNoticeRecipient, saveContactReply, saveContactThread, saveContactTranslation } from "@/lib/contact-store";
+import { memberInboxPath, replyNoticeText } from "@/lib/contact-reply-notice-copy";
+import { isValidEmail } from "@/lib/email-auth";
 import { supportedLanguage } from "@/lib/languages";
 import { decryptJson, sha256 } from "@/lib/server-crypto";
+import { SITE_URL } from "@/lib/site-metadata";
 
 export async function POST(request: Request) {
   try {
@@ -77,11 +80,33 @@ export async function POST(request: Request) {
       });
     } else {
       if (!await saveContactReply(id, text)) return contactResponse({ error: "invalid_link" }, 404);
+      if (ticket.replyMethod === "member") await sendReplyNotice(id);
       return contactResponse({ ok: true, reply: text });
     }
     return contactResponse({ ok: true });
   } catch {
     console.error("Contact reply delivery failed.");
     return contactResponse({ error: "delivery" }, 502);
+  }
+}
+
+// The reply is already saved in the member inbox, so a failed notice must not fail the reply.
+async function sendReplyNotice(threadId: string) {
+  try {
+    const recipient = await replyNoticeRecipient(threadId);
+    if (!recipient || !isValidEmail(recipient.email)) return;
+    const language = supportedLanguage(recipient.language) ?? "en";
+    const link = new URL(memberInboxPath, env.APP_ORIGIN?.trim() || SITE_URL);
+    if (language !== "en") link.searchParams.set("lang", language);
+    const { subject, text } = replyNoticeText(language, link.href);
+    await env.EMAIL.send({
+      from: { name: "Recovery Inventory", email: env.EMAIL_FROM_ADDRESS?.trim() || "login@recoveryinventory.com" },
+      replyTo: "support@recoveryinventory.com",
+      to: recipient.email,
+      subject,
+      text,
+    });
+  } catch {
+    console.error("Member reply notice could not be sent.");
   }
 }

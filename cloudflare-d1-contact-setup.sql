@@ -18,3 +18,9 @@ CREATE TABLE IF NOT EXISTS contact_replies (
 );
 
 CREATE INDEX IF NOT EXISTS contact_replies_thread_idx ON contact_replies (thread_id, id);
+
+-- The newest reply a member has opened in each thread. Replies after it show as new.
+CREATE TABLE IF NOT EXISTS contact_thread_reads (
+  thread_id TEXT PRIMARY KEY NOT NULL REFERENCES contact_threads(id) ON DELETE CASCADE,
+  last_seen_reply INTEGER NOT NULL
+);
