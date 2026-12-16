@@ -20,7 +20,7 @@ export type ContactMessageView = {
   message: string;
   replies: string[];
 };
-export type ContactInboxItem = { id: string; subject: string; createdAt: number; replied: boolean };
+export type ContactInboxItem = { id: string; subject: string; createdAt: number; replied: boolean; unread: boolean };
 
 export function contactCopy(language: Language) {
   const t = (english: string, farsi: string) => translateForLanguage(language, english, farsi);

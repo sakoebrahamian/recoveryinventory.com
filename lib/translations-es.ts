@@ -1711,4 +1711,7 @@ export const spanishTranslations: Record<string, string> = {
   "Save": "Guardar",
   "Turn off": "Desactivar",
   "The full report can include your written reflections. Open the share menu?": "El informe completo puede incluir tus reflexiones escritas. ¿Abrir el menú para compartir?",
+  "New reply": "Nueva respuesta",
+  "Your reply will appear in your member inbox. When it arrives, you will see a notice after you sign in, and we email a short notice if your account has a verified email address.": "La respuesta aparecerá en tu bandeja de miembro. Cuando llegue, verás un aviso al iniciar sesión y, si tu cuenta tiene un correo electrónico verificado, te enviaremos un breve aviso por correo.",
+  "If you choose a reply in your member inbox and your account has a verified email address, we email you a short notice when a reply arrives. The notice does not include the reply.": "Si eliges recibir la respuesta en tu bandeja de miembro y tu cuenta tiene un correo electrónico verificado, te enviamos un breve aviso por correo cuando llega una respuesta. El aviso no incluye la respuesta.",
 };

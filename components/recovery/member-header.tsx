@@ -7,6 +7,7 @@ import { LanguageToggle, useLanguage } from "./language-provider";
 import { ThemePicker } from "./theme-picker";
 import { HeaderMenu } from "./header-menu";
 import { SerenityMenuButton } from "./serenity";
+import { InboxAlert } from "./unread-replies";
 
 async function logout() {
   await fetch("/api/account/logout", { method: "POST" });
@@ -20,7 +21,7 @@ async function logout() {
   window.location.assign("/recover");
 }
 
-export function MemberHeader({ canSignOut = true }: { canSignOut?: boolean }) {
+export function MemberHeader({ canSignOut = true, inboxAlert = true }: { canSignOut?: boolean; inboxAlert?: boolean }) {
   const { language, t } = useLanguage();
   const home: `/${string}` = language === "en" ? "/" : `/?lang=${language}`;
 
@@ -31,6 +32,7 @@ export function MemberHeader({ canSignOut = true }: { canSignOut?: boolean }) {
         <FullPageLink className="button button-outline button-small member-home" href={home}>
           <House size={17} aria-hidden="true" />{t("Home", "خانه")}
         </FullPageLink>
+        {inboxAlert && canSignOut && <InboxAlert />}
         <HeaderMenu className="member-settings">
           <summary className="button button-outline button-small"><Menu size={18} />{t("Menu", "منو")}</summary>
           <div className="member-header-actions">

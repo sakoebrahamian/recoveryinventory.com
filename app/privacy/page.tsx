@@ -15,7 +15,7 @@ export default function PrivacyPage() {
   const country = new Intl.DisplayNames(locale, { type: "region" }).of("US") ?? "United States";
   const updated = dateTimeFormat(locale, {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
-  }).format(new Date("2026-12-10"));
+  }).format(new Date("2026-12-16"));
   return (
     <main className="inner-page">
       <SiteHeader />
@@ -42,6 +42,7 @@ export default function PrivacyPage() {
           <section id="support-messages">
             <h2>{t("Support messages", "پیام‌های پشتیبانی")}</h2>
             <p>{t("We use the details you provide in the contact form to respond. We send the subject and message text to OpenAI for translation and may send replies for translation. If you choose an email reply, we use the address you provide to send it.", "از اطلاعاتی که در فرم تماس وارد می‌کنید برای پاسخ دادن استفاده می‌کنیم. عنوان و متن پیام را برای ترجمه به OpenAI می‌فرستیم و ممکن است پاسخ‌ها را هم برای ترجمه ارسال کنیم. اگر پاسخ ایمیلی را انتخاب کنید، پاسخ را به نشانی‌ای که می‌دهید می‌فرستیم.")}</p>
+            <p>{t("If you choose a reply in your member inbox and your account has a verified email address, we email you a short notice when a reply arrives. The notice does not include the reply.", "اگر دریافت پاسخ در صندوق پیام اعضا را انتخاب کنید و حساب شما ایمیل تأییدشده داشته باشد، هنگام رسیدن پاسخ یک اطلاع‌رسانی کوتاه برایتان ایمیل می‌کنیم. این اطلاع‌رسانی متن پاسخ را در بر ندارد.")}</p>
             <p>{t("Encrypted support threads and private reply links expire on the site after 30 days. Copies sent by email may be kept separately to handle your request. OpenAI may retain text sent for translation for abuse monitoring.", "گفت‌وگوهای رمزگذاری‌شده پشتیبانی و پیوندهای خصوصی پاسخ پس از ۳۰ روز در وب‌سایت منقضی می‌شوند. نسخه‌های فرستاده‌شده با ایمیل ممکن است برای رسیدگی به درخواست شما جداگانه نگهداری شوند. OpenAI ممکن است متن ارسالی برای ترجمه را برای بررسی سوءاستفاده نگه دارد.")}</p>
           </section>
           <section id="ai-inventory-guide">

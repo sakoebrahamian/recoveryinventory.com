@@ -2065,6 +2065,12 @@ html[dir="rtl"] .auth-copy h1 {
 .contact-inbox-list button span { color: var(--slate); font-size: .875rem; }
 .contact-inbox-list button strong { overflow-wrap: anywhere; }
 .contact-inbox-list button:hover, .contact-inbox-list button:focus-visible { border-color: var(--teal); }
+.contact-inbox-list li.unread button { border-color: var(--teal); box-shadow: inset 3px 0 0 var(--teal); }
+.contact-inbox-list li.unread b { color: var(--ink); }
+.unread-count { display: inline-grid; min-width: 1.3rem; height: 1.3rem; margin-inline-start: .4rem; padding: 0 .32rem; place-items: center; border-radius: 999px; background: var(--theme-accent, #c96649); color: #fff; font-size: .72rem; font-weight: 700; line-height: 1; }
+.inbox-alert { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.inbox-alert .unread-count { margin-inline-start: 0; background: #fff; color: var(--ink); }
+@media (max-width: 520px) { .inbox-alert-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 .contact-conversation details summary { cursor: pointer; }
 .contact-conversation details form { margin-block-start: .75rem; }
 

@@ -92,7 +92,7 @@ export function ContactPage({ language }: { language: Language }) {
                 <option value="support">{t("Support", "پشتیبانی")}</option>
               </select>
             </div>
-            {method === "member" && <p className="contact-note">{t("Your reply will appear in your member inbox.", "پاسخ در صندوق پیام اعضای شما نمایش داده می‌شود.")}</p>}
+            {method === "member" && <p className="contact-note">{t("Your reply will appear in your member inbox. When it arrives, you will see a notice after you sign in, and we email a short notice if your account has a verified email address.", "پاسخ در صندوق پیام اعضای شما نمایش داده می‌شود. وقتی پاسخ برسد، پس از ورود به حساب اعلانی می‌بینید و اگر حساب شما ایمیل تأییدشده داشته باشد، یک اطلاع‌رسانی کوتاه نیز برایتان ایمیل می‌کنیم.")}</p>}
             {(method === "email" || method === "anonymous") && <div className="form-field">
               <label htmlFor="contact-reply-method">{t("How should we reply?", "چطور به شما پاسخ دهیم؟")}</label>
               <select id="contact-reply-method" className="form-select" value={method} onChange={(event) => setMethod(event.target.value === "anonymous" ? "anonymous" : "email")}>

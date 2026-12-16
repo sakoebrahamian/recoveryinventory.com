@@ -16,6 +16,7 @@ import { LanguageAvailability } from "./language-availability";
 import { ThemePicker } from "./theme-picker";
 import { BrandMark } from "./brand-mark";
 import { MemberHeader } from "./member-header";
+import { UnreadCount, useUnreadReplies } from "./unread-replies";
 import { SiteFooter } from "./site-footer";
 import type { InventoryExportHandle, InventoryRecord } from "./inventory-export";
 import { LanguageToggle, useLanguage } from "./language-provider";
@@ -77,6 +78,7 @@ export function MemberDashboard() {
   React.useLayoutEffect(() => { translation.current = t; }, [t]);
   const currentYear = Number(todayIso().slice(0, 4));
   const [account, setAccount] = React.useState<AccountView | null>(null);
+  const unreadReplies = useUnreadReplies();
   const [loading, setLoading] = React.useState(true);
   const [year, setYear] = React.useState(currentYear);
   const [mode, setMode] = React.useState<"quick" | "full" | null>(null);
@@ -431,7 +433,7 @@ export function MemberDashboard() {
         <div className="dashboard-heading">
           <div><span>{t("Private member space", "فضای خصوصی اعضا")}</span><h1>{t("Welcome", "خوش آمدید")}, {account.alias}</h1></div>
           <div className="dashboard-heading-actions">
-            <FullPageLink className="button button-small button-outline" href="/app/inbox">{t("Member inbox", "صندوق پیام اعضا")}</FullPageLink>
+            <FullPageLink className="button button-small button-outline" href="/app/inbox">{t("Member inbox", "صندوق پیام اعضا")}<UnreadCount count={unreadReplies} /></FullPageLink>
             {account.analyticsOwner && <FullPageLink className="button button-small button-outline" href="/app/site-analytics"><BarChart3 size={15} />{t("Website audience report", "گزارش مخاطبان وب‌سایت")}</FullPageLink>}
             <div className={`membership-status${account.membershipActive ? "" : " inactive"}`}>
               {account.membershipActive ? <ShieldCheck size={16} /> : <CircleDollarSign size={16} />}

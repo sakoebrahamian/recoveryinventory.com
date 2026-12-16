@@ -2593,5 +2593,8 @@
   "On": "Activé",
   "Save": "Enregistrer",
   "Turn off": "Désactiver",
-  "The full report can include your written reflections. Open the share menu?": "Le rapport complet peut inclure vos réflexions écrites. Ouvrir le menu de partage ?"
+  "The full report can include your written reflections. Open the share menu?": "Le rapport complet peut inclure vos réflexions écrites. Ouvrir le menu de partage ?",
+  "New reply": "Nouvelle réponse",
+  "Your reply will appear in your member inbox. When it arrives, you will see a notice after you sign in, and we email a short notice if your account has a verified email address.": "La réponse apparaîtra dans votre boîte de membre. À son arrivée, un avis s’affichera lorsque vous vous connecterez, et nous vous enverrons un court avis par e-mail si votre compte a une adresse e-mail vérifiée.",
+  "If you choose a reply in your member inbox and your account has a verified email address, we email you a short notice when a reply arrives. The notice does not include the reply.": "Si vous choisissez une réponse dans votre boîte de membre et que votre compte a une adresse e-mail vérifiée, nous vous envoyons un court avis par e-mail à l’arrivée d’une réponse. L’avis ne contient pas la réponse."
 }
