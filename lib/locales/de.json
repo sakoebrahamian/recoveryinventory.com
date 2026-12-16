@@ -2430,7 +2430,7 @@
   "Your message could not be sent. Please try again.": "Deine Nachricht konnte nicht gesendet werden. Bitte versuche es erneut.",
   "Check the required fields and try again.": "Prüfe die Pflichtfelder und versuche es erneut.",
   "Sign in again to use your member inbox, or send as a visitor.": "Melde dich erneut an, um dein Mitgliederpostfach zu nutzen, oder sende die Nachricht als Gast.",
-  "Your reply will appear in your member inbox.": "Die Antwort erscheint in Ihrem Mitgliederpostfach.",
+  "Your reply will appear in your member inbox.": "Die Antwort erscheint in deinem Mitgliederpostfach.",
   "How should we reply?": "Wie möchtest du die Antwort erhalten?",
   "By email": "Per E-Mail",
   "Anonymously with a private link": "Anonym über einen privaten Link",
@@ -2593,5 +2593,8 @@
   "On": "An",
   "Save": "Speichern",
   "Turn off": "Ausschalten",
-  "The full report can include your written reflections. Open the share menu?": "Der vollständige Bericht kann deine schriftlichen Reflexionen enthalten. Teilen-Menü öffnen?"
+  "The full report can include your written reflections. Open the share menu?": "Der vollständige Bericht kann deine schriftlichen Reflexionen enthalten. Teilen-Menü öffnen?",
+  "New reply": "Neue Antwort",
+  "Your reply will appear in your member inbox. When it arrives, you will see a notice after you sign in, and we email a short notice if your account has a verified email address.": "Die Antwort erscheint in deinem Mitgliederpostfach. Sobald sie da ist, siehst du nach der Anmeldung einen Hinweis. Wenn dein Konto eine bestätigte E-Mail-Adresse hat, schicken wir dir außerdem einen kurzen Hinweis per E-Mail.",
+  "If you choose a reply in your member inbox and your account has a verified email address, we email you a short notice when a reply arrives. The notice does not include the reply.": "Wenn du eine Antwort in deinem Mitgliederpostfach wählst und dein Konto eine bestätigte E-Mail-Adresse hat, schicken wir dir einen kurzen Hinweis per E-Mail, sobald eine Antwort eingeht. Der Hinweis enthält die Antwort nicht."
 }

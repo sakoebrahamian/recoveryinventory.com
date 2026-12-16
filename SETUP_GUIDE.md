@@ -120,7 +120,7 @@ The same binding delivers Contact Us submissions to `info@recoveryinventory.com`
 
 Contact Us uses the existing `OPENAI_API_KEY` Worker secret to detect and translate the original message and the owner's reply. Open the email link and sign in with the verified owner account configured by `ANALYTICS_ADMIN_EMAIL` to read the original, see its English translation, and reply. If translation is temporarily unavailable, the selected mailbox still gets the original and the owner can retry translation on the message page.
 
-Signed-in members receive replies in their **Member inbox**. Visitors can receive email replies or save an anonymous private reply link. The deployment command applies `cloudflare-d1-contact-setup.sql` for encrypted message storage. Contact messages on the site and their links expire after 30 days.
+Signed-in members receive replies in their **Member inbox**. Unread replies show a **New reply** button in the member header and a count on the dashboard until the member opens the message. Members with verified email access also get a short email notice that does not include the reply. Visitors can receive email replies or save an anonymous private reply link. The deployment command applies `cloudflare-d1-contact-setup.sql` for encrypted message storage. Contact messages on the site and their links expire after 30 days.
 
 ## 7. Configure Stripe in test mode first
 

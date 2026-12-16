@@ -11,6 +11,7 @@ import { useLanguage } from "./language-provider";
 import { MemberHeader } from "./member-header";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
+import { markReplyRead } from "./unread-replies";
 
 function Message({ thread }: { thread: ContactMessageView }) {
   const { t } = useLanguage();
@@ -184,8 +185,13 @@ export function MemberContactInbox() {
     setError(null);
     try {
       const response = await fetch(`/api/contact/inbox?thread=${encodeURIComponent(id)}`);
-      if (response.ok) setThread(await response.json() as ContactMessageView);
-      else setError(response.status === 401 ? "sign-in" : "unavailable");
+      if (response.ok) {
+        setThread(await response.json() as ContactMessageView);
+        if (items.some((item) => item.id === id && item.unread)) {
+          setItems((previous) => previous.map((item) => item.id === id ? { ...item, unread: false } : item));
+          markReplyRead();
+        }
+      } else setError(response.status === 401 ? "sign-in" : "unavailable");
     } catch {
       setError("unavailable");
     } finally {
@@ -197,7 +203,7 @@ export function MemberContactInbox() {
   const needsSignIn = error === "sign-in";
   return (
     <div className={needsSignIn ? "inner-page" : "member-page"} lang={language} dir={isRtlLanguage(language) ? "rtl" : "ltr"}>
-      {needsSignIn ? <SiteHeader /> : <MemberHeader canSignOut={signedIn} />}
+      {needsSignIn ? <SiteHeader /> : <MemberHeader canSignOut={signedIn} inboxAlert={false} />}
       <main className="contact-shell">
         <h1>{t("Member inbox", "صندوق پیام اعضا")}</h1>
         <div className="contact-conversation">
@@ -216,10 +222,10 @@ export function MemberContactInbox() {
               <p className="contact-note">{t("Messages and replies are available here for 30 days.", "پیام‌ها و پاسخ‌ها تا ۳۰ روز در اینجا در دسترس هستند.")}</p>
               {!items.length && !renewalNotice && !loading && !error && <p>{t("No messages yet.", "هنوز پیامی نیست.")}</p>}
               {items.length > 0 && <ul className="contact-inbox-list">{items.map((item) => (
-                <li key={item.id}>
+                <li key={item.id} className={item.unread ? "unread" : undefined}>
                   <button type="button" disabled={loading} onClick={() => void openThread(item.id)}>
                     <strong dir="auto">{item.subject}</strong>
-                    <span>{date.format(item.createdAt)} · {item.replied ? t("Reply received", "پاسخ دریافت شد") : t("No reply yet", "هنوز پاسخی نیامده است")}</span>
+                    <span>{date.format(item.createdAt)} · {item.unread ? <b>{t("New reply", "پاسخ تازه")}</b> : item.replied ? t("Reply received", "پاسخ دریافت شد") : t("No reply yet", "هنوز پاسخی نیامده است")}</span>
                   </button>
                 </li>
               ))}</ul>}
