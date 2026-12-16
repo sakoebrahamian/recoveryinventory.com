@@ -105,7 +105,11 @@ export const website = {
           change('<button className={`workspace-tab${activeType === "'+tool+'"', '<button data-tool="'+tool+'" className={`workspace-tab${activeType === "'+tool+'"')
         }
         change('<button className={`workspace-tab${isReflectionKind(activeType)', '<button data-tool="journals" className={`workspace-tab${isReflectionKind(activeType)')
-        contents+="\nimport {CalendarCheck,NotebookPen,BookHeart} from 'lucide-react'\nimport {word} from '@/mobile/src/adapters'\n"
+        // Attach the tab bar to the top of the page. Inside the workspace it sits in a lower layer
+        // than the website footer, which then covers it while scrolling past.
+        change('<div className="workspace-tabs member-workspace-tabs"','{createPortal(<div className="workspace-tabs member-workspace-tabs"')
+        change('              </div>\n            </div>\n          </div>\n          {activeType === "step10" && <>','              </div>, document.body)}\n            </div>\n          </div>\n          {activeType === "step10" && <>')
+        contents+="\nimport {CalendarCheck,NotebookPen,BookHeart} from 'lucide-react'\nimport {createPortal} from 'react-dom'\nimport {word} from '@/mobile/src/adapters'\n"
         // There is no billing portal in the app.
         change('<p className="fine-print">{t("View your billing period and next payment in the billing portal.", "دوره پرداخت و پرداخت بعدی خود را در پنل پرداخت ببینید.")}</p>','')
         // No checkouts or billing portal in these test apps.

@@ -158,6 +158,23 @@ for(const engine of [chromium,webkit]){
     assert.equal(await p.locator('.device-switch input[role=switch]').isChecked(),true)
     assert.match(await p.locator('.device-switch strong').innerText(),/Face ID/)
     assert.equal(await p.getByText('billing portal',{exact:false}).count(),0)
+    // Nothing on the page, the website footer included, may cover the tab bar while scrolling.
+    const covered=await p.evaluate(async()=>{
+      const bar=document.querySelector('.member-workspace-tabs'), out=[]
+      const end=document.documentElement.scrollHeight-innerHeight
+      for(let step=0;step<=20;step++){
+        window.scrollTo(0,end*step/20)
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+        const r=bar.getBoundingClientRect()
+        for(const x of [.15,.5,.85]){
+          const hit=document.elementFromPoint(innerWidth*x,r.top+r.height/2)
+          if(!bar.contains(hit))out.push(step+':'+(hit?.className?.toString().slice(0,30)||hit?.tagName))
+        }
+      }
+      window.scrollTo(0,0)
+      return out
+    })
+    assert.deepEqual(covered,[])
     await p.locator('.account-panels a[href*="account-deletion"]').first().click()
     await where(p,'/account-deletion')
     await visibleBack(p)
