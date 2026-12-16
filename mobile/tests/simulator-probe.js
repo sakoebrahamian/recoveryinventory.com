@@ -65,8 +65,16 @@
   async function checkAccountNavigation(){
     await find('.account-panels')
     if(!document.querySelector('.account-panels > .device-options'))throw Error('Missing unlock setting')
-    const tabBar=document.querySelector('.member-workspace-tabs').getBoundingClientRect()
-    if(Math.abs(innerHeight-tabBar.bottom)>1)throw Error('Tab bar is not at the bottom edge')
+    const bar=document.querySelector('.member-workspace-tabs')
+    const end=document.documentElement.scrollHeight-innerHeight
+    for(let step=0;step<=10;step++){
+      // The footer and every other part of the page stay underneath the tab bar.
+      window.scrollTo(0,end*step/10)
+      await sleep(120)
+      const tabBar=bar.getBoundingClientRect()
+      if(Math.abs(innerHeight-tabBar.bottom)>1)throw Error('Tab bar is not at the bottom edge')
+      if(!bar.contains(document.elementFromPoint(innerWidth/2,tabBar.top+tabBar.height/2)))throw Error('Tab bar covered while scrolling')
+    }
     window.scrollTo(0,document.documentElement.scrollHeight)
     // The simulator may still be compositing a long workbook at the first frame.
     await sleep(320)
