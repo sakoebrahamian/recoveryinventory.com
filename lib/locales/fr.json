@@ -180,7 +180,7 @@
   "Did I allow things to take time without trying to rush them?": "Ai-je laissé les choses prendre le temps nécessaire sans chercher à les précipiter ?",
   "Did I pause before reacting when I felt frustrated?": "Ai-je marqué une pause avant de réagir à la frustration ?",
   "Courage": "Courage",
-  "Did I face something difficult with care?": "Ai-je fait face à une difficulté avec bienveillance ?",
+  "Did I face something difficult with care?": "Ai-je fait face à une difficulté avec soin ?",
   "Tolerance": "Tolérance",
   "Did I make room for differences without trying to change others?": "Ai-je accepté les différences sans chercher à changer les autres ?",
   "Kindness": "Bienveillance",
@@ -2588,5 +2588,10 @@
   "Hide Step 4 preview": "Masquer l’aperçu de l’étape 4",
   "Hide paid plans": "Masquer les offres payantes",
   "My workspace": "Mon espace",
-  "You’re signed in.": "Vous êtes connecté(e)."
+  "You’re signed in.": "Vous êtes connecté(e).",
+  "Daily reminder": "Rappel quotidien",
+  "On": "Activé",
+  "Save": "Enregistrer",
+  "Turn off": "Désactiver",
+  "The full report can include your written reflections. Open the share menu?": "Le rapport complet peut inclure vos réflexions écrites. Ouvrir le menu de partage ?"
 }

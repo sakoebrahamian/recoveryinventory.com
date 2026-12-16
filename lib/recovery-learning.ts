@@ -83,7 +83,7 @@ export const principleGuides: PrincipleGuide[] = [
   {
     id: "courage",
     definition: text("Taking a values-based action while fear is present, with care rather than recklessness.", "انجام اقدامی بر پایه ارزش‌ها در حضور ترس، با دقت و نه بی‌پروایی.", "Actuar de acuerdo con los valores aunque exista miedo, con cuidado y no con imprudencia."),
-    practices: [text("Say the truthful thing you have been safely avoiding.", "حقیقتی را که به‌طور امن از گفتنش دوری کرده‌اید بیان کنید.", "Di aquello verdadero que has estado evitando de manera segura."), text("Ask for support before taking a difficult step.", "پیش از برداشتن گامی دشوار حمایت بخواهید.", "Pide apoyo antes de dar un paso difícil." )],
+    practices: [text("Say the truthful thing you have been safely avoiding.", "حقیقتی را که به‌طور امن از گفتنش دوری کرده‌اید بیان کنید.", "Di aquello verdadero que has estado evitando de manera segura."), text("Ask for support before taking a difficult step.", "پیش از برداشتن قدمی دشوار حمایت بخواهید.", "Pide apoyo antes de dar un paso difícil." )],
     reflection: text("What would a careful act of courage look like today?", "امروز یک اقدام شجاعانه و سنجیده چگونه خواهد بود؟", "¿Cómo sería hoy un acto de valentía cuidadoso?"),
   },
   {
@@ -102,7 +102,7 @@ export const principleGuides: PrincipleGuide[] = [
     id: "compassion",
     definition: text("Recognizing suffering with understanding and responding without excusing harmful behavior.", "دیدن رنج با درک و پاسخ دادن بدون توجیه رفتار آسیب‌زا.", "Reconocer el sufrimiento con comprensión y responder sin justificar conductas dañinas."),
     practices: [text("Consider what pain may be present before reacting.", "پیش از واکنش، رنجی را که ممکن است وجود داشته باشد در نظر بگیرید.", "Considera qué dolor puede estar presente antes de reaccionar."), text("Respond with care while keeping necessary limits.", "با مراقبت پاسخ دهید و مرزهای لازم را حفظ کنید.", "Responde con cuidado manteniendo los límites necesarios." )],
-    reflection: text("What does compassionate accountability require?", "پاسخ‌گویی همراه با همدلی چه چیزی می‌طلبد؟", "¿Qué requiere una responsabilidad compasiva?"),
+    reflection: text("What does compassionate accountability require?", "پاسخ‌گویی همراه با شفقت چه چیزی می‌طلبد؟", "¿Qué requiere una responsabilidad compasiva?"),
   },
   {
     id: "forgiveness",
@@ -291,7 +291,7 @@ export const characterDefects: CharacterDefectGuide[] = [
     shortcomings: [
       shortcoming(text("Rushing", "عجله", "Prisa"), text("Moving too quickly to think, listen, or complete something carefully.", "حرکت چنان سریع که فرصت فکر، گوش دادن یا انجام دقیق باقی نمی‌ماند.", "Avanzar demasiado rápido para pensar, escuchar o completar algo con cuidado.")),
       shortcoming(text("Forcing outcomes", "تحمیل نتیجه", "Forzar resultados"), text("Applying unnecessary pressure because waiting feels intolerable.", "اعمال فشار غیرضروری چون انتظار غیرقابل تحمل به نظر می‌رسد.", "Aplicar presión innecesaria porque esperar resulta intolerable.")),
-      shortcoming(text("Irritability", "تحریک‌پذیری", "Irritabilidad"), text("Directing frustration at people who do not meet an internal timetable.", "خالی کردن ناامیدی بر سر افرادی که با زمان‌بندی ذهنی ما هماهنگ نیستند.", "Dirigir frustración a quienes no cumplen un calendario interno.")),
+      shortcoming(text("Irritability", "تحریک‌پذیری", "Irritabilidad"), text("Directing frustration at people who do not meet an internal timetable.", "خالی کردن کلافگی بر سر افرادی که با زمان‌بندی ذهنی ما هماهنگ نیستند.", "Dirigir frustración a quienes no cumplen un calendario interno.")),
     ],
     principleIds: ["patience", "acceptance", "mindfulness", "perseverance"],
     recoveryPath: [text("Slow down enough to identify the next responsible action.", "آن‌قدر آهسته شوید که اقدام مسئولانه بعدی را تشخیص دهید.", "Reduce el ritmo lo suficiente para identificar la siguiente acción responsable."), text("Allow progress to be gradual and imperfect.", "اجازه دهید پیشرفت تدریجی و ناقص باشد.", "Permite que el progreso sea gradual e imperfecto."), text("Notice urgency without automatically obeying it.", "احساس فوریت را ببینید بدون اینکه خودکار از آن پیروی کنید.", "Observa la urgencia sin obedecerla automáticamente.")],

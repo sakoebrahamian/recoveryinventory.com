@@ -38,7 +38,7 @@ export function Step10ReportChart({ analytics, bounds }: ChartProps) {
   return (
     <section className="step10-report-chart" aria-label={t("Visual summary by inventory question", "خلاصه تصویری بر اساس پرسش ترازنامه")}>
       <h3>{t("Daily questions at a glance", "پرسش‌های روزانه در یک نگاه")}</h3>
-      {analytics.totalEntries === 0 ? <p>{t("No saved Step 10 inventories in this period.", "هیچ ترازنامه ذخیره‌شده گام ۱۰ در این بازه وجود ندارد.")}</p> : <>
+      {analytics.totalEntries === 0 ? <p>{t("No saved Step 10 inventories in this period.", "هیچ ترازنامه ذخیره‌شده قدم ۱۰ در این بازه وجود ندارد.")}</p> : <>
       <div className="step10-report-chart-total" role="img" aria-label={groups.map((group) => `${group.label}: ${group.count}`).join("; ")}>
         {groups.map((group) => group.count > 0 && <span key={group.kind} className={`is-${group.kind}`} style={{ width: `${total ? group.count / total * 100 : 0}%` }} />)}
       </div>

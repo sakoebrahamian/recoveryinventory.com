@@ -27,12 +27,12 @@ export const memberFeedback: Record<MemberFeedbackId, MemberFeedback> = {
   },
   soberDan: {
     name: "Sober Dan",
-    feature: expandLocalizedRecord({ en: "Step 10 and AI guidance", es: "Paso 10 y guía con IA", fa: "گام ۱۰ و راهنمای هوش مصنوعی" }),
-    context: expandLocalizedRecord({ en: "Uses AI prompts while writing Step 10", es: "Usa preguntas de la IA al escribir el Paso 10", fa: "هنگام نوشتن گام ۱۰ از پرسش‌های هوش مصنوعی استفاده می‌کند" }),
+    feature: expandLocalizedRecord({ en: "Step 10 and AI guidance", es: "Paso 10 y guía con IA", fa: "قدم ۱۰ و راهنمای هوش مصنوعی" }),
+    context: expandLocalizedRecord({ en: "Uses AI prompts while writing Step 10", es: "Usa preguntas de la IA al escribir el Paso 10", fa: "هنگام نوشتن قدم ۱۰ از پرسش‌های هوش مصنوعی استفاده می‌کند" }),
     quote: expandLocalizedRecord({
       en: "I really appreciate how straightforward and uncomplicated the Step 10 journal is to use. On top of that, having the AI option has been a big help when I’m trying to figure out what to really answer for each defect—it takes the guesswork out of digging a little deeper into my entries.",
       es: "Valoro mucho lo sencillo y directo que es usar el diario del Paso 10. Además, la opción de IA me ha ayudado mucho a decidir qué responder realmente sobre cada defecto; me ayuda a profundizar un poco más en mis entradas sin tener que adivinar por dónde empezar.",
-      fa: "از اینکه استفاده از دفتر گام ۱۰ این‌قدر ساده و بی‌پیچیدگی است خیلی راضی‌ام. علاوه بر آن، گزینه هوش مصنوعی وقتی می‌خواهم بفهمم واقعاً درباره هر نقص چه پاسخی بدهم خیلی کمکم کرده و کمک می‌کند بدون سردرگمی کمی عمیق‌تر به نوشته‌هایم نگاه کنم.",
+      fa: "از اینکه استفاده از دفتر قدم ۱۰ این‌قدر ساده و بی‌پیچیدگی است خیلی راضی‌ام. علاوه بر آن، گزینه هوش مصنوعی وقتی می‌خواهم بفهمم واقعاً درباره هر نقص چه پاسخی بدهم خیلی کمکم کرده و کمک می‌کند بدون سردرگمی کمی عمیق‌تر به نوشته‌هایم نگاه کنم.",
     }),
   },
   francis: {

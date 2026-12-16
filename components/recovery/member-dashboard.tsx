@@ -268,7 +268,7 @@ export function MemberDashboard() {
   }
 
   async function saveInventory(date: string, payload: Step10Data) {
-    if (!account || (!account.membershipActive && !account.step10CanSave)) throw new Error(t("Your 30-day free period has ended. Subscribe to save new Step 10 entries; your saved entries remain available to read and export.", "دوره رایگان ۳۰ روزه شما پایان یافته است. برای ذخیره گام ۱۰ جدید، اشتراک انتخاب کنید؛ نوشته‌های ذخیره‌شده برای خواندن و خروجی گرفتن در دسترس می‌مانند."));
+    if (!account || (!account.membershipActive && !account.step10CanSave)) throw new Error(t("Your 30-day free period has ended. Subscribe to save new Step 10 entries; your saved entries remain available to read and export.", "دوره رایگان ۳۰ روزه شما پایان یافته است. برای ذخیره قدم ۱۰ جدید، اشتراک انتخاب کنید؛ نوشته‌های ذخیره‌شده برای خواندن و خروجی گرفتن در دسترس می‌مانند."));
     const request = () => fetch("/api/inventories", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -292,7 +292,7 @@ export function MemberDashboard() {
     }
     if (result.code === "subscription_required") {
       await loadAccount().catch(() => null);
-      throw new Error(t("Your 30-day free period has ended. Subscribe to save new Step 10 entries; your saved entries remain available to read and export.", "دوره رایگان ۳۰ روزه شما پایان یافته است. برای ذخیره گام ۱۰ جدید، اشتراک انتخاب کنید؛ نوشته‌های ذخیره‌شده برای خواندن و خروجی گرفتن در دسترس می‌مانند."));
+      throw new Error(t("Your 30-day free period has ended. Subscribe to save new Step 10 entries; your saved entries remain available to read and export.", "دوره رایگان ۳۰ روزه شما پایان یافته است. برای ذخیره قدم ۱۰ جدید، اشتراک انتخاب کنید؛ نوشته‌های ذخیره‌شده برای خواندن و خروجی گرفتن در دسترس می‌مانند."));
     }
     if (!response.ok) throw new Error(translation.current(result.error || "Could not save this inventory.", "این ترازنامه ذخیره نشد."));
     const savedYear = Number(date.slice(0, 4));
@@ -359,7 +359,7 @@ export function MemberDashboard() {
     if (saving) return false;
     keepDraft();
     if (next === "analytics") setAnalyticsPeriod(null);
-    if (activeType === "step4" && step4Dirty && !window.confirm(t("You have unsaved Step 4 changes. Continue without saving them?", "تغییرات ذخیره‌نشده گام چهارم دارید. بدون ذخیره ادامه می‌دهید؟"))) return false;
+    if (activeType === "step4" && step4Dirty && !window.confirm(t("You have unsaved Step 4 changes. Continue without saving them?", "تغییرات ذخیره‌نشده قدم چهارم دارید. بدون ذخیره ادامه می‌دهید؟"))) return false;
     if (reflectionDirty && !window.confirm(reflectionText(language, "unsaved"))) return false;
     setStep4Dirty(false);
     setReflectionDirty(false);
@@ -418,8 +418,8 @@ export function MemberDashboard() {
     <bdi>{number.format(account.freeEntriesUsed)}/{number.format(account.freeEntriesLimit)}</bdi> {t("daily entries saved","ترازنامه روزانه ذخیره شده")} · {t("Free saving ends:", "پایان ذخیره رایگان")} <time dateTime={account.trialLast}>{formatDisplayDate(account.trialLast,language)}</time> <bdi>{account.trialZone}</bdi>
   </span> : null;
   const freeAccountNotice = <section className="free-account-notice">
-    <h2>{account.freeWeekActive ? t("Your 30-day Step 10 trial is open", "دوره رایگان ۳۰ روزه گام ۱۰ شما فعال است") : t("Your free account keeps your saved Step 10", "حساب رایگان، گام ۱۰ ذخیره‌شده شما را نگه می‌دارد")}</h2>
-    <p>{account.freeWeekActive ? t("Save up to 30 daily Step 10 entries during the first 30 days after signup. Review your own analytics and choose what to export or share. No card and no automatic charge.", "در ۳۰ روز اول پس از ثبت‌نام، تا ۳۰ ترازنامه روزانه گام ۱۰ ذخیره کنید. تحلیل خود را مرور کنید و خروجی یا اشتراک‌گذاری را خودتان انتخاب کنید. بدون کارت یا برداشت خودکار.") : t("Read and export your saved Step 10 entries at any time. Subscribe when you want to save new days or use Step 4 and the AI guide.", "نوشته‌های گام ۱۰ ذخیره‌شده را هر زمان بخوانید و خروجی بگیرید. برای ذخیره روزهای جدید یا استفاده از گام ۴ و راهنمای هوش مصنوعی، اشتراک انتخاب کنید.")}</p>
+    <h2>{account.freeWeekActive ? t("Your 30-day Step 10 trial is open", "دوره رایگان ۳۰ روزه قدم ۱۰ شما فعال است") : t("Your free account keeps your saved Step 10", "حساب رایگان، قدم ۱۰ ذخیره‌شده شما را نگه می‌دارد")}</h2>
+    <p>{account.freeWeekActive ? t("Save up to 30 daily Step 10 entries during the first 30 days after signup. Review your own analytics and choose what to export or share. No card and no automatic charge.", "در ۳۰ روز اول پس از ثبت‌نام، تا ۳۰ ترازنامه روزانه قدم ۱۰ ذخیره کنید. تحلیل خود را مرور کنید و خروجی یا اشتراک‌گذاری را خودتان انتخاب کنید. بدون کارت یا برداشت خودکار.") : t("Read and export your saved Step 10 entries at any time. Subscribe when you want to save new days or use Step 4 and the AI guide.", "نوشته‌های قدم ۱۰ ذخیره‌شده را هر زمان بخوانید و خروجی بگیرید. برای ذخیره روزهای جدید یا استفاده از قدم ۴ و راهنمای هوش مصنوعی، اشتراک انتخاب کنید.")}</p>
     {trialProgress && <p>{trialProgress}</p>}
   </section>;
 
@@ -447,8 +447,8 @@ export function MemberDashboard() {
           <div className="member-inventory-heading">
             <div className="member-inventory-tools">
               <div className="workspace-tabs member-workspace-tabs" role="tablist" onKeyDown={navigateTabs} aria-label={t("Choose a member tool", "انتخاب ابزار اعضا")}>
-                <button className={`workspace-tab${activeType === "step10" ? " is-active" : ""}`} type="button" onClick={() => switchTool("step10")} role="tab" aria-selected={activeType === "step10"} tabIndex={activeType === "step10" ? 0 : -1}><span>{t("Step 10 Daily Inventory", "ترازنامه روزانه گام دهم")}</span></button>
-                <button className={`workspace-tab${activeType === "step4" ? " is-active" : ""}`} type="button" onClick={() => switchTool("step4")} role="tab" aria-selected={activeType === "step4"} tabIndex={activeType === "step4" ? 0 : -1}><span>{t("Step 4 Personal Inventory", "ترازنامه شخصی گام چهارم")}</span></button>
+                <button className={`workspace-tab${activeType === "step10" ? " is-active" : ""}`} type="button" onClick={() => switchTool("step10")} role="tab" aria-selected={activeType === "step10"} tabIndex={activeType === "step10" ? 0 : -1}><span>{t("Step 10 Daily Inventory", "ترازنامه روزانه قدم دهم")}</span></button>
+                <button className={`workspace-tab${activeType === "step4" ? " is-active" : ""}`} type="button" onClick={() => switchTool("step4")} role="tab" aria-selected={activeType === "step4"} tabIndex={activeType === "step4" ? 0 : -1}><span>{t("Step 4 Personal Inventory", "ترازنامه شخصی قدم چهارم")}</span></button>
                 <button className={`workspace-tab${isReflectionKind(activeType) ? " is-active" : ""}`} type="button" onClick={() => { if (!isReflectionKind(activeType)) switchTool("step67"); }} role="tab" aria-selected={isReflectionKind(activeType)} tabIndex={isReflectionKind(activeType) ? 0 : -1}><span>{reflectionText(language, "moreJournals")}</span></button>
                 <button className={`workspace-tab${activeType === "analytics" ? " is-active" : ""}`} type="button" onClick={() => switchTool("analytics")} role="tab" aria-selected={activeType === "analytics"} tabIndex={activeType === "analytics" ? 0 : -1}><BarChart3 size={16} /><span>{t("Analytics", "تحلیل")}</span></button>
                 <button className={`workspace-tab${activeType === "learning" ? " is-active" : ""}`} type="button" onClick={() => switchTool("learning")} role="tab" aria-selected={activeType === "learning"} tabIndex={activeType === "learning" ? 0 : -1}><BookOpenText size={16} /><span>{t("Learn", "یادگیری")}</span></button>
@@ -465,11 +465,11 @@ export function MemberDashboard() {
               </div>}
             </div>
             {(outsideTrial || allSaved) && <section className="free-account-notice trial-alert" role="status">
-              <strong>{!account.freeWeekActive ? t("Your free account keeps your saved Step 10", "حساب رایگان شما نوشته‌های گام ۱۰ را نگه می‌دارد") :
+              <strong>{!account.freeWeekActive ? t("Your free account keeps your saved Step 10", "حساب رایگان شما نوشته‌های قدم ۱۰ را نگه می‌دارد") :
                 allSaved ? t("All 30 days are saved. You can still edit them until the trial ends.", "هر ۳۰ روز ذخیره شده است. تا پایان دوره می‌توانید آن‌ها را ویرایش کنید.") :
                 t("Choose a date from signup through today.", "تاریخی از روز ثبت‌نام تا امروز انتخاب کنید.")}</strong>
               {account.freeWeekActive ? <p>{formatDisplayDate(account.trialStart,language)} – {formatDisplayDate(account.trialToday,language)} · {trialProgress}</p> :
-                <p>{t("Read and export your saved Step 10 entries at any time. Subscribe when you want to save new days or use Step 4 and the AI guide.", "هر زمان بخواهید نوشته‌های گام ۱۰ را بخوانید و خروجی بگیرید. برای ذخیره روزهای تازه، گام ۴ و راهنمای هوش مصنوعی مشترک شوید.")}</p>}
+                <p>{t("Read and export your saved Step 10 entries at any time. Subscribe when you want to save new days or use Step 4 and the AI guide.", "هر زمان بخواهید نوشته‌های قدم ۱۰ را بخوانید و خروجی بگیرید. برای ذخیره روزهای تازه، قدم ۴ و راهنمای هوش مصنوعی مشترک شوید.")}</p>}
               <div className="ri-reflection-actions">
                 <button className="button button-primary" type="button" onClick={openUpgrade}>{t("See optional paid plans", "دیدن طرح‌های پولی اختیاری")}</button>
                 <span>{t("Available plans: $4.99/month or $25/year.", "طرح‌ها: ماهی ۴٫۹۹ یا سالی ۲۵ دلار.")}</span>
@@ -519,7 +519,7 @@ export function MemberDashboard() {
               refreshKey={analyticsVersion}
             />
           ) : activeType === "step4" ? (
-            account.membershipActive ? <Step4Workspace onOpenLearning={() => switchTool("learning")} onDirtyChange={setStep4Dirty} /> : <section className="dashboard-card"><LockKeyhole size={24} /><h3>{t("Step 4 is included with a paid subscription", "گام ۴ همراه با اشتراک پولی است")}</h3><p>{t("Your free account includes 30 free days of Step 10. Choose a paid plan to save Step 4 workbooks and use the AI guide.", "حساب رایگان شامل ۳۰ روز رایگان گام ۱۰ است. برای ذخیره دفترهای گام ۴ و استفاده از راهنمای هوش مصنوعی، طرح پولی انتخاب کنید.")}</p><a href="#upgrade-options" className="button button-outline" onClick={openUpgrade}>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</a><details className="journal-preview"><DisclosureSummary icon={BookOpenText} expandedLabel={t("Hide Step 4 preview", "پنهان کردن پیش‌نمایش گام ۴")}>{t("Try Step 4", "گام چهارم را امتحان کنید")}</DisclosureSummary><p>{t("Demo mode: your changes stay on this page and disappear when it closes.", "حالت آزمایشی: تغییرها فقط در این صفحه هستند و با بستن آن پاک می‌شوند.")}</p><Step4Preview demo /></details></section>
+            account.membershipActive ? <Step4Workspace onOpenLearning={() => switchTool("learning")} onDirtyChange={setStep4Dirty} /> : <section className="dashboard-card"><LockKeyhole size={24} /><h3>{t("Step 4 is included with a paid subscription", "قدم ۴ همراه با اشتراک پولی است")}</h3><p>{t("Your free account includes 30 free days of Step 10. Choose a paid plan to save Step 4 workbooks and use the AI guide.", "حساب رایگان شامل ۳۰ روز رایگان قدم ۱۰ است. برای ذخیره دفترهای قدم ۴ و استفاده از راهنمای هوش مصنوعی، طرح پولی انتخاب کنید.")}</p><a href="#upgrade-options" className="button button-outline" onClick={openUpgrade}>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</a><details className="journal-preview"><DisclosureSummary icon={BookOpenText} expandedLabel={t("Hide Step 4 preview", "پنهان کردن پیش‌نمایش قدم ۴")}>{t("Try Step 4", "قدم چهارم را امتحان کنید")}</DisclosureSummary><p>{t("Demo mode: your changes stay on this page and disappear when it closes.", "حالت نمایشی: تغییرها فقط در این صفحه هستند و با بستن آن پاک می‌شوند.")}</p><Step4Preview demo /></details></section>
           ) : isReflectionKind(activeType) ? (
             <>
               <nav className="ri-inventory-mode ri-reflection-navigation" aria-label={reflectionText(language, "moreJournals")}>
@@ -546,10 +546,10 @@ export function MemberDashboard() {
               {!account.membershipActive && freeAccountNotice}
             <section className="dashboard-card membership-card">
               <h3>{t("Subscription", "اشتراک")}</h3>
-              <p>{account.membershipActive ? t("Your inventories can be saved privately.", "ترازنامه‌های شما به‌صورت خصوصی ذخیره می‌شوند.") : t("Your free account and saved Step 10 entries stay with you. Upgrade in this same account whenever you choose.", "حساب رایگان و نوشته‌های گام ۱۰ ذخیره‌شده با شما می‌مانند. هر زمان خواستید، در همین حساب ارتقا دهید.")}</p>
+              <p>{account.membershipActive ? t("Your inventories can be saved privately.", "ترازنامه‌های شما به‌صورت خصوصی ذخیره می‌شوند.") : t("Your free account and saved Step 10 entries stay with you. Upgrade in this same account whenever you choose.", "حساب رایگان و نوشته‌های قدم ۱۰ ذخیره‌شده با شما می‌مانند. هر زمان خواستید، در همین حساب ارتقا دهید.")}</p>
               {!account.membershipActive && <details id="upgrade-options" open={upgradeOpen} onToggle={event => setUpgradeOpen(event.currentTarget.open)}>
                 <DisclosureSummary icon={CircleDollarSign} expandedLabel={t("Hide paid plans", "پنهان کردن طرح‌های پولی")}>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</DisclosureSummary>
-                <p>{t("Both paid plans add ongoing Step 10 saving, Step 4 workbooks, and the optional AI guide. Existing entries stay in this account.", "هر دو طرح پولی، ذخیره مداوم گام ۱۰، دفترهای گام ۴ و راهنمای اختیاری هوش مصنوعی را اضافه می‌کنند. نوشته‌های موجود در همین حساب می‌مانند.")}</p>
+                <p>{t("Both paid plans add ongoing Step 10 saving, Step 4 workbooks, and the optional AI guide. Existing entries stay in this account.", "هر دو طرح پولی، ذخیره مداوم قدم ۱۰، دفترهای قدم ۴ و راهنمای اختیاری هوش مصنوعی را اضافه می‌کنند. نوشته‌های موجود در همین حساب می‌مانند.")}</p>
                 <SubscriptionPlanPicker value={billingPlan} onChange={(plan) => { setBillingPlan(plan); setRenewalConsent(null); }} disabled={billingBusy} />
                 <div className="promotion-code-field">
                   <label htmlFor="membership-promotion-code">{t("Promotion code (optional)", "کد تخفیف (اختیاری)")}</label>

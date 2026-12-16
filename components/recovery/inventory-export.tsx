@@ -188,7 +188,7 @@ function Step4EntryPrint({ entry, index }: { entry: Step4Entry; index: number })
 
 function Step4Print({ data }: { data: Step4Data }) {
   const { language, t } = useLanguage();
-  if (!data.entries?.length) return <p className="inventory-print-empty">{t("No Step 4 entries were recorded.", "هیچ موردی برای گام چهارم ثبت نشده است.")}</p>;
+  if (!data.entries?.length) return <p className="inventory-print-empty">{t("No Step 4 entries were recorded.", "هیچ موردی برای قدم چهارم ثبت نشده است.")}</p>;
 
   return (
     <>
@@ -226,15 +226,15 @@ function Step10AnalyticsPrint({ analytics, bounds, scopeLabel, brief = false }: 
     <section className={`inventory-print-analytics${brief ? " is-summary" : ""}`}>
       <header>
         <p>{t("PRIVATE PATTERN SUMMARY", "خلاصه خصوصی الگوها")}</p>
-        <h2>{t("Step 10 analytics", "تحلیل گام ۱۰")}</h2>
+        <h2>{t("Step 10 analytics", "تحلیل قدم ۱۰")}</h2>
         <span>{t("Analytics period", "بازه تحلیل")}: {fromDate}{bounds.from !== bounds.through && <> – {throughDate}</>}</span>
         <small>{brief
           ? t("Counts and an inventory chart for the chosen period. Individual inventory pages are not included.", "شمارش‌ها و نمودار ترازنامه برای بازه انتخاب‌شده. صفحه‌های ترازنامه روزانه در این خلاصه نیستند.")
-          : <>{t("Inventory pages selected", "صفحه‌های ترازنامه انتخاب‌شده")}: {scopeLabel}. {t("Analytics count saved Step 10 entries in those dates.", "تحلیل، ترازنامه‌های ذخیره‌شده گام ۱۰ را در همین تاریخ‌ها می‌شمارد.")}</>}</small>
+          : <>{t("Inventory pages selected", "صفحه‌های ترازنامه انتخاب‌شده")}: {scopeLabel}. {t("Analytics count saved Step 10 entries in those dates.", "تحلیل، ترازنامه‌های ذخیره‌شده قدم ۱۰ را در همین تاریخ‌ها می‌شمارد.")}</>}</small>
       </header>
 
       {analytics.totalEntries === 0 ? (
-        <p className="inventory-print-empty">{t("No saved Step 10 inventories in this period.", "هیچ ترازنامه ذخیره‌شده گام ۱۰ در این بازه وجود ندارد.")}</p>
+        <p className="inventory-print-empty">{t("No saved Step 10 inventories in this period.", "هیچ ترازنامه ذخیره‌شده قدم ۱۰ در این بازه وجود ندارد.")}</p>
       ) : (
         <>
           <dl className="inventory-print-analytics-stats">
@@ -264,11 +264,11 @@ function Step10AnalyticsPrint({ analytics, bounds, scopeLabel, brief = false }: 
             <div>
               {([
                 [t("Where you are doing well", "جاهایی که خوب پیش می‌روید"), insights.strengths, "practiced", insights.enoughHistory
-                  ? t("No repeated Practiced pattern is clear yet. Review your entries with your sponsor.", "هنوز الگوی روشنی از «تمرین کردم» دیده نمی‌شود. نوشته‌هایتان را با حامی مرور کنید.")
-                  : t("Save more inventories to see a repeated pattern. Discuss what you have recorded with your sponsor.", "برای دیدن الگوی تکرارشونده، ترازنامه‌های بیشتری ذخیره کنید. موارد ثبت‌شده را با حامی در میان بگذارید.")],
+                  ? t("No repeated Practiced pattern is clear yet. Review your entries with your sponsor.", "هنوز الگوی روشنی از «تمرین کردم» دیده نمی‌شود. نوشته‌هایتان را با راهنمای خود مرور کنید.")
+                  : t("Save more inventories to see a repeated pattern. Discuss what you have recorded with your sponsor.", "برای دیدن الگوی تکرارشونده، ترازنامه‌های بیشتری ذخیره کنید. موارد ثبت‌شده را با راهنما در میان بگذارید.")],
                 [t("Where to ask for help", "جاهایی که می‌توانید کمک بخواهید"), insights.focus, "attention", insights.enoughHistory
-                  ? t("Among questions answered on at least three days, none was marked Needs attention at least half the time. Bring any concerns to your sponsor anyway.", "در میان پرسش‌هایی که در دست‌کم سه روز به آن‌ها پاسخ داده‌اید، هیچ‌کدام دست‌کم در نیمی از موارد «نیازمند توجه» نبوده‌اند. با این حال نگرانی‌های خود را با حامی در میان بگذارید.")
-                  : t("Save more inventories before looking for a recurring focus. Your sponsor can still help with today's concerns.", "پیش از جست‌وجوی تمرکز تکرارشونده، ترازنامه‌های بیشتری ذخیره کنید. حامی همچنان می‌تواند درباره نگرانی‌های امروز کمک کند.")],
+                  ? t("Among questions answered on at least three days, none was marked Needs attention at least half the time. Bring any concerns to your sponsor anyway.", "در میان پرسش‌هایی که در دست‌کم سه روز به آن‌ها پاسخ داده‌اید، هیچ‌کدام دست‌کم در نیمی از موارد «نیازمند توجه» نبوده‌اند. با این حال نگرانی‌های خود را با راهنما در میان بگذارید.")
+                  : t("Save more inventories before looking for a recurring focus. Your sponsor can still help with today's concerns.", "پیش از جست‌وجوی تمرکز تکرارشونده، ترازنامه‌های بیشتری ذخیره کنید. راهنما همچنان می‌تواند درباره نگرانی‌های امروز کمک کند.")],
               ] as const).map(([heading, items, countKey, empty]) => (
                 <div key={countKey}>
                   <h4>{heading}</h4>
@@ -286,7 +286,7 @@ function Step10AnalyticsPrint({ analytics, bounds, scopeLabel, brief = false }: 
           {!daily && (brief ? <Step10WeeklyInsights analytics={analytics} print /> : <Step10WrittenInsights analytics={analytics} print />)}
 
           <aside className="inventory-print-sponsor-note">
-            <h3>{t("Review this with your sponsor", "این گزارش را با حامی مرور کنید")}</h3>
+            <h3>{t("Review this with your sponsor", "این را با راهنمای خود مرور کنید")}</h3>
             <p>{sponsorGuidance(t)}</p>
             <p>{originalFrameworkGuidance(t)}</p>
           </aside>
@@ -318,7 +318,7 @@ function Step10AnalyticsPrint({ analytics, bounds, scopeLabel, brief = false }: 
 
           <section className="inventory-print-analytics-block">
             <h3>{t("Activity over time", "فعالیت در طول زمان")}</h3>
-            <p>{t("Months with saved Step 10 inventories in the selected period.", "ماه‌های دارای ترازنامه ذخیره‌شده گام ۱۰ در بازه انتخاب‌شده.")}</p>
+            <p>{t("Months with saved Step 10 inventories in the selected period.", "ماه‌های دارای ترازنامه ذخیره‌شده قدم ۱۰ در بازه انتخاب‌شده.")}</p>
             <table className="inventory-print-analytics-months">
               <thead><tr><th>{t("Month", "ماه")}</th><th>{t("Saved inventories", "ترازنامه‌های ذخیره‌شده")}</th><th>{t("Practiced", "تمرین کردم")}</th><th>{t("Needs attention", "نیازمند توجه")}</th><th>{t("Practiced share", "سهم تمرین‌شده")}</th></tr></thead>
               <tbody>{analytics.allMonths.map((month) => (
@@ -332,7 +332,7 @@ function Step10AnalyticsPrint({ analytics, bounds, scopeLabel, brief = false }: 
           </>}
         </>
       )}
-      <footer>{t("This private summary counts saved Step 10 choices in the selected period. Writing appears only for longer periods, as selected excerpts rather than a full transcript. It does not interpret every nuance of your words, analyze Step 4, or provide a diagnosis or clinical assessment.", "این خلاصه خصوصی انتخاب‌های ذخیره‌شده گام ۱۰ را در بازه انتخاب‌شده می‌شمارد. نوشته‌ها فقط برای بازه‌های طولانی‌تر و به‌صورت نمونه‌های منتخب نمایش داده می‌شوند، نه رونویسی کامل. همه ظرافت‌های نوشته‌های شما را تفسیر نمی‌کند، گام ۴ را تحلیل نمی‌کند و تشخیص یا ارزیابی بالینی ارائه نمی‌دهد.")} {t("Future-dated inventories are not included.", "ترازنامه‌های دارای تاریخ آینده محاسبه نمی‌شوند.")}</footer>
+      <footer>{t("This private summary counts saved Step 10 choices in the selected period. Writing appears only for longer periods, as selected excerpts rather than a full transcript. It does not interpret every nuance of your words, analyze Step 4, or provide a diagnosis or clinical assessment.", "این خلاصه خصوصی انتخاب‌های ذخیره‌شده قدم ۱۰ را در بازه انتخاب‌شده می‌شمارد. نوشته‌ها فقط برای بازه‌های طولانی‌تر و به‌صورت نمونه‌های منتخب نمایش داده می‌شوند، نه رونویسی کامل. همه ظرافت‌های نوشته‌های شما را تفسیر نمی‌کند، قدم ۴ را تحلیل نمی‌کند و تشخیص یا ارزیابی بالینی ارائه نمی‌دهد.")} {t("Future-dated inventories are not included.", "ترازنامه‌های دارای تاریخ آینده محاسبه نمی‌شوند.")}</footer>
     </section>
   );
 }
@@ -348,9 +348,9 @@ function PrintDocument({ records, scopeLabel, analytics, bounds, format }: { rec
   return (
     <div className="inventory-print-root" aria-hidden="true" dir={isRtlLanguage(language) ? "rtl" : "ltr"}>
       <header className="inventory-print-cover">
-        <p>{format === "summary" ? t("PRIVATE SPONSOR SUMMARY", "خلاصه خصوصی برای حامی") : format === "chart" ? t("PRIVATE PRINCIPLE CHART", "نمودار خصوصی اصول") : t("PRIVATE INVENTORY EXPORT", "خروجی خصوصی ترازنامه")}</p>
+        <p>{format === "summary" ? t("PRIVATE SPONSOR SUMMARY", "خلاصه خصوصی برای راهنما") : format === "chart" ? t("PRIVATE PRINCIPLE CHART", "نمودار خصوصی اصول") : t("PRIVATE INVENTORY EXPORT", "خروجی خصوصی ترازنامه")}</p>
         <h1>{t("Recovery Inventory", "ترازنامه بهبودی")}</h1>
-        <div><span>{scopeLabel}</span><span>{format === "summary" || format === "chart" ? `${analytics?.totalEntries ?? 0} ${t("saved Step 10 inventories", "ترازنامه ذخیره‌شده گام ۱۰")}` : `${new Intl.NumberFormat(language).format(sorted.length)} ${t("saved inventories", "ترازنامه ذخیره‌شده")}`}</span></div>
+        <div><span>{scopeLabel}</span><span>{format === "summary" || format === "chart" ? `${analytics?.totalEntries ?? 0} ${t("saved Step 10 inventories", "ترازنامه ذخیره‌شده قدم ۱۰")}` : `${new Intl.NumberFormat(language).format(sorted.length)} ${t("saved inventories", "ترازنامه ذخیره‌شده")}`}</span></div>
       </header>
 
       {format === "summary" || format === "chart" ? null : sorted.length === 0 ? (
@@ -360,7 +360,7 @@ function PrintDocument({ records, scopeLabel, analytics, bounds, format }: { rec
           <header className="inventory-print-record-header">
             <span className="inventory-print-step">{record.type === "step10" ? "10" : "4"}</span>
             <div>
-              <p>{record.type === "step10" ? t("STEP 10", "گام ۱۰") : t("STEP 4", "گام ۴")}</p>
+              <p>{record.type === "step10" ? t("STEP 10", "قدم ۱۰") : t("STEP 4", "قدم ۴")}</p>
               <h2>{record.type === "step10" ? t("Daily inventory", "ترازنامه روزانه") : t("Personal inventory", "ترازنامه شخصی")}</h2>
               <time>{formatDisplayDate(record.date, language)}</time>
             </div>
@@ -566,7 +566,7 @@ export const InventoryExport = React.forwardRef<InventoryExportHandle, Inventory
     setShareMessage("");
   }
   const formatCards: [ExportFormat, React.ReactNode, string, string][] = [
-    ["summary", <FileText size={20} aria-hidden="true" key="summary" />, t("Sponsor summary", "خلاصه برای حامی"), t("Counts, chart, and patterns. Best to share.", "شمارش‌ها، نمودار و الگوها. بهترین گزینه برای اشتراک.")],
+    ["summary", <FileText size={20} aria-hidden="true" key="summary" />, t("Sponsor summary", "خلاصه برای راهنما"), t("Counts, chart, and patterns. Best to share.", "شمارش‌ها، نمودار و الگوها. بهترین گزینه برای اشتراک.")],
     ["pattern", <LayoutGrid size={20} aria-hidden="true" key="pattern" />, t("Pattern map", "نقشه الگوها"), t("Color-coded answers by day.", "پاسخ‌ها با رنگ برای هر روز.")],
     ["chart", <BarChart3 size={20} aria-hidden="true" key="chart" />, t("Chart only", "فقط نمودار"), t("One picture of your answers.", "یک تصویر از پاسخ‌های شما.")],
     ["archive", <BookOpen size={20} aria-hidden="true" key="archive" />, t("Full journal", "دفتر کامل"), t("Every entry with your writing.", "همه نوشته‌ها همراه با متن کامل شما.")],
@@ -584,7 +584,7 @@ export const InventoryExport = React.forwardRef<InventoryExportHandle, Inventory
     [false, privateWriting],
   ] : [
     [true, t("Every saved inventory with your full writing", "همه ترازنامه‌های ذخیره‌شده همراه با نوشته‌های کامل شما")],
-    [includeAnalytics && includeStep10, t("Step 10 analytics for the same dates", "تحلیل گام ۱۰ برای همان تاریخ‌ها")],
+    [includeAnalytics && includeStep10, t("Step 10 analytics for the same dates", "تحلیل قدم ۱۰ برای همان تاریخ‌ها")],
   ];
   const shareInventory = (records.find((record) => record.type === "step10" && record.date === reportDay)
     ?? [...records].reverse().find((record) => record.type === "step10"))?.payload as Step10Data | undefined;
@@ -679,7 +679,7 @@ export const InventoryExport = React.forwardRef<InventoryExportHandle, Inventory
                 <legend>{t("3. What's included", "۳. چه چیزی شامل است")}</legend>
                 <ul className="inventory-export-included">{included.map(([on, text]) => <li key={text} className={on ? "is-included" : "is-private"}>{on ? <Check size={16} aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />}<span>{text}</span></li>)}</ul>
           {(format !== "archive" || includeStep10) && <div className="inventory-export-analytics-option">
-            {format === "archive" && <label><input type="checkbox" checked={includeAnalytics} onChange={(event) => setIncludeAnalytics(event.target.checked)} /><span><strong>{t("Include Step 10 analytics for selected dates", "افزودن تحلیل گام ۱۰ برای تاریخ‌های انتخاب‌شده")}</strong><small>{t("The inventory chart and counts use the same dates as this export.", "نمودار ترازنامه و شمارش‌ها از همان تاریخ‌های این خروجی استفاده می‌کنند.")}</small></span></label>}
+            {format === "archive" && <label><input type="checkbox" checked={includeAnalytics} onChange={(event) => setIncludeAnalytics(event.target.checked)} /><span><strong>{t("Include Step 10 analytics for selected dates", "افزودن تحلیل قدم ۱۰ برای تاریخ‌های انتخاب‌شده")}</strong><small>{t("The inventory chart and counts use the same dates as this export.", "نمودار ترازنامه و شمارش‌ها از همان تاریخ‌های این خروجی استفاده می‌کنند.")}</small></span></label>}
             {wantsAnalytics && (!currentAnalytics || scoped.loading) && <div className="inventory-export-analytics-status" role="status">
               <span>{scoped.loading ? t("Preparing your analytics…", "در حال آماده‌سازی تحلیل شما…") : t("Analytics are unavailable or need refreshing before this PDF can be printed.", "تحلیل در دسترس نیست یا پیش از چاپ PDF باید تازه‌سازی شود.")}</span>
               {!scoped.loading && <button className="button button-outline button-small" type="button" onClick={scoped.retry}><RefreshCw size={15} />{t("Try again", "تلاش دوباره")}</button>}
@@ -694,7 +694,7 @@ export const InventoryExport = React.forwardRef<InventoryExportHandle, Inventory
               {format === "pattern" ? (bounds && currentAnalytics && canPrint ? (
             <Step10PatternSummary analytics={currentAnalytics} bounds={bounds} view="map" onPrintClosed={closeExport} />
           ) : !scoped.loading && currentAnalytics && (
-            <p role="status">{t("No saved Step 10 inventories in this period.", "هیچ ترازنامه ذخیره‌شده گام ۱۰ در این بازه وجود ندارد.")}</p>
+            <p role="status">{t("No saved Step 10 inventories in this period.", "هیچ ترازنامه ذخیره‌شده قدم ۱۰ در این بازه وجود ندارد.")}</p>
               )) : <>
                 {format === "chart" && canPrint && <p className="export-page-badge">{t("{count} page", "{count} صفحه").replace("{count}", new Intl.NumberFormat(languageLocale(language)).format(1))}</p>}
           {bounds && currentAnalytics && wantsAnalytics && currentAnalytics.totalEntries > 0 && (
@@ -705,9 +705,9 @@ export const InventoryExport = React.forwardRef<InventoryExportHandle, Inventory
                 <div className="inventory-export-summary">
             {needsTodayRecords && !todayRecordsReady && <p role="status">{t("Loading today's saved inventory…", "در حال بارگذاری ترازنامه ذخیره‌شده امروز…")}</p>}
             {needsTodayRecords && todayRecordsReady && todayRecordsResult.error && <p role="alert">{t("Today's inventory could not load. Please try again.", "ترازنامه امروز بارگذاری نشد. لطفاً دوباره تلاش کنید.")} <button className="button button-outline button-small" type="button" onClick={() => setTodayRetry((value) => value + 1)}>{t("Try again", "تلاش دوباره")}</button></p>}
-            <div><strong>{format !== "archive" ? currentAnalytics?.totalEntries ?? 0 : filteredRecords.length}</strong><span>{t(format !== "archive" ? "saved Step 10 inventories" : filteredRecords.length === 1 ? "saved inventory" : "saved inventories", format !== "archive" ? "ترازنامه ذخیره‌شده گام ۱۰" : "ترازنامه ذخیره‌شده")}</span></div>
+            <div><strong>{format !== "archive" ? currentAnalytics?.totalEntries ?? 0 : filteredRecords.length}</strong><span>{t(format !== "archive" ? "saved Step 10 inventories" : filteredRecords.length === 1 ? "saved inventory" : "saved inventories", format !== "archive" ? "ترازنامه ذخیره‌شده قدم ۱۰" : "ترازنامه ذخیره‌شده")}</span></div>
             <div><strong>{format !== "archive" ? currentAnalytics?.totalPracticed ?? 0 : dateCount}</strong><span>{format !== "archive" ? t("Practiced choices", "انتخاب‌های تمرین‌شده") : t(dateCount === 1 ? "date" : "dates", "تاریخ")}</span></div>
-            <p>{canPrint ? printLabel : format === "summary" ? t("Save a Step 10 inventory to create a sponsor summary.", "برای ساخت خلاصه حامی، ترازنامه گام ۱۰ را ذخیره کنید.") : format === "chart" ? t("Save a Step 10 inventory in this period to export its chart.", "برای خروجی گرفتن از نمودار، ترازنامه گام ۱۰ را در این بازه ذخیره کنید.") : t("No saved inventories match this selection.", "هیچ ترازنامه ذخیره‌شده‌ای با این انتخاب مطابقت ندارد.")}</p>
+            <p>{canPrint ? printLabel : format === "summary" ? t("Save a Step 10 inventory to create a sponsor summary.", "برای ساخت خلاصه مخصوص راهنما، ترازنامه قدم ۱۰ را ذخیره کنید.") : format === "chart" ? t("Save a Step 10 inventory in this period to export its chart.", "برای خروجی گرفتن از نمودار، ترازنامه قدم ۱۰ را در این بازه ذخیره کنید.") : t("No saved inventories match this selection.", "هیچ ترازنامه ذخیره‌شده‌ای با این انتخاب مطابقت ندارد.")}</p>
                 </div>
                 <div className="export-action-bar">
                   <button className="button button-primary" type="button" onClick={printExport} disabled={!canPrint}><FileDown size={17} />{t("Print / Save PDF", "چاپ / ذخیره PDF")}</button>

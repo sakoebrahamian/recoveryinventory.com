@@ -54,20 +54,20 @@ export function HomePage() {
   const { signedIn, signupHref } = usePublicNavigation(language);
   const demoHref = `/demo?lang=${language}`;
   const freeMonthLabel = t("Start my free month", "شروع ماه رایگان من");
-  const demoLabel = t("Explore the free demo", "مشاهده نسخه آزمایشی رایگان");
+  const demoLabel = t("Explore the free demo", "مشاهده نسخه نمایشی رایگان");
   const trialNote = reflectionText(language, "trial");
-  const heroSteps = t("Step 4 and Step 10", "گام‌های ۴ و ۱۰").replace(/(\S) (?=\p{Number})/gu, "$1\u00a0");
+  const heroSteps = t("Step 4 and Step 10", "قدم‌های ۴ و ۱۰").replace(/(\S) (?=\p{Number})/gu, "$1\u00a0");
 
   const faqs = [
     {
       question: t("Who is this journal for?", "این دفتر برای چه کسانی است؟"),
-      answer: t("Built for members working Step 4 and Step 10 with a sponsor or someone experienced in recovery. If you are new to recovery, start with your home group and a sponsor first. This journal supports your writing and conversations; it is not treatment or emergency support.", "برای اعضایی ساخته شده که گام‌های ۴ و ۱۰ را با راهنما یا فردی باتجربه در بهبودی کار می‌کنند. اگر تازه وارد بهبودی شده‌اید، ابتدا از گروه خانگی و یک راهنما شروع کنید. این دفتر به نوشتن و گفت‌وگوی شما کمک می‌کند؛ درمان یا پشتیبانی اضطراری نیست."),
+      answer: t("Built for members working Step 4 and Step 10 with a sponsor or someone experienced in recovery. If you are new to recovery, start with your home group and a sponsor first. This journal supports your writing and conversations; it is not treatment or emergency support.", "برای اعضایی ساخته شده که قدم‌های ۴ و ۱۰ را با راهنما یا فردی باتجربه در بهبودی کار می‌کنند. اگر تازه وارد بهبودی شده‌اید، ابتدا از گروه خانگی و یک راهنما شروع کنید. این دفتر به نوشتن و گفت‌وگوی شما کمک می‌کند؛ درمان یا پشتیبانی اضطراری نیست."),
     },
     {
-      question: t("What can I try in the free demo?", "در نسخه آزمایشی رایگان چه چیزهایی را می‌توانم امتحان کنم؟"),
+      question: t("What can I try in the free demo?", "در نسخه نمایشی رایگان چه چیزهایی را می‌توانم امتحان کنم؟"),
       answer: t(
         "Explore Step 10, Step 4, sample charts, and the learning tools without an account. Demo entries are temporary. Open Serenity to try a sample conversation.",
-        "بدون حساب، گام ۱۰، گام ۴، نمودارهای نمونه و ابزارهای یادگیری را بررسی کنید. نوشته‌های آزمایشی موقت هستند. برای امتحان یک گفت‌وگوی نمونه، Serenity را باز کنید."
+        "بدون حساب، قدم ۱۰، قدم ۴، نمودارهای نمونه و ابزارهای یادگیری را بررسی کنید. نوشته‌های نسخه نمایشی موقت هستند. برای امتحان یک گفت‌وگوی نمونه، Serenity را باز کنید."
       ),
     },
     {
@@ -78,7 +78,7 @@ export function HomePage() {
       ),
     },
     {
-      question: t("How do the Step 10 questions work?", "پرسش‌های گام دهم چگونه کار می‌کنند؟"),
+      question: t("How do the Step 10 questions work?", "پرسش‌های قدم دهم چگونه کار می‌کنند؟"),
       answer: t(
         "The 39 questions explore 24 recovery principles through everyday behavior. Each question shows its principle and has its own Practiced, Needs attention, or Didn’t come up today answer, including follow-ups. Charts, sharing, and PDF exports include these separate answers.",
         "۳۹ پرسش، ۲۴ اصل بهبودی را در رفتار روزمره بررسی می‌کنند. هر پرسش اصل مربوط به خود و پاسخ جداگانه «تمرین کردم»، «نیازمند توجه» یا «امروز پیش نیامد» دارد، از جمله پرسش‌های تکمیلی. نمودارها، گزارش‌های اشتراک‌گذاری‌شده و خروجی PDF این پاسخ‌های جداگانه را نشان می‌دهند."
@@ -93,7 +93,7 @@ export function HomePage() {
     },
     {
       question: t("What happens after the free month?", "بعد از ماه رایگان چه می‌شود؟"),
-      answer: t("You can still read and export your saved Step 10 entries. Upgrade the same account anytime to keep saving entries and use Step 4 and Serenity.", "همچنان می‌توانید نوشته‌های ذخیره‌شده گام ۱۰ را بخوانید و از آن‌ها خروجی بگیرید. برای ادامه ذخیره نوشته‌ها و استفاده از گام ۴ و Serenity، هر زمان خواستید همین حساب را ارتقا دهید."),
+      answer: t("You can still read and export your saved Step 10 entries. Upgrade the same account anytime to keep saving entries and use Step 4 and Serenity.", "همچنان می‌توانید نوشته‌های ذخیره‌شده قدم ۱۰ را بخوانید و از آن‌ها خروجی بگیرید. برای ادامه ذخیره نوشته‌ها و استفاده از قدم ۴ و Serenity، هر زمان خواستید همین حساب را ارتقا دهید."),
     },
     {
       question: t("Can I cancel at any time?", "آیا هر زمان می‌توانم لغو کنم؟"),
@@ -123,7 +123,7 @@ export function HomePage() {
             {t("A private journal for ", "دفتر خصوصی برای ")}
             <em>{heroSteps}.</em>
           </h1>
-          <p>{t("Work through Step 4 at your own pace. Check in each day with Step 10 and see your patterns in charts. Members can ask Serenity, the optional AI guide, for a reflection prompt.", "گام ۴ را با سرعت خودتان پیش ببرید. با گام ۱۰ روزانه وضعیت خود را مرور کنید و الگوهایتان را در نمودارها ببینید. اعضا می‌توانند از سرنیتی، راهنمای اختیاری هوش مصنوعی، برای تأمل کمک بگیرند.")}</p>
+          <p>{t("Work through Step 4 at your own pace. Check in each day with Step 10 and see your patterns in charts. Members can ask Serenity, the optional AI guide, for a reflection prompt.", "قدم ۴ را با سرعت خودتان پیش ببرید. با قدم ۱۰ روزانه وضعیت خود را مرور کنید و الگوهایتان را در نمودارها ببینید. اعضا می‌توانند از سرنیتی، راهنمای اختیاری هوش مصنوعی، برای تأمل کمک بگیرند.")}</p>
           <div className="ri-hero-actions">
             <a href={signupHref} className="button button-primary button-large">
               {signedIn
@@ -177,7 +177,7 @@ export function HomePage() {
               {previewMode === "step10" ? (
                 <>
                   <div className="sample-question">
-                    <span>{t("Sample","نمونه")} · {t("Step 10","گام ۱۰")}</span>
+                    <span>{t("Sample","نمونه")} · {t("Step 10","قدم ۱۰")}</span>
                     <h3>{questionWithPrinciple("honesty", language)}</h3>
                     <div role="group" aria-label={t("Daily inventory", "ترازنامه روزانه")}>
                       {[
@@ -215,7 +215,7 @@ export function HomePage() {
             </div>
 
             <a href={`/demo?step=${previewMode === "step10" ? "10" : "4"}&lang=${language}`} className="ri-preview-link">
-              {t("Open this demo", "باز کردن این نسخه آزمایشی")}
+              {t("Open this demo", "باز کردن این نسخه نمایشی")}
               <ArrowRight className={arrowClass} size={16} />
             </a>
           </div>
@@ -250,12 +250,12 @@ export function HomePage() {
                 {Array.from({ length: 28 }).map((_, index) => <i key={index} className={index < 19 ? "is-filled" : ""} />)}
               </div>
             </div>
-            <h3>{t("Step 10 Daily Inventory", "ترازنامه روزانه گام دهم")}</h3>
+            <h3>{t("Step 10 Daily Inventory", "ترازنامه روزانه قدم دهم")}</h3>
             <p>{t("Reflect on 39 daily questions across 24 principles, answer follow-ups separately, and choose your next helpful action.", "به ۳۹ پرسش روزانه درباره ۲۴ اصل فکر کنید، پرسش‌های تکمیلی را جداگانه پاسخ دهید و اقدام مفید بعدی را انتخاب کنید.")}</p>
             <ul>
               <li><Check size={16} />{t("Daily questions, gratitude, and notes", "پرسش‌های روزانه، قدردانی و یادداشت‌ها")}</li>
               <li><Check size={16} />{t("A calendar that continues every year", "تقویمی که هر سال ادامه دارد")}</li>
-              <li><Check size={16} />{t("Private analytics across your Step 10 history", "تحلیل خصوصی در سراسر سابقه گام ۱۰ شما")}</li>
+              <li><Check size={16} />{t("Private analytics across your Step 10 history", "تحلیل خصوصی در سراسر سابقه قدم ۱۰ شما")}</li>
             </ul>
             <div className="ri-practice-links">
               <a href={`/demo?step=10&mode=quick&lang=${language}`}>{reflectionText(language, "quick")}<ArrowRight className={arrowClass} size={17} aria-hidden="true" /></a>
@@ -269,12 +269,12 @@ export function HomePage() {
               <i /><i /><i />
               <span><NotebookPen size={25} /></span>
             </div>
-            <h3>{t("Our workbook for Step 4 reflection", "دفتر ما برای تأمل در گام چهارم")}</h3>
-            <p>{t("Build a detailed workbook over time. Return to edit it, mark the writing complete, or begin a separate workbook when useful. Review the work with your sponsor.", "دفتر کار را به‌مرور بنویسید. برای ویرایش بازگردید، نوشتن را تکمیل‌شده علامت بزنید یا در صورت نیاز دفتر جداگانه‌ای آغاز کنید. نوشته‌ها را با حامی خود مرور کنید.")}</p>
+            <h3>{t("Our workbook for Step 4 reflection", "دفتر ما برای تأمل در قدم چهارم")}</h3>
+            <p>{t("Build a detailed workbook over time. Return to edit it, mark the writing complete, or begin a separate workbook when useful. Review the work with your sponsor.", "دفتر کار را به‌مرور بنویسید. برای ویرایش بازگردید، نوشتن را تکمیل‌شده علامت بزنید یا در صورت نیاز دفتر جداگانه‌ای آغاز کنید. نوشته‌ها را با راهنمای خود مرور کنید.")}</p>
             <ul>
               <li><Check size={16} />{t("Six detailed, editable sections—not a daily entry", "شش بخش کامل و قابل ویرایش؛ نه یک نوشته روزانه")}</li>
-              <li><Check size={16} />{t("Multiple reusable Step 4 workbooks", "چندین دفتر قابل استفاده گام چهارم")}</li>
-              <li><Check size={16} />{t("A sponsor-ready private summary", "خلاصه خصوصی آماده برای حامی")}</li>
+              <li><Check size={16} />{t("Multiple reusable Step 4 workbooks", "چندین دفتر قابل استفاده قدم چهارم")}</li>
+              <li><Check size={16} />{t("A sponsor-ready private summary", "خلاصه خصوصی آماده برای راهنما")}</li>
             </ul>
             <p className="ri-step4-access">{reflectionText(language, "saveStep4")}</p>
             <a href={`/demo?step=4&lang=${language}`}>{reflectionText(language, "freeStep4")}<ArrowRight className={arrowClass} size={17} aria-hidden="true" /></a>
@@ -299,7 +299,7 @@ export function HomePage() {
           <div className="ri-privacy-points">
             <span><Check size={16} />{t("Anonymous username and password, plus a recovery code", "نام کاربری و رمز عبور ناشناس، همراه با کد بازیابی")}</span>
             <span><Check size={16} />{t("Add email later without losing progress", "افزودن ایمیل در آینده بدون از دست دادن پیشرفت")}</span>
-            <span><Check size={16} />{t("Keep it private, or prepare a summary for your sponsor.", "آن را خصوصی نگه دارید یا خلاصه‌ای برای حامی خود آماده کنید.")}</span>
+            <span><Check size={16} />{t("Keep it private, or prepare a summary for your sponsor.", "آن را خصوصی نگه دارید یا خلاصه‌ای برای راهنمای خود آماده کنید.")}</span>
           </div>
         </div>
         <FullPageLink href="/privacy" className="ri-privacy-card">

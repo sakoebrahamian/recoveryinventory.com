@@ -74,7 +74,7 @@ function demoEntries(t: (english: string, farsi: string) => string): Step4Entry[
       subject: t("A family conversation", "یک گفت‌وگوی خانوادگی"),
       event: t("The subject changed before I finished speaking, and I felt dismissed.", "پیش از تمام شدن حرفم موضوع عوض شد و احساس کردم نادیده گرفته شدم."),
       effect: t("I kept replaying the conversation and held back the next time we spoke.", "مدام آن گفت‌وگو را در ذهنم مرور می‌کردم و دفعه بعد که صحبت کردیم، حرفم را نگفتم."),
-      feelings: t("Hurt, anger, and embarrassment.", "رنج، خشم و شرمندگی."),
+      feelings: t("Hurt, anger, and embarrassment.", "دلشکستگی، خشم و شرمندگی."),
       myPart: t("I assumed the other person’s intention and withdrew instead of speaking clearly.", "قصد طرف مقابل را فرض کردم و به جای صحبت روشن، کنار کشیدم."),
       defects: t("Resentment and fear.", "رنجش و ترس."),
       shortcomings: t("Rumination, withdrawal, and expecting the other person to read my mind.", "نشخوار فکری، کناره‌گیری و انتظار برای اینکه دیگری ذهنم را بخواند."),
@@ -85,7 +85,7 @@ function demoEntries(t: (english: string, farsi: string) => string): Step4Entry[
       id: "sample-2",
       type: "pattern",
       subject: t("Avoiding difficult conversations", "دوری از گفت‌وگوهای دشوار"),
-      event: t("I delay speaking until frustration has already built up.", "صحبت را آن‌قدر به تأخیر می‌اندازم تا ناامیدی جمع شود."),
+      event: t("I delay speaking until frustration has already built up.", "صحبت را آن‌قدر به تأخیر می‌اندازم که کلافگی در من انباشته می‌شود."),
       effect: t("Confusion, distance, and preventable resentment.", "سردرگمی، فاصله و رنجش قابل پیشگیری."),
       feelings: t("Fear and anxiety.", "ترس و اضطراب."),
       myPart: t("I choose temporary comfort instead of timely honesty.", "راحتی موقت را به جای صداقت به‌موقع انتخاب می‌کنم."),
@@ -101,7 +101,7 @@ function initialWorkbook(initialData: Step4InventoryProps["initialData"], demo: 
   const startedDate = initialData?.startedDate ?? initialData?.date ?? todayIso();
   return {
     version: 2,
-    title: initialData?.title ?? (demo ? t("My Step 4 working inventory", "ترازنامه کاری گام چهارم من") : t("My Step 4 inventory", "ترازنامه گام چهارم من")),
+    title: initialData?.title ?? (demo ? t("My Step 4 working inventory", "ترازنامه کاری قدم چهارم من") : t("My Step 4 inventory", "ترازنامه قدم چهارم من")),
     status: initialData?.status === "complete" ? "complete" : "in_progress",
     startedDate,
     entries: initialData?.entries?.map(normalizeEntry) ?? (demo ? demoEntries(t) : []),
@@ -176,7 +176,7 @@ export function Step4Inventory({ demo = false, initialData, onSave, onExport, on
       nextAction: t("How will I practice these principles in specific actions?", "چگونه این اصول را در رفتارهای مشخص تمرین خواهم کرد؟"),
     };
     if (type === "strength") return {
-      subject: t("Strength, asset, or positive quality", "توانایی، دارایی یا ویژگی مثبت"),
+      subject: t("Strength, asset, or positive quality", "نقطه قوت، توانایی یا ویژگی مثبت"),
       event: t("Where have I seen this quality in action?", "کجا این ویژگی را در عمل دیده‌ام؟"),
       effect: t("How has it supported recovery, relationships, or well-being?", "چگونه از بهبودی، روابط یا سلامت حمایت کرده است؟"),
       feelings: t("What do I feel when I recognize this strength?", "وقتی این توانایی را می‌بینم چه احساسی دارم؟"),
@@ -187,7 +187,7 @@ export function Step4Inventory({ demo = false, initialData, onSave, onExport, on
       nextAction: t("How can I practice this strength again?", "چگونه می‌توانم دوباره این توانایی را تمرین کنم؟"),
     };
     return {
-      subject: t("Give this reflection a short title", "برای این تأمل عنوان کوتاهی بنویسم"),
+      subject: t("Give this reflection a short title", "برای این تأمل عنوان کوتاهی بنویسید"),
       feelings: shared.feelings,
       event: t("What happened, in my own words?", "به زبان خودم، چه اتفاقی افتاد؟"),
       effect: t("How has this experience stayed with me?", "این تجربه چه اثری در من به جا گذاشته است؟"),
@@ -248,7 +248,7 @@ export function Step4Inventory({ demo = false, initialData, onSave, onExport, on
   }
 
   function summaryText() {
-    const lines = [t("Our workbook for Step 4 reflection", "دفتر ما برای تأمل در گام چهارم"), data.title, `${t("Started", "آغاز")}: ${formatDisplayDate(data.startedDate, language)}`, `${t("Status", "وضعیت")}: ${data.status === "complete" ? t("Writing complete", "نوشتن تکمیل شد") : t("In progress", "در حال انجام")}`, ""];
+    const lines = [t("Our workbook for Step 4 reflection", "دفتر ما برای تأمل در قدم چهارم"), data.title, `${t("Started", "آغاز")}: ${formatDisplayDate(data.startedDate, language)}`, `${t("Status", "وضعیت")}: ${data.status === "complete" ? t("Writing complete", "نوشتن تکمیل شد") : t("In progress", "در حال انجام")}`, ""];
     if (data.intention) lines.push(`${t("Purpose for this inventory", "هدف این ترازنامه")}: ${data.intention}`, "");
     for (const type of step4Types) {
       const matching = data.entries.filter((entry) => entry.type === type.id);
@@ -262,7 +262,7 @@ export function Step4Inventory({ demo = false, initialData, onSave, onExport, on
       });
       lines.push("");
     }
-    const reviewFields: Array<[string, string]> = [[t("Patterns I can now see", "الگوهایی که اکنون می‌بینم"), data.patternsSummary], [t("Strengths and assets I want to keep building", "توانایی‌ها و دارایی‌هایی که می‌خواهم تقویت کنم"), data.strengthsSummary], [t("Principles I will practice", "اصولی که تمرین خواهم کرد"), data.principlesPlan], [t("Support and guidance I need", "حمایت و راهنمایی مورد نیاز"), data.supportPlan], [t("Additional private notes", "یادداشت‌های خصوصی بیشتر"), data.notes]];
+    const reviewFields: Array<[string, string]> = [[t("Patterns I can now see", "الگوهایی که اکنون می‌بینم"), data.patternsSummary], [t("Strengths and assets I want to keep building", "نقاط قوت و توانایی‌هایی که می‌خواهم تقویت کنم"), data.strengthsSummary], [t("Principles I will practice", "اصولی که تمرین خواهم کرد"), data.principlesPlan], [t("Support and guidance I need", "حمایت و راهنمایی مورد نیاز"), data.supportPlan], [t("Additional private notes", "یادداشت‌های خصوصی بیشتر"), data.notes]];
     reviewFields.forEach(([label, value]) => { if (value) lines.push(`${label}: ${value}`); });
     lines.push("", step4WorkbookGuidance(t), originalFrameworkGuidance(t));
     return lines.join("\n");
@@ -285,7 +285,7 @@ export function Step4Inventory({ demo = false, initialData, onSave, onExport, on
 
   async function saveInventory() {
     if (!onSave) {
-      setMessage(t("Demo complete. Join to save this inventory privately.", "نسخه آزمایشی کامل شد. برای ذخیره خصوصی عضو شوید."));
+      setMessage(t("Demo complete. Join to save this inventory privately.", "نسخه نمایشی کامل شد. برای ذخیره خصوصی عضو شوید."));
       return;
     }
     setSaving(true);
@@ -294,7 +294,7 @@ export function Step4Inventory({ demo = false, initialData, onSave, onExport, on
       await onSave(data);
       setDirty(false);
       onDirtyChange?.(false);
-      setMessage(t("Step 4 inventory saved privately.", "ترازنامه گام چهارم به‌صورت خصوصی ذخیره شد."));
+      setMessage(t("Step 4 inventory saved privately.", "ترازنامه قدم چهارم به‌صورت خصوصی ذخیره شد."));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : t("Could not save. Please try again.", "ذخیره انجام نشد. دوباره تلاش کنید."));
     } finally {
@@ -308,7 +308,7 @@ export function Step4Inventory({ demo = false, initialData, onSave, onExport, on
     <div className="inventory-layout step4-workbook-editor" data-inventory="step4">
       <section className="inventory-main">
         <header className="inventory-header step4-workbook-header">
-          <div className="inventory-title-block"><span className="step-badge">4</span><div><h2>{t("Workbook for Step 4 reflection", "دفتر تأمل در گام چهارم")}</h2><p>{t("Work at your own pace. Save, return, revise, and ask for trusted guidance when needed.", "با سرعت خود پیش بروید. ذخیره کنید، بازگردید، ویرایش کنید و در صورت نیاز راهنمایی قابل اعتماد بخواهید.")}</p></div></div>
+          <div className="inventory-title-block"><span className="step-badge">4</span><div><h2>{t("Workbook for Step 4 reflection", "دفتر تأمل در قدم چهارم")}</h2><p>{t("Work at your own pace. Save, return, revise, and ask for trusted guidance when needed.", "با سرعت خود پیش بروید. ذخیره کنید، بازگردید، ویرایش کنید و در صورت نیاز راهنمایی قابل اعتماد بخواهید.")}</p></div></div>
           <label className="step4-status-select"><span>{t("Workbook status", "وضعیت دفتر کار")}</span><select value={data.status} onChange={(event) => updateData("status", event.target.value as Step4Data["status"])}><option value="in_progress">{t("In progress", "در حال انجام")}</option><option value="complete">{t("Writing complete", "نوشتن تکمیل شد")}</option></select></label>
         </header>
 
@@ -336,14 +336,14 @@ export function Step4Inventory({ demo = false, initialData, onSave, onExport, on
 
           <section className="step4-review-section">
             <div className="step4-review-heading"><span>{t("Bring the inventory together", "جمع‌بندی ترازنامه")}</span><h3>{t("Patterns, assets, and recovery direction", "الگوها، توانایی‌ها و مسیر بهبودی")}</h3><p>{t("Complete this review as themes become clearer. You can return and revise it at any time.", "با روشن‌تر شدن موضوع‌ها این مرور را تکمیل کنید. هر زمان می‌توانید بازگردید و آن را ویرایش کنید.")}</p></div>
-            <div className="prompt-grid">{([["patternsSummary", t("What repeating patterns or character defects can I now see?", "اکنون چه الگوهای تکراری یا نقص‌های شخصیتی را می‌بینم؟")], ["strengthsSummary", t("What strengths, assets, and healthy choices do I want to keep building?", "چه توانایی‌ها، دارایی‌ها و انتخاب‌های سالمی را می‌خواهم تقویت کنم؟")], ["principlesPlan", t("Which principles will I practice, and what will that look like?", "کدام اصول را تمرین خواهم کرد و این کار چگونه خواهد بود؟")], ["supportPlan", t("What support, sponsor guidance, or professional help may be useful?", "چه حمایت، راهنمایی حامی یا کمک حرفه‌ای می‌تواند مفید باشد؟")], ["notes", t("Additional private notes", "یادداشت‌های خصوصی بیشتر")]] as const).map(([key, label]) => <label className="form-field full" key={key} htmlFor={`step4-review-${key}`}><span>{label}</span><textarea id={`step4-review-${key}`} className="form-textarea" value={data[key]} onChange={(event) => updateData(key, event.target.value)} /></label>)}</div>
+            <div className="prompt-grid">{([["patternsSummary", t("What repeating patterns or character defects can I now see?", "اکنون چه الگوهای تکراری یا نقص‌های شخصیتی را می‌بینم؟")], ["strengthsSummary", t("What strengths, assets, and healthy choices do I want to keep building?", "چه نقاط قوت، توانایی‌ها و انتخاب‌های سالمی را می‌خواهم تقویت کنم؟")], ["principlesPlan", t("Which principles will I practice, and what will that look like?", "کدام اصول را تمرین خواهم کرد و این کار چگونه خواهد بود؟")], ["supportPlan", t("What support, sponsor guidance, or professional help may be useful?", "چه حمایتی، کمک راهنما یا کمک حرفه‌ای می‌تواند مفید باشد؟")], ["notes", t("Additional private notes", "یادداشت‌های خصوصی بیشتر")]] as const).map(([key, label]) => <label className="form-field full" key={key} htmlFor={`step4-review-${key}`}><span>{label}</span><textarea id={`step4-review-${key}`} className="form-textarea" value={data[key]} onChange={(event) => updateData(key, event.target.value)} /></label>)}</div>
           </section>
         </div>
       </section>
 
       <aside className="inventory-sidebar">
         <section className="inventory-sidebar-card"><h3>{t("Workbook overview", "نمای کلی دفتر کار")}</h3><p>{t("Started", "آغاز")}: {formatDisplayDate(data.startedDate, language)}</p><div className="summary-stats"><div className="summary-stat"><strong>{data.entries.length}</strong><span>{t("Total entries", "کل موارد")}</span></div><div className="summary-stat"><strong>{sectionCount}</strong><span>{t("Sections used", "بخش‌های استفاده‌شده")}</span></div></div><span className={`step4-workbook-status is-${data.status}`}>{data.status === "complete" ? t("Writing marked complete", "نوشتن تکمیل‌شده") : t("Work in progress", "در حال انجام")}</span></section>
-        <section className="inventory-sidebar-card"><h3>{t("Keep or share", "ذخیره یا اشتراک")}</h3><p>{t("Save before opening another workbook or leaving this page. Share only when you feel ready.", "پیش از باز کردن دفتر دیگر یا ترک صفحه ذخیره کنید. فقط زمانی که آماده هستید به اشتراک بگذارید.")}</p><div className="sidebar-actions">{!demo && <button className="button button-primary" type="button" onClick={saveInventory} disabled={saving}><Save size={17} />{saving ? t("Saving…", "در حال ذخیره…") : t("Save Step 4 inventory", "ذخیره ترازنامه گام چهارم")}</button>}<button className="button button-outline" type="button" onClick={shareInventory}><Share2 size={17} />{t("Share with sponsor", "اشتراک با حامی")}</button><button className="button button-outline" type="button" onClick={async () => { await navigator.clipboard.writeText(summaryText()); setMessage(t("Private summary copied.", "خلاصه خصوصی کپی شد.")); }}><Copy size={17} />{t("Copy private summary", "کپی خلاصه خصوصی")}</button><button className="button button-outline" type="button" onClick={() => onExport?.(data)} disabled={!onExport}><FileDown size={17} />{t("Print / Save PDF", "چاپ / ذخیره PDF")}</button></div>{dirty && <p className="step4-unsaved-note">{t("You have unsaved changes.", "تغییرات ذخیره‌نشده دارید.")}</p>}{message && <p className="toast-note" role="status"><Check size={14} /> {message}</p>}</section>
+        <section className="inventory-sidebar-card"><h3>{t("Keep or share", "ذخیره یا اشتراک")}</h3><p>{t("Save before opening another workbook or leaving this page. Share only when you feel ready.", "پیش از باز کردن دفتر دیگر یا ترک صفحه ذخیره کنید. فقط زمانی که آماده هستید به اشتراک بگذارید.")}</p><div className="sidebar-actions">{!demo && <button className="button button-primary" type="button" onClick={saveInventory} disabled={saving}><Save size={17} />{saving ? t("Saving…", "در حال ذخیره…") : t("Save Step 4 inventory", "ذخیره ترازنامه قدم چهارم")}</button>}<button className="button button-outline" type="button" onClick={shareInventory}><Share2 size={17} />{t("Share with sponsor", "اشتراک با راهنما")}</button><button className="button button-outline" type="button" onClick={async () => { await navigator.clipboard.writeText(summaryText()); setMessage(t("Private summary copied.", "خلاصه خصوصی کپی شد.")); }}><Copy size={17} />{t("Copy private summary", "کپی خلاصه خصوصی")}</button><button className="button button-outline" type="button" onClick={() => onExport?.(data)} disabled={!onExport}><FileDown size={17} />{t("Print / Save PDF", "چاپ / ذخیره PDF")}</button></div>{dirty && <p className="step4-unsaved-note">{t("You have unsaved changes.", "تغییرات ذخیره‌نشده دارید.")}</p>}{message && <p className="toast-note" role="status"><Check size={14} /> {message}</p>}</section>
       </aside>
     </div>
   );

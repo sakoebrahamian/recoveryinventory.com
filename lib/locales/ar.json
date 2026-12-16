@@ -2588,5 +2588,10 @@
   "Hide Step 4 preview": "إخفاء معاينة الخطوة الرابعة",
   "Hide paid plans": "إخفاء الخطط المدفوعة",
   "My workspace": "مساحتي",
-  "You’re signed in.": "أنت مسجّل الدخول."
+  "You’re signed in.": "أنت مسجّل الدخول.",
+  "Daily reminder": "تذكير يومي",
+  "On": "مفعّل",
+  "Save": "حفظ",
+  "Turn off": "إيقاف",
+  "The full report can include your written reflections. Open the share menu?": "قد يتضمن التقرير الكامل تأملاتك المكتوبة. هل تريد فتح قائمة المشاركة؟"
 }

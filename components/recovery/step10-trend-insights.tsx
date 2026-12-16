@@ -93,7 +93,7 @@ export function Step10TrendInsights({ analytics }: { analytics: Step10AnalyticsD
         <h3 id="trend-summary-title">{t("This period at a glance", "این بازه در یک نگاه")}</h3>
         {summary.length ? <ul>{summary.map((line) => <li key={line}>{line}</li>)}</ul> : <p className="trend-note">{t("Save inventories on more days to see how your answers change over this period.", "برای دیدن تغییر پاسخ‌هایتان در این بازه، در روزهای بیشتری ترازنامه ذخیره کنید.")}</p>}
         {sponsorQuestions.length > 0 && <>
-          <h4>{t("Questions to bring to your sponsor", "پرسش‌هایی برای گفت‌وگو با حامی")}</h4>
+          <h4>{t("Questions to bring to your sponsor", "پرسش‌هایی برای گفت‌وگو با راهنما")}</h4>
           <ul>{sponsorQuestions.map((line) => <li key={line}>{line}</li>)}</ul>
         </>}
         {latestHighlight && <div className="analytics-interpretation-quote"><strong>{t("Recent words about what went well", "نوشته اخیر درباره آنچه خوب پیش رفت")}</strong><time>{formatDisplayDate(latestHighlight.date, language)}</time><blockquote dir="auto">{latestHighlight.text}</blockquote></div>}

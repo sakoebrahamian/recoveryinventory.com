@@ -85,7 +85,7 @@ export const aboutCopy: Record<Language, AboutCopy> = expandLocalizedRecord({
     ],
     excerpt: "در دومین سال پاکی، کار کردن قدم‌ها با راهنمایم کمک کرد الگوهای رفتاری خودم را بشناسم. نوشتن در دفتر کمکم می‌کرد، اما دیدن الگوها در میان نوشته‌ها به تلاش بیشتری نیاز داشت.",
     storyLink: "بخوانید چرا Recovery Inventory را ساختم",
-    demoLabel: "مشاهده نسخه آزمایشی رایگان",
+    demoLabel: "مشاهده نسخه نمایشی رایگان",
     contactHeading: "درباره Recovery Inventory پرسشی دارید؟",
     contactText: "پرسش‌های مربوط به دفتر و ابزارها را به ایمیل پشتیبانی وب‌سایت بفرستید.",
     contactLabel: "ارسال ایمیل به Recovery Inventory",

@@ -71,7 +71,7 @@ const instructions = [
 const personalReflectionRedirect = {
   en: "For what a passage says or means, check your own copy and talk it through with your sponsor. I can help you reflect on what came up for you. What part of your own experience would you like to explore?",
   es: "Para saber qué dice o qué significa un pasaje, consulta tu ejemplar y coméntalo con tu padrino o madrina. Puedo ayudarte a reflexionar sobre lo que te hizo sentir o pensar. ¿Qué parte de tu experiencia te gustaría explorar?",
-  fa: "برای فهمیدن متن یا معنای یک بخش، به نسخهٔ خودتان رجوع کنید و درباره‌اش با حامی‌تان صحبت کنید. می‌توانم کمک کنم دربارهٔ فکرها یا احساس‌هایی که برایتان پیش آمد تأمل کنید. دوست دارید کدام بخش از تجربهٔ خودتان را بررسی کنید؟",
+  fa: "برای فهمیدن متن یا معنای یک بخش، به نسخهٔ خودتان رجوع کنید و درباره‌اش با راهنمایتان صحبت کنید. می‌توانم کمک کنم دربارهٔ فکرها یا احساس‌هایی که برایتان پیش آمد تأمل کنید. دوست دارید کدام بخش از تجربهٔ خودتان را بررسی کنید؟",
   fr: "Pour savoir ce que dit ou signifie un passage, consultez votre exemplaire et parlez-en avec votre parrain ou votre marraine. Je peux vous aider à réfléchir à ce que cela a éveillé chez vous. Quelle partie de votre propre expérience aimeriez-vous explorer ?",
   "pt-BR": "Para saber o que diz ou significa um trecho, consulte seu exemplar e converse com seu padrinho ou sua madrinha. Posso ajudar você a refletir sobre o que isso despertou em você. Que parte da sua experiência você gostaria de explorar?",
   ar: "لمعرفة ما يقوله مقطع أو ما يعنيه، راجع نسختك وتحدث عنه مع مرشدك في التعافي. يمكنني مساعدتك في التأمل فيما أثاره لديك من أفكار أو مشاعر. ما الجانب من تجربتك الشخصية الذي تود استكشافه؟",
