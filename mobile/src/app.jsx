@@ -37,7 +37,7 @@ function Screen(){
     return <main className="auth-shell"><section className="dashboard-card form-stack">
       <h1>{t('Interactive preview','پیش‌نمایش تعاملی')}</h1>
       <p>This sample runs offline. Open the installed app to use your account.</p>
-      <a href="/demo" className="button button-primary">{t('Explore the free demo','مشاهده نسخه آزمایشی رایگان')}</a>
+      <a href="/demo" className="button button-primary">{t('Explore the free demo','مشاهده نسخه نمایشی رایگان')}</a>
     </section></main>
   }
   switch(path){
