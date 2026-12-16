@@ -29,7 +29,7 @@ export function Step10WrittenInsights({ analytics, print = false }: { analytics:
   return (
     <section className={`analytics-written${print ? " analytics-written-print inventory-print-analytics-block" : ""}`}>
       <h3>{t("What you wrote over time", "آنچه در طول زمان نوشته‌اید")}</h3>
-      <p>{t("Counts cover saved Step 10 entries in the selected period. The dated words below are the two most recent excerpts for each field, not a full transcript. They stay in the language you wrote them.", "شمارش‌ها نوشته‌های ذخیره‌شده گام ۱۰ در بازه انتخاب‌شده را در بر می‌گیرند. متن‌های تاریخ‌دار زیر دو نمونه اخیر از هر بخش هستند، نه رونویسی کامل. زبان نوشته‌های شما حفظ می‌شود.")}</p>
+      <p>{t("Counts cover saved Step 10 entries in the selected period. The dated words below are the two most recent excerpts for each field, not a full transcript. They stay in the language you wrote them.", "شمارش‌ها نوشته‌های ذخیره‌شده قدم ۱۰ در بازه انتخاب‌شده را در بر می‌گیرند. متن‌های تاریخ‌دار زیر دو نمونه اخیر از هر بخش هستند، نه رونویسی کامل. زبان نوشته‌های شما حفظ می‌شود.")}</p>
       {!hasWriting && <p>{t("No written reflections have been saved yet. Add details to an inventory, save it, and return here.", "هنوز بازتاب نوشته‌شده‌ای ذخیره نشده است. جزئیات را به ترازنامه اضافه و ذخیره کنید و سپس به اینجا برگردید.")}</p>}
       <div className="analytics-written-reflections">
         {written.reflections.map((item) => (
@@ -42,7 +42,7 @@ export function Step10WrittenInsights({ analytics, print = false }: { analytics:
         ))}
       </div>
       <h3>{t("Principles to discuss and practice", "اصولی برای گفت‌وگو و تمرین")}</h3>
-      <p>{t("The suggestions follow the principles you marked Needs attention. They are starting points to discuss with a sponsor, not interpretations of your words.", "این پیشنهادها بر اساس اصولی هستند که «نیازمند توجه» انتخاب کرده‌اید. آن‌ها نقطه شروع گفت‌وگو با حامی‌اند، نه تفسیر نوشته‌های شما.")}</p>
+      <p>{t("The suggestions follow the principles you marked Needs attention. They are starting points to discuss with a sponsor, not interpretations of your words.", "این پیشنهادها بر اساس اصولی هستند که «نیازمند توجه» انتخاب کرده‌اید. آن‌ها نقطه شروع گفت‌وگو با راهنما هستند، نه تفسیر نوشته‌های شما.")}</p>
       {focus.length ? <div className="analytics-written-principles">{focus.map((item) => {
         const practice = practiceForPrinciple(item.id, language);
         const notes = written.principles.find((entry) => entry.id === item.id);

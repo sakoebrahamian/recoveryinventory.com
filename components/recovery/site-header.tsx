@@ -45,7 +45,7 @@ export function SiteHeader({
       <div className="site-header-inner">
         <BrandMark />
         <nav className="desktop-nav" aria-label={t("Primary navigation", "ناوبری اصلی")}>
-          <a href="/demo">{t("Demo", "نسخه آزمایشی")}</a>
+          <a href="/demo">{t("Demo", "نسخه نمایشی")}</a>
           <a href={learnHref}>{t("Learn", "یادگیری")}</a>
           <a href={"/pricing?lang=" + language}>{t("Pricing", "قیمت‌ها")}</a>
           <a href={localizedPath(language, "/about")}>{t("About", "درباره ما")}</a>
@@ -58,7 +58,7 @@ export function SiteHeader({
             <summary aria-label={t("Menu","منو")}><Menu size={20} /></summary>
             <div>
         <nav className="compact-nav" aria-label={t("Primary navigation", "ناوبری اصلی")}>
-          <a href="/demo">{t("Demo", "نسخه آزمایشی")}</a>
+          <a href="/demo">{t("Demo", "نسخه نمایشی")}</a>
           <a href={learnHref}>{t("Learn", "یادگیری")}</a>
           <a href={"/pricing?lang=" + language}>{t("Pricing", "قیمت‌ها")}</a>
           <a href={localizedPath(language, "/about")}>{t("About", "درباره ما")}</a>

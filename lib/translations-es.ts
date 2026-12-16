@@ -1706,4 +1706,9 @@ export const spanishTranslations: Record<string, string> = {
   "Home": "Inicio",
   "My workspace": "Mi espacio",
   "You’re signed in.": "Has iniciado sesión.",
+  "Daily reminder": "Recordatorio diario",
+  "On": "Activado",
+  "Save": "Guardar",
+  "Turn off": "Desactivar",
+  "The full report can include your written reflections. Open the share menu?": "El informe completo puede incluir tus reflexiones escritas. ¿Abrir el menú para compartir?",
 };

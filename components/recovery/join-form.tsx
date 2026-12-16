@@ -196,8 +196,8 @@ export function JoinForm() {
   function activationControls(disabled = false) {
     return (
       <>
-        <button className="button button-primary button-full" type="button" disabled={disabled || busy} onClick={() => window.location.assign(journalQuery ? "/app?"+journalQuery : "/app")}>{t("Open my free Step 10 journal", "باز کردن دفتر رایگان گام ۱۰ من")}</button>
-        <p className="fine-print">{t("No card needed. Save up to 30 daily Step 10 entries in your first 30 days, then keep read and export access. Subscribe whenever you choose.", "نیازی به کارت نیست. در ۳۰ روز اول تا ۳۰ ترازنامه روزانه گام ۱۰ ذخیره کنید و پس از آن دسترسی خواندن و خروجی گرفتن را نگه دارید. هر زمان خواستید اشتراک بگیرید.")}</p>
+        <button className="button button-primary button-full" type="button" disabled={disabled || busy} onClick={() => window.location.assign(journalQuery ? "/app?"+journalQuery : "/app")}>{t("Open my free Step 10 journal", "باز کردن دفتر رایگان قدم ۱۰ من")}</button>
+        <p className="fine-print">{t("No card needed. Save up to 30 daily Step 10 entries in your first 30 days, then keep read and export access. Subscribe whenever you choose.", "نیازی به کارت نیست. در ۳۰ روز اول تا ۳۰ ترازنامه روزانه قدم ۱۰ ذخیره کنید و پس از آن دسترسی خواندن و خروجی گرفتن را نگه دارید. هر زمان خواستید اشتراک بگیرید.")}</p>
         <details className="join-optional-subscription" open={subscribe} onToggle={event=>setSubscribe(event.currentTarget.open)}><DisclosureSummary>{t("Or choose a paid subscription", "یا اشتراک پولی انتخاب کنید")}</DisclosureSummary>
         <SubscriptionPlanPicker value={billingPlan} onChange={(plan) => { setBillingPlan(plan); setRenewalConsent(null); }} disabled={busy} />
         <div className="promotion-code-field join-promotion-code">

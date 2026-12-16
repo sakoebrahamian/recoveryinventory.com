@@ -54,7 +54,7 @@ export function step10RichReport(text: string, analytics: Step10AnalyticsData, b
     const state = chart.kinds.find((kind) => row.counts[kind]) ?? "unanswered";
     return `<tr><th style="text-align:start;padding:6px;border-bottom:1px solid #e5e9e6">${escapeHtml(row.name)}<small style="display:block;font-weight:normal;color:#62716b;margin-top:3px">${escapeHtml(row.principle)}</small></th><td style="padding:6px;border-bottom:1px solid #e5e9e6">${bar(row.counts, row.total)}</td><td style="padding:6px;border-bottom:1px solid #e5e9e6;text-align:end">${chart.daily ? `<span style="color:${state === "unanswered" ? "#62716b" : colors[state]};font-weight:bold">${escapeHtml(chart.labels[state])}</span>` : `${row.counts.practiced}/${row.answered} ${escapeHtml(chart.labels.practiced)} · ${row.counts.na} ${escapeHtml(chart.labels.na)}`}</td></tr>`;
   }).join("");
-  return `<div dir="${isRtlLanguage(language) ? "rtl" : "ltr"}" style="font-family:Arial,sans-serif;color:#173f3a"><h2>${escapeHtml(chart.title)}</h2><p>${escapeHtml(t("Analytics period", "بازه تحلیل"))}: ${escapeHtml(chart.period)}</p>${empty ? `<p>${escapeHtml(t("No saved Step 10 inventories in this period.", "هیچ ترازنامه ذخیره‌شده گام ۱۰ در این بازه وجود ندارد."))}</p>` : `${bar(chart.counts, chart.total)}<p>${legend}</p><table style="width:100%;border-collapse:collapse;font-size:13px"><tbody>${rows}</tbody></table>`}<hr><div style="white-space:pre-wrap;line-height:1.5">${escapeHtml(text).replace(/\n/g, "<br>")}</div></div>`;
+  return `<div dir="${isRtlLanguage(language) ? "rtl" : "ltr"}" style="font-family:Arial,sans-serif;color:#173f3a"><h2>${escapeHtml(chart.title)}</h2><p>${escapeHtml(t("Analytics period", "بازه تحلیل"))}: ${escapeHtml(chart.period)}</p>${empty ? `<p>${escapeHtml(t("No saved Step 10 inventories in this period.", "هیچ ترازنامه ذخیره‌شده قدم ۱۰ در این بازه وجود ندارد."))}</p>` : `${bar(chart.counts, chart.total)}<p>${legend}</p><table style="width:100%;border-collapse:collapse;font-size:13px"><tbody>${rows}</tbody></table>`}<hr><div style="white-space:pre-wrap;line-height:1.5">${escapeHtml(text).replace(/\n/g, "<br>")}</div></div>`;
 }
 
 /** A PNG chart accompanies the full text in native sharing apps that support file sharing. */
@@ -91,7 +91,7 @@ function step10ChartPng(analytics: Step10AnalyticsData, bounds: ReportBounds, la
   context.font = "20px Arial, sans-serif";
   context.fillText(`${t("Analytics period", "بازه تحلیل")}: ${chart.period}`, titleX, 90);
   if (!analytics.totalEntries) {
-    context.fillText(t("No saved Step 10 inventories in this period.", "هیچ ترازنامه ذخیره‌شده گام ۱۰ در این بازه وجود ندارد."), titleX, 150, 1110);
+    context.fillText(t("No saved Step 10 inventories in this period.", "هیچ ترازنامه ذخیره‌شده قدم ۱۰ در این بازه وجود ندارد."), titleX, 150, 1110);
   } else {
   const paintBar = (counts: Record<ChartKind, number>, total: number, x: number, y: number, width: number, height: number) => {
     context.fillStyle = colors.unanswered;
@@ -164,7 +164,7 @@ export async function copyStep10Report(text: string, analytics: Step10AnalyticsD
 
 export async function shareStep10Report(text: string, analytics: Step10AnalyticsData, bounds: ReportBounds, language: Language, t: Translate): Promise<"image" | "text" | "rich-copy" | "text-copy"> {
   if (navigator.share) {
-    const title = t("My Step 10 inventory and analytics", "ترازنامه و تحلیل گام دهم من");
+    const title = t("My Step 10 inventory and analytics", "ترازنامه و تحلیل قدم دهم من");
     if (navigator.canShare) {
       try {
         const chart = step10ChartPng(analytics, bounds, language, t);
