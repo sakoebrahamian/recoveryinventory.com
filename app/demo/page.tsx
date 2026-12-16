@@ -18,7 +18,7 @@ export default function DemoPage() {
         <h1>{t("Interactive preview","پیش‌نمایش تعاملی")}</h1>
       </section>
       <div className="demo-banner">
-        <div><ShieldCheck size={18} /><span>{t("Demo mode: your changes stay on this page and disappear when it closes.", "حالت آزمایشی: تغییرات فقط در همین صفحه می‌مانند و پس از بستن آن حذف می‌شوند.")}</span></div>
+        <div><ShieldCheck size={18} /><span>{t("Demo mode: your changes stay on this page and disappear when it closes.", "حالت نمایشی: تغییرات فقط در همین صفحه می‌مانند و پس از بستن آن حذف می‌شوند.")}</span></div>
         <FullPageLink className="text-link" href="/join">{t("Create an anonymous username or email account", "ایجاد حساب ناشناس با نام کاربری یا حساب ایمیلی")}<ArrowRight className={isRtlLanguage(language) ? "rotate-180" : ""} size={16} /></FullPageLink>
       </div>
       <DemoWorkspace />

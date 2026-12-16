@@ -17,11 +17,11 @@ export function PlanComparison() {
   const sample = t("Sample","نمونه");
   const included = <Check size={19} aria-label={t("Included", "شامل می‌شود")} />;
   const rows = [
-    [t("Step 10 Daily Inventory","ترازنامه روزانه گام ۱۰"), t("30 days","۳۰ روز"), t("Unlimited","نامحدود")],
-    [t("Step 4 Personal Inventory","ترازنامه شخصی گام ۴"), <a key="demo" href={"/demo?step=4&lang="+language}>{t("Demo","نسخه نمایشی")}</a>, t("Saved workbooks","دفترهای ذخیره‌شده")],
+    [t("Step 10 Daily Inventory","ترازنامه روزانه قدم ۱۰"), t("30 days","۳۰ روز"), t("Unlimited","نامحدود")],
+    [t("Step 4 Personal Inventory","ترازنامه شخصی قدم ۴"), <a key="demo" href={"/demo?step=4&lang="+language}>{t("Demo","نسخه نمایشی")}</a>, t("Saved workbooks","دفترهای ذخیره‌شده")],
     ...(["step67Label","step89Label","step11Label"] as const).map(key=>[reflectionText(language,key),sample,included]),
     [t("Serenity AI guide","راهنمای هوش مصنوعی سرنیتی"),sample,t("Live chat","گفت‌وگوی زنده")],
-    [t("Step 10 analytics","تحلیل گام ۱۰"),included,included],
+    [t("Step 10 analytics","تحلیل قدم ۱۰"),included,included],
     [t("Share and export","اشتراک و خروجی"),included,included],
   ];
   return <div className="plan-comparison">
@@ -48,7 +48,7 @@ export function Pricing({standalone = false}: {standalone?: boolean}) {
     <div className="plan-offer">
       <div className="ri-price-card">
         <h3>{t("One website subscription, two ways to pay","یک اشتراک وب‌سایت، دو روش پرداخت")}</h3>
-        <p>{t("Step 10 analytics","تحلیل گام ۱۰")} · {t("Serenity AI guide","راهنمای هوش مصنوعی سرنیتی")}</p>
+        <p>{t("Step 10 analytics","تحلیل قدم ۱۰")} · {t("Serenity AI guide","راهنمای هوش مصنوعی سرنیتی")}</p>
         <SubscriptionPlanPicker value={plan} onChange={setPlan} />
         <a className="button button-primary button-large button-full" href={signupHref}>
           {signedIn ? t("Open your workspace", "فضای کاری خود را باز کنید") : t("Start my free month","شروع ماه رایگان من")}

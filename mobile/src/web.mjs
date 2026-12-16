@@ -90,8 +90,8 @@ export const website = {
         change('<div className="account-panels">', '<div className="account-panels">\n              <NativePreferences/>')
         // A bottom tab bar with short labels and icons, like other phone apps.
         const tabs=[
-          ['"step10"','{t("Step 10 Daily Inventory", "ترازنامه روزانه گام دهم")}</span>','<CalendarCheck size={22} aria-hidden="true" /><span>{t("Step 10", "گام ۱۰")}</span>'],
-          ['"step4"','{t("Step 4 Personal Inventory", "ترازنامه شخصی گام چهارم")}</span>','<NotebookPen size={22} aria-hidden="true" /><span>{t("Step 4", "گام ۴")}</span>'],
+          ['"step10"','{t("Step 10 Daily Inventory", "ترازنامه روزانه قدم دهم")}</span>','<CalendarCheck size={22} aria-hidden="true" /><span>{t("Step 10", "قدم ۱۰")}</span>'],
+          ['"step4"','{t("Step 4 Personal Inventory", "ترازنامه شخصی قدم چهارم")}</span>','<NotebookPen size={22} aria-hidden="true" /><span>{t("Step 4", "قدم ۴")}</span>'],
           ['"journals"','{reflectionText(language, "moreJournals")}</span>','<BookHeart size={22} aria-hidden="true" /><span>{word("journals", language)}</span>'],
           ['"analytics"','<BarChart3 size={16} /><span>{t("Analytics", "تحلیل")}</span>','<BarChart3 size={22} aria-hidden="true" /><span>{t("Analytics", "تحلیل")}</span>'],
           ['"learning"','<BookOpenText size={16} /><span>{t("Learn", "یادگیری")}</span>','<BookOpenText size={22} aria-hidden="true" /><span>{t("Learn", "یادگیری")}</span>'],

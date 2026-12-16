@@ -182,7 +182,7 @@ export function ReflectionJournal({ kind, initialDate, onDirtyChange }: Props) {
                   <label htmlFor={id}>{text(field)}</label>
                   {field === "willingness" && <small>{t("Willingness", "تمایل")}</small>}
                   {field === "humility" && <small>{t("Humility", "فروتنی")}</small>}
-                  {field === "responsibility" && <small>{t("Making things right", "جبران خسارت")}</small>}
+                  {field === "responsibility" && <small>{t("Making things right", "جبران")}</small>}
                   {field === "intention" && <small>{t("Faith", "ایمان")} · {t("Mindfulness", "ذهن‌آگاهی")}</small>}
                   {field === "practice" ? (
                     <select id={id} className="form-input" value={value} onChange={(event) => setField(field, event.target.value)}>

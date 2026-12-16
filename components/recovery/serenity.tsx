@@ -71,10 +71,10 @@ function SerenityWidget({ journal, notice }: { journal: JournalScope | null; not
   const panelId = React.useId();
   const step = journal?.step ?? selectedStep;
   const stepLabels: Record<InventoryGuideStep, string> = {
-    step4: t("Step 4", "گام ۴"),
-    step10: t("Step 10", "گام ۱۰"),
-    step67: t("Steps 6 and 7", "گام‌های ۶ و ۷"),
-    step89: t("Steps 8 and 9", "گام‌های ۸ و ۹"),
+    step4: t("Step 4", "قدم ۴"),
+    step10: t("Step 10", "قدم ۱۰"),
+    step67: t("Steps 6 and 7", "قدم‌های ۶ و ۷"),
+    step89: t("Steps 8 and 9", "قدم‌های ۸ و ۹"),
   };
 
   const launch = React.useCallback(() => {

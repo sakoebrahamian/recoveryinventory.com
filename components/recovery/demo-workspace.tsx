@@ -90,13 +90,13 @@ function ReadyDemoWorkspace() {
     <div className="workspace-shell">
       <div className="workspace-tabs" role="tablist" onKeyDown={navigateTabs} aria-label={t("Choose an inventory", "انتخاب ترازنامه")}>
         <button className={`workspace-tab${activeStep === "10" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("10")} role="tab" aria-selected={activeStep === "10"} tabIndex={activeStep === "10" ? 0 : -1}>
-          <MoonStar size={17} /><span>{t("Step 10 Daily Inventory", "ترازنامه روزانه گام دهم")}</span>
+          <MoonStar size={17} /><span>{t("Step 10 Daily Inventory", "ترازنامه روزانه قدم دهم")}</span>
         </button>
         <button className={`workspace-tab${activeStep === "4" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("4")} role="tab" aria-selected={activeStep === "4"} tabIndex={activeStep === "4" ? 0 : -1}>
-          <BookOpenText size={17} /><span>{t("Step 4 Personal Inventory", "ترازنامه شخصی گام چهارم")}</span>
+          <BookOpenText size={17} /><span>{t("Step 4 Personal Inventory", "ترازنامه شخصی قدم چهارم")}</span>
         </button>
         <button className={`workspace-tab${activeStep === "analytics" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("analytics")} role="tab" aria-selected={activeStep === "analytics"} tabIndex={activeStep === "analytics" ? 0 : -1}>
-          <BarChart3 size={17} />{t("Step 10 analytics", "تحلیل گام ۱۰")}
+          <BarChart3 size={17} />{t("Step 10 analytics", "تحلیل قدم ۱۰")}
         </button>
         <button className={`workspace-tab${activeStep === "learning" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("learning")} role="tab" aria-selected={activeStep === "learning"} tabIndex={activeStep === "learning" ? 0 : -1}>
           <BookOpenText size={17} />{t("Learning center", "مرکز آموزش")}
@@ -108,7 +108,7 @@ function ReadyDemoWorkspace() {
       {activeStep === "analytics" && <details className="demo-report-choices audit-disclosure" aria-labelledby="demo-report-choices-title">
         <DisclosureSummary variant="row" icon={BarChart3} id="demo-report-choices-title">{t("Member report choices", "گزینه‌های گزارش اعضا")}</DisclosureSummary>
         <div className="demo-report-choice-grid">
-          <article><h3>{t("Sponsor summary", "خلاصه برای حامی")}</h3><p>{t("Selected-day counts and an inventory chart by default; choose a week, month, year, or custom range for a broader report.", "شمارش‌ها و نمودار ترازنامه به‌طور پیش‌فرض برای روز انتخاب‌شده‌اند؛ برای گزارشی گسترده‌تر هفته، ماه، سال یا بازه دلخواه را انتخاب کنید.")}</p></article>
+          <article><h3>{t("Sponsor summary", "خلاصه برای راهنما")}</h3><p>{t("Selected-day counts and an inventory chart by default; choose a week, month, year, or custom range for a broader report.", "شمارش‌ها و نمودار ترازنامه به‌طور پیش‌فرض برای روز انتخاب‌شده‌اند؛ برای گزارشی گسترده‌تر هفته، ماه، سال یا بازه دلخواه را انتخاب کنید.")}</p></article>
           <article><h3>{t("Chart only", "فقط نمودار")}</h3><p>{t("A printable inventory chart for one day or a chosen range, without inventory pages or written reflections.", "نمودار ترازنامه قابل چاپ برای یک روز یا بازه انتخاب‌شده، بدون صفحه ترازنامه یا بازتاب‌های نوشته‌شده.")}</p></article>
           <article><h3>{t("Full journal", "دفتر کامل")}</h3><p>{t("Complete daily entries for selected dates, with an option to include analytics and an inventory chart for those same dates.", "نوشته‌های کامل روزانه برای تاریخ‌های انتخاب‌شده، همراه با گزینه افزودن تحلیل و نمودار ترازنامه برای همان تاریخ‌ها.")}</p></article>
           <article><h3>{t("Pattern map", "نقشه الگوها")}</h3><p>{t("Saved answers only. Written reflections and notes stay private.", "فقط پاسخ‌های ذخیره‌شده. نوشته‌ها و یادداشت‌ها خصوصی می‌مانند.")}</p></article>
@@ -118,7 +118,7 @@ function ReadyDemoWorkspace() {
         <div aria-hidden="true"><ShieldCheck size={25} /></div>
         <header>
           <h2 id="demo-membership-title">{t("Keep a private journal", "دفتر خصوصی خودتان را داشته باشید")}</h2>
-          <p>{t("Create a free account to save up to 30 daily Step 10 entries in your first 30 days. Review your own patterns, export your entries, and upgrade the same account whenever you choose.", "حساب رایگان بسازید تا در ۳۰ روز اول تا ۳۰ ترازنامه روزانه گام ۱۰ ذخیره کنید. الگوهای خود را مرور کنید، خروجی بگیرید و هر زمان خواستید همان حساب را ارتقا دهید.")}</p>
+          <p>{t("Create a free account to save up to 30 daily Step 10 entries in your first 30 days. Review your own patterns, export your entries, and upgrade the same account whenever you choose.", "حساب رایگان بسازید تا در ۳۰ روز اول تا ۳۰ ترازنامه روزانه قدم ۱۰ ذخیره کنید. الگوهای خود را مرور کنید، خروجی بگیرید و هر زمان خواستید همان حساب را ارتقا دهید.")}</p>
           <p><small>{t("Paid plans renew monthly or yearly, according to your choice. Cancel anytime.", "طرح‌های پولی بر اساس انتخاب شما ماهانه یا سالانه تمدید می‌شوند. هر زمان می‌توانید لغو کنید.")}</small></p>
         </header>
         <nav aria-labelledby="demo-membership-title">

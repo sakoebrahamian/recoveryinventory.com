@@ -30,10 +30,10 @@ export function SiteFooter({ language: languageOverride, hideGuidance }: { hideG
           </p>
         </div>
         <div className="footer-links">
-          <FullPageLink href="/demo">{t("Demo", "نسخه آزمایشی")}</FullPageLink>
+          <FullPageLink href="/demo">{t("Demo", "نسخه نمایشی")}</FullPageLink>
           <a href={learnHref}>{t("Learn", "یادگیری")}</a>
           <a href={localizedPath(language, "/blog")}>{blogCopy[language].title}</a>
-          <a href={"/demo?step=analytics&lang=" + language}>{t("Analytics demo", "نسخه آزمایشی تحلیل")}</a>
+          <a href={"/demo?step=analytics&lang=" + language}>{t("Analytics demo", "نسخه نمایشی تحلیل")}</a>
           <a href={localizedPath(language, "/learn/" + resourceSlug)}>{t("Fellowship resources", "منابع انجمن‌ها")}</a>
           <a href={localizedPath(language, "/about")}>{t("About", "درباره ما")}</a>
           <a href={localizedPath(language, "/contact")}>{t("Contact Us", "تماس با ما")}</a>
@@ -45,7 +45,7 @@ export function SiteFooter({ language: languageOverride, hideGuidance }: { hideG
         </div>
       </div>
       {!hideGuidance && <aside className="footer-guidance">
-        <strong>{t("Review this with your sponsor", "این گزارش را با حامی مرور کنید")}</strong>
+        <strong>{t("Review this with your sponsor", "این را با راهنمای خود مرور کنید")}</strong>
         <p>{sponsorGuidance(t)}</p>
         <p>{originalFrameworkGuidance(t)}</p>
       </aside>}

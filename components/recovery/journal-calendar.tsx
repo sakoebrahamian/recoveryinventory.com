@@ -81,13 +81,13 @@ export function JournalCalendar({ selected, onSelect, rates, today = todayIso(),
           const saved = rates?.has(day) || (day.slice(0,4) === otherYear && markers.includes(day));
           return <button type="button" key={day} disabled={disabled} aria-pressed={day === selected}
             className={["calendar-day", saved ? "tint-" + tintLevel(rate ?? null) : "", day===selected?"is-selected":"",day===today?"is-today":""].join(" ")}
-            aria-label={[formatDisplayDate(day,language), saved && t("Saved Step 10","گام ۱۰ ذخیره شده"), rate != null && number.format(rate)+"%"].filter(Boolean).join(" · ")}
+            aria-label={[formatDisplayDate(day,language), saved && t("Saved Step 10","قدم ۱۰ ذخیره شده"), rate != null && number.format(rate)+"%"].filter(Boolean).join(" · ")}
             onClick={() => choose(day)}><span>{number.format(i+1)}</span>{saved && <i className="day-markers"><b className="dot-ten" /></i>}</button>;
         })}
       </div>
       <div className="compact-calendar-footer">
         <button disabled={disabled} type="button" onClick={() => choose(today)}>{t("Today","امروز")}</button>
-        {rates && <span>{t("Saved Step 10","گام ۱۰ ذخیره شده")}</span>}
+        {rates && <span>{t("Saved Step 10","قدم ۱۰ ذخیره شده")}</span>}
       </div>
     </div>
   </details>;

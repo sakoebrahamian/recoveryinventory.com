@@ -3,7 +3,7 @@ import type { Language } from "./languages";
 export const blogCopy = {
   en: { title: "Blog", intro: "Practical articles for 12-step reflection and journaling.", empty: "Articles in this language will appear here when available.", previous: "Newer articles", next: "Older articles" },
   es: { title: "Blog", intro: "Artículos prácticos sobre reflexión y escritura en los 12 pasos.", empty: "Los artículos en este idioma aparecerán aquí cuando estén disponibles.", previous: "Artículos más recientes", next: "Artículos anteriores" },
-  fa: { title: "وبلاگ", intro: "مطالب کاربردی برای تأمل و یادداشت‌نویسی در برنامهٔ دوازده‌گامی.", empty: "مطالب این زبان پس از انتشار در اینجا نمایش داده می‌شوند.", previous: "مطالب جدیدتر", next: "مطالب قدیمی‌تر" },
+  fa: { title: "وبلاگ", intro: "مطالب کاربردی برای تأمل و یادداشت‌نویسی در برنامهٔ دوازده‌قدمی.", empty: "مطالب این زبان پس از انتشار در اینجا نمایش داده می‌شوند.", previous: "مطالب جدیدتر", next: "مطالب قدیمی‌تر" },
   fr: { title: "Blog", intro: "Des articles pratiques sur la réflexion et l’écriture dans un programme en 12 étapes.", empty: "Les articles dans cette langue apparaîtront ici dès leur publication.", previous: "Articles plus récents", next: "Articles plus anciens" },
   "pt-BR": { title: "Blog", intro: "Artigos práticos sobre reflexão e escrita em programas de 12 passos.", empty: "Os artigos neste idioma aparecerão aqui quando estiverem disponíveis.", previous: "Artigos mais recentes", next: "Artigos mais antigos" },
   ar: { title: "المدونة", intro: "مقالات عملية للتأمل وتدوين اليوميات في برنامج الخطوات الاثنتي عشرة.", empty: "ستظهر المقالات بهذه اللغة هنا عند نشرها.", previous: "المقالات الأحدث", next: "المقالات الأقدم" },
