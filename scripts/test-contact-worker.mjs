@@ -148,9 +148,42 @@ try {
   assert.equal(upstreamRequests, beforeRedirect + 1);
   redirectTranslation = false;
   assert.deepEqual(await (await fetchRoute(endpoint + "/reply", { token: memberToken, message: draftReply }, "owner")).json(), { ok: true, reply: farsiReply });
+  const unread = async (account) => (await (await fetchRoute(endpoint + "/inbox?unread=1", undefined, account)).json()).unread;
+  assert.equal(await unread("member"), 1);
+  assert.equal((await (await fetchRoute(endpoint + "/inbox", undefined, "member")).json()).items[0].unread, true);
+  assert.equal(await unread("other"), 0);
+  assert.equal((await fetchRoute(endpoint + "/inbox?unread=1")).status, 401);
   const inbox = await (await fetchRoute(endpoint + "/inbox?thread=" + memberThread, undefined, "member")).json();
   assert.deepEqual(inbox.replies, [farsiReply]);
+  assert.equal(await unread("member"), 0);
+  assert.equal((await (await fetchRoute(endpoint + "/inbox", undefined, "member")).json()).items[0].unread, false);
+  // A member without verified email gets no email; the inbox notice is enough.
   assert.equal(notifications.length, 1);
+  assert.equal((await fetchRoute(endpoint + "/reply", { token: memberToken, message: draftReply }, "owner")).status, 200);
+  assert.equal(await unread("member"), 1);
+  await fetchRoute(endpoint + "/inbox?thread=" + memberThread, undefined, "member");
+  assert.equal(await unread("member"), 0);
+
+  // Members with verified email also get a short notice that leaves out the reply.
+  await db.prepare("INSERT INTO email_accounts (user_id, email, verified_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?)")
+    .bind("other", "other@example.com", now, now, now).run();
+  await db.prepare("UPDATE users SET preferred_language = 'fa' WHERE id = 'other'").run();
+  assert.equal((await fetchRoute(endpoint, { ...request, replyMethod: "member" }, "other")).status, 200);
+  const otherToken = ownerTokenFromLastEmail();
+  assert.equal((await fetchRoute(endpoint + "/reply", { token: otherToken, message: draftReply }, "owner")).status, 200);
+  const notice = notifications.at(-1);
+  assert.equal(notice.to, "other@example.com");
+  assert.equal(notice.subject, "پاسخ تازه در صندوق پیام Recovery Inventory");
+  assert.ok(notice.text.includes("https://recoveryinventory.com/app/inbox?lang=fa"));
+  assert.ok(!notice.text.includes(farsiReply) && !notice.text.includes(request.subject));
+  assert.equal(await unread("other"), 1);
+  assert.equal(await unread("member"), 0);
+  const noticesBefore = notifications.length;
+  failMail = true;
+  assert.equal((await fetchRoute(endpoint + "/reply", { token: otherToken, message: draftReply }, "owner")).status, 200);
+  failMail = false;
+  assert.equal(notifications.length, noticesBefore);
+  assert.equal(await unread("other"), 1);
 
   const guest = await (await fetchRoute(endpoint, { ...request, topic: "info", replyMethod: "anonymous" })).json();
   assert.match(guest.visitorToken, /^[A-Za-z0-9_-]{43}$/);

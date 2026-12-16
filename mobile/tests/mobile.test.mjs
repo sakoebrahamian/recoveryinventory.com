@@ -12,6 +12,7 @@ function device(){
   window.offline=false
   window.trip=false
   window.trial=false
+  window.unread=0
   window.RI={postMessage(raw){
     const {id,op,value,path,body}=JSON.parse(raw)
     const reply=r=>window.riReply(id,btoa(Array.from(new TextEncoder().encode(JSON.stringify(r)),v=>String.fromCharCode(v)).join('')))
@@ -43,7 +44,9 @@ function device(){
       if(body){workbooks=[{id:'id',payload:msg.payload}];return ok({id:'id'})}
       return ok({workbooks})
     }
-    if(path==='contact/inbox')return ok({items:[],nextCursor:null})
+    if(path==='contact/inbox?unread=1')return ok({unread:window.unread||0})
+    if(path.startsWith('contact/inbox?thread=')){window.unread=0;return ok({topic:'support',subject:'Question',message:'Hello',replies:['Answer']})}
+    if(path==='contact/inbox')return ok({items:window.unread?[{id:'t'.repeat(43),subject:'Question',createdAt:Date.now(),replied:true,unread:true}]:[],nextCursor:null})
     if(path==='account/logout'){user=false;return ok({ok:true})}
     return done({status:400,body:{error:'Unexpected path'}})
   }}
@@ -270,3 +273,53 @@ for(const engine of [chromium,webkit]){
     assert.ok(!(await p.evaluate(()=>window.calls)).some(x=>x.includes('billing')))
   })
 }
+
+// A support reply waiting in the inbox shows in the top bar without crowding it.
+test('chromium reply notice in the top bar and inbox', {timeout:90000},async t=>{
+  const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:['--disable-gpu']}: {})
+  t.after(()=>b.close())
+  const p=await b.newPage({isMobile:true,hasTouch:true,locale:'en-US',viewport:{width:390,height:844}})
+  p.setDefaultTimeout(6200)
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message.slice(0,110)))
+  await p.addInitScript(device)
+  await p.addInitScript(()=>{window.unread=1})
+  await p.goto(file)
+  await p.locator('.header-login[href^="/recover"]').first().click()
+  await p.locator('#login-username').fill('Sample')
+  await p.locator('#login-password').fill('not-a-real-login')
+  await p.locator('.recover-shell form [type=submit]').click()
+  await p.locator('dialog.unlock-offer button').last().click()
+  const alert=p.locator('.member-header .inbox-alert')
+  await alert.waitFor()
+  assert.equal(await alert.locator('.unread-count').innerText(),'1')
+  for(const [width,height] of [[320,568],[360,800],[390,844],[1024,768]]){
+    await p.setViewportSize({width,height})
+    await p.waitForTimeout(60)
+    const box=await alert.boundingBox()
+    const ok=await alert.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return el.contains(hit)&&r.right<=innerWidth+1&&r.height>=38})
+    assert.ok(ok&&box,'reply notice tappable at '+width)
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth<2),'no sideways scroll at '+width)
+    await check(p,'reply notice '+width+'x'+height)
+  }
+  await p.setViewportSize({width:390,height:844})
+  await p.locator('.member-settings summary').first().click()
+  assert.equal(await p.locator('.member-settings [data-menu-inbox] .unread-count').innerText(),'1')
+  await p.evaluate(()=>{document.querySelector('.member-settings').open=false})
+  await alert.click()
+  await where(p,'/app/inbox')
+  await p.locator('.contact-inbox-list li.unread').waitFor()
+  assert.equal(await p.locator('.member-header .inbox-alert').count(),0)
+  await p.locator('.contact-inbox-list li.unread button').click()
+  await p.getByText('Answer',{exact:true}).waitFor()
+  // Back first closes the message, then leaves the inbox.
+  await visibleBack(p)
+  await p.locator('.contact-inbox-list li button').waitFor()
+  assert.equal(await p.locator('.contact-inbox-list li.unread').count(),0)
+  await visibleBack(p)
+  await where(p,'/app')
+  await p.waitForTimeout(150)
+  assert.equal(await p.locator('.member-header .inbox-alert').count(),0)
+  assert.deepEqual(errors,[])
+})
+
