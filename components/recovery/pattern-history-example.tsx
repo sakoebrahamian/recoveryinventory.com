@@ -54,7 +54,7 @@ export function PatternHistoryExample() {
   return (
     <section className="ri-section pattern-history-example" aria-labelledby="pattern-history-title">
       <div className="ri-section-heading">
-        <h2 id="pattern-history-title">{t("Step 10 analytics","تحلیل گام ۱۰")}</h2>
+        <h2 id="pattern-history-title">{t("Step 10 analytics","تحلیل قدم ۱۰")}</h2>
         <p>{t("Sample data","داده‌های نمونه")} · {t("Last 30 saved days","۳۰ روز ذخیره‌شده اخیر")}</p>
       </div>
       <div className="pattern-history-layout">
@@ -75,7 +75,7 @@ export function PatternHistoryExample() {
             <div>{row.cells.map(cell=><i key={cell.from} title={cell.from+" · "+(cell.rate==null?"—":cell.rate+"%")} style={{background:cell.rate == null ? "#aa99cb" : practiceTint(cell.rate)}} />)}</div>
           </div>)}</div>
           <details className="ri-sponsor-example">
-            <DisclosureSummary expandedLabel={t("Hide sponsor summary", "پنهان کردن خلاصه برای حامی")}>{reflectionText(language, "previewSponsor")}</DisclosureSummary>
+            <DisclosureSummary expandedLabel={t("Hide sponsor summary", "پنهان کردن خلاصه برای راهنما")}>{reflectionText(language, "previewSponsor")}</DisclosureSummary>
             <p>{reflectionText(language, "weekCaption")} · {reflectionText(language, "chooseSample")}</p>
             <div className="ri-sponsor-samples">
               {notes.map((note) => (

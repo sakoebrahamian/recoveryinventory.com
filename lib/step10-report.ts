@@ -43,7 +43,7 @@ export function formatStep10Written(analytics: Step10AnalyticsData, language: La
   const focus = writtenFocusPrinciples(analytics);
   return [
     t("What you wrote over time", "آنچه در طول زمان نوشته‌اید").toLocaleUpperCase(language),
-    t("Counts cover saved Step 10 entries in the selected period. The dated words below are the two most recent excerpts for each field, not a full transcript. They stay in the language you wrote them.", "شمارش‌ها نوشته‌های ذخیره‌شده گام ۱۰ در بازه انتخاب‌شده را در بر می‌گیرند. متن‌های تاریخ‌دار زیر دو نمونه اخیر از هر بخش هستند، نه رونویسی کامل. زبان نوشته‌های شما حفظ می‌شود."),
+    t("Counts cover saved Step 10 entries in the selected period. The dated words below are the two most recent excerpts for each field, not a full transcript. They stay in the language you wrote them.", "شمارش‌ها نوشته‌های ذخیره‌شده قدم ۱۰ در بازه انتخاب‌شده را در بر می‌گیرند. متن‌های تاریخ‌دار زیر دو نمونه اخیر از هر بخش هستند، نه رونویسی کامل. زبان نوشته‌های شما حفظ می‌شود."),
     "",
     ...written.reflections.flatMap((item) => [
       `${step10ReflectionLabel(item.field, t)} (${reflectionPrincipleNames(item.field, language)}) — ${item.count} ${t("days with writing", "روز دارای نوشته")}`,
@@ -51,7 +51,7 @@ export function formatStep10Written(analytics: Step10AnalyticsData, language: La
       "",
     ]),
     t("Principles to discuss and practice", "اصولی برای گفت‌وگو و تمرین").toLocaleUpperCase(language),
-    t("The suggestions follow the principles you marked Needs attention. They are starting points to discuss with a sponsor, not interpretations of your words.", "این پیشنهادها بر اساس اصولی هستند که «نیازمند توجه» انتخاب کرده‌اید. آن‌ها نقطه شروع گفت‌وگو با حامی‌اند، نه تفسیر نوشته‌های شما."),
+    t("The suggestions follow the principles you marked Needs attention. They are starting points to discuss with a sponsor, not interpretations of your words.", "این پیشنهادها بر اساس اصولی هستند که «نیازمند توجه» انتخاب کرده‌اید. آن‌ها نقطه شروع گفت‌وگو با راهنما هستند، نه تفسیر نوشته‌های شما."),
     ...(focus.length ? focus.flatMap((item) => {
       const guide = practiceForPrinciple(item.id, language);
       const notes = written.principles.find((note) => note.id === item.id);
@@ -88,7 +88,7 @@ export function formatStep10Inventory(data: Step10Data, language: Language, t: T
   ]);
 
   return [
-    t("Step 10 Daily Inventory", "ترازنامه روزانه گام دهم"),
+    t("Step 10 Daily Inventory", "ترازنامه روزانه قدم دهم"),
     formatDisplayDate(data.date, language),
     "",
     ...principleSections,
@@ -101,7 +101,7 @@ export function formatStep10Inventory(data: Step10Data, language: Language, t: T
 export function describeStep10Pattern(analytics: Step10AnalyticsData, t: Translate) {
   const change = analytics.recentChange;
   return analytics.totalEntries < 3
-    ? t("Save at least three Step 10 inventories to make your patterns clearer.", "برای روشن‌تر شدن الگوها، دست‌کم سه ترازنامه گام ۱۰ ذخیره کنید.")
+    ? t("Save at least three Step 10 inventories to make your patterns clearer.", "برای روشن‌تر شدن الگوها، دست‌کم سه ترازنامه قدم ۱۰ ذخیره کنید.")
     : change === null
       ? t("There are not enough scored answers in both groups of seven entries to compare a recent direction.", "در هر دو گروه هفت‌تایی، پاسخ‌های امتیازدار کافی برای مقایسه روند اخیر وجود ندارد.")
       : change >= 5
@@ -134,10 +134,10 @@ function formatStep10Week(week: WrittenWeek, language: Language, t: Translate) {
 export function formatStep10Analytics(analytics: Step10AnalyticsData, language: Language, t: Translate, sample = false) {
   if (analytics.totalEntries === 0) {
     return [
-      t("Step 10 analytics", "تحلیل گام ۱۰"),
-      `${t("All saved Step 10 inventories through", "همه ترازنامه‌های ذخیره‌شده گام ۱۰ تا")} ${formatDisplayDate(analytics.through, language)}`,
+      t("Step 10 analytics", "تحلیل قدم ۱۰"),
+      `${t("All saved Step 10 inventories through", "همه ترازنامه‌های ذخیره‌شده قدم ۱۰ تا")} ${formatDisplayDate(analytics.through, language)}`,
       "",
-      t("Save your first Step 10 inventory to begin seeing patterns across time.", "اولین ترازنامه گام ۱۰ خود را ذخیره کنید تا الگوها را در طول زمان ببینید."),
+      t("Save your first Step 10 inventory to begin seeing patterns across time.", "اولین ترازنامه قدم ۱۰ خود را ذخیره کنید تا الگوها را در طول زمان ببینید."),
     ].join("\n");
   }
   const insights = summarizeStep10Insights(analytics);
@@ -149,9 +149,9 @@ export function formatStep10Analytics(analytics: Step10AnalyticsData, language: 
   });
 
   return [
-    t("Step 10 analytics", "تحلیل گام ۱۰"),
+    t("Step 10 analytics", "تحلیل قدم ۱۰"),
     ...(sample ? [t("Sample data", "داده نمونه")] : []),
-    `${t("All saved Step 10 inventories through", "همه ترازنامه‌های ذخیره‌شده گام ۱۰ تا")} ${formatDisplayDate(analytics.through, language)}`,
+    `${t("All saved Step 10 inventories through", "همه ترازنامه‌های ذخیره‌شده قدم ۱۰ تا")} ${formatDisplayDate(analytics.through, language)}`,
     `${t("From the first saved inventory through today", "از نخستین ترازنامه ذخیره‌شده تا امروز")}: ${analytics.firstEntryDate ? formatDisplayDate(analytics.firstEntryDate, language) : "—"} – ${formatDisplayDate(analytics.through, language)}`,
     "",
     `${t("Practiced share", "سهم تمرین‌شده")}: ${analytics.practiceRate}% ${t("of scored selections", "از انتخاب‌های امتیازدار")}`,
@@ -166,22 +166,22 @@ export function formatStep10Analytics(analytics: Step10AnalyticsData, language: 
     "",
     t("Where you are doing well", "جاهایی که خوب پیش می‌روید"),
     ...(insights.strengths.length ? insightLines(insights.strengths, "practiced") : [insights.enoughHistory
-      ? t("No repeated Practiced pattern is clear yet. Review your entries with your sponsor.", "هنوز الگوی روشنی از «تمرین کردم» دیده نمی‌شود. نوشته‌هایتان را با حامی مرور کنید.")
-      : t("Save more inventories to see a repeated pattern. Discuss what you have recorded with your sponsor.", "برای دیدن الگوی تکرارشونده، ترازنامه‌های بیشتری ذخیره کنید. موارد ثبت‌شده را با حامی در میان بگذارید.")]),
+      ? t("No repeated Practiced pattern is clear yet. Review your entries with your sponsor.", "هنوز الگوی روشنی از «تمرین کردم» دیده نمی‌شود. نوشته‌هایتان را با راهنمای خود مرور کنید.")
+      : t("Save more inventories to see a repeated pattern. Discuss what you have recorded with your sponsor.", "برای دیدن الگوی تکرارشونده، ترازنامه‌های بیشتری ذخیره کنید. موارد ثبت‌شده را با راهنما در میان بگذارید.")]),
     "",
     t("Where to ask for help", "جاهایی که می‌توانید کمک بخواهید"),
     ...(insights.focus.length ? insightLines(insights.focus, "attention") : [insights.enoughHistory
-      ? t("Among questions answered on at least three days, none was marked Needs attention at least half the time. Bring any concerns to your sponsor anyway.", "در میان پرسش‌هایی که در دست‌کم سه روز به آن‌ها پاسخ داده‌اید، هیچ‌کدام دست‌کم در نیمی از موارد «نیازمند توجه» نبوده‌اند. با این حال نگرانی‌های خود را با حامی در میان بگذارید.")
-      : t("Save more inventories before looking for a recurring focus. Your sponsor can still help with today's concerns.", "پیش از جست‌وجوی تمرکز تکرارشونده، ترازنامه‌های بیشتری ذخیره کنید. حامی همچنان می‌تواند درباره نگرانی‌های امروز کمک کند.")]),
+      ? t("Among questions answered on at least three days, none was marked Needs attention at least half the time. Bring any concerns to your sponsor anyway.", "در میان پرسش‌هایی که در دست‌کم سه روز به آن‌ها پاسخ داده‌اید، هیچ‌کدام دست‌کم در نیمی از موارد «نیازمند توجه» نبوده‌اند. با این حال نگرانی‌های خود را با راهنما در میان بگذارید.")
+      : t("Save more inventories before looking for a recurring focus. Your sponsor can still help with today's concerns.", "پیش از جست‌وجوی تمرکز تکرارشونده، ترازنامه‌های بیشتری ذخیره کنید. راهنما همچنان می‌تواند درباره نگرانی‌های امروز کمک کند.")]),
     "",
     t("Recent weekly writing", "نوشته‌های هفتگی اخیر").toLocaleUpperCase(language),
     t("Up to four recent calendar weeks (Monday–Sunday) within the selected period. Weeks without saved entries are omitted. These are selected examples in your own words, not an interpretation or a full transcript.", "حداکثر چهار هفته تقویمی اخیر (دوشنبه تا یکشنبه) در بازه انتخاب‌شده. هفته‌های بدون نوشته ذخیره‌شده نمایش داده نمی‌شوند. این‌ها نمونه‌هایی از نوشته‌های خودتان هستند، نه تفسیر یا رونویسی کامل."),
     ...(analytics.weekly.length ? analytics.weekly.flatMap((week) => ["", formatStep10Week(week, language, t)]) : [t("No saved entries in these four weeks.", "در این چهار هفته نوشته ذخیره‌شده‌ای وجود ندارد.")]),
     "",
-    `${t("Review this with your sponsor", "این گزارش را با حامی مرور کنید")}: ${sponsorGuidance(t)}`,
+    `${t("Review this with your sponsor", "این را با راهنمای خود مرور کنید")}: ${sponsorGuidance(t)}`,
     originalFrameworkGuidance(t),
     "",
-    t("This private summary counts all saved Step 10 selections and shows selected writing from recent weeks. It does not interpret every nuance of your words, analyze Step 4, or provide a diagnosis or clinical assessment.", "این خلاصه خصوصی، همه انتخاب‌های ذخیره‌شده گام ۱۰ را می‌شمارد و نمونه‌هایی از نوشته‌های هفته‌های اخیر را نشان می‌دهد. همه ظرافت‌های نوشته‌های شما را تفسیر نمی‌کند، گام ۴ را تحلیل نمی‌کند و تشخیص یا ارزیابی بالینی ارائه نمی‌دهد."),
+    t("This private summary counts all saved Step 10 selections and shows selected writing from recent weeks. It does not interpret every nuance of your words, analyze Step 4, or provide a diagnosis or clinical assessment.", "این خلاصه خصوصی، همه انتخاب‌های ذخیره‌شده قدم ۱۰ را می‌شمارد و نمونه‌هایی از نوشته‌های هفته‌های اخیر را نشان می‌دهد. همه ظرافت‌های نوشته‌های شما را تفسیر نمی‌کند، قدم ۴ را تحلیل نمی‌کند و تشخیص یا ارزیابی بالینی ارائه نمی‌دهد."),
   ].join("\n").trimEnd();
 }
 
@@ -200,7 +200,7 @@ export function formatStep10ReportAnalytics(analytics: Step10AnalyticsData, boun
   const unanswered = analytics.principles.reduce((sum, item) => sum + item.unanswered, 0);
   const name = (id: string) => questionWithPrinciple(id, language);
   return [
-    t("Step 10 report analytics", "تحلیل گزارش گام ۱۰"),
+    t("Step 10 report analytics", "تحلیل گزارش قدم ۱۰"),
     ...(sample ? [t("Sample data", "داده نمونه")] : []),
     `${t("Analytics period", "بازه تحلیل")}: ${period}`,
     `${daily ? t("Inventory represented", "ترازنامه نمایش‌داده‌شده") : t("Saved days in this period", "روزهای ذخیره‌شده در این بازه")}: ${analytics.totalEntries}`,
@@ -240,9 +240,9 @@ export function formatStep10ReportAnalytics(analytics: Step10AnalyticsData, boun
       ...(analytics.weekly.length ? analytics.weekly.flatMap((week) => ["", formatStep10Week(week, language, t)]) : [t("No saved writing in those weeks.", "در این هفته‌ها نوشته ذخیره‌شده‌ای وجود ندارد.")]),
       "",
     ]),
-    `${t("Review this with your sponsor", "این گزارش را با حامی مرور کنید")}: ${sponsorGuidance(t)}`,
+    `${t("Review this with your sponsor", "این را با راهنمای خود مرور کنید")}: ${sponsorGuidance(t)}`,
     originalFrameworkGuidance(t),
-    t("This is a summary of your recorded choices, not a diagnosis or a recovery score. Step 4 is not analyzed.", "این خلاصه‌ای از انتخاب‌های ثبت‌شده شماست، نه تشخیص یا نمره بهبودی. گام ۴ تحلیل نمی‌شود."),
+    t("This is a summary of your recorded choices, not a diagnosis or a recovery score. Step 4 is not analyzed.", "این خلاصه‌ای از انتخاب‌های ثبت‌شده شماست، نه تشخیص یا نمره بهبودی. قدم ۴ تحلیل نمی‌شود."),
   ].join("\n").trimEnd();
 }
 
@@ -260,7 +260,7 @@ export function formatStep10FocusedReport(analytics: Step10AnalyticsData, bounds
   const range = (value: { from: string; through: string }) => `${formatDisplayDate(value.from, language)} – ${formatDisplayDate(value.through, language)}`;
   const notes = reflectionEntries(analytics).filter((item) => noteIds.includes(item.id));
   return [
-    t("Focused sponsor report", "گزارش منتخب برای حامی"),
+    t("Focused sponsor report", "گزارش منتخب برای راهنما"),
     t("Recovery Inventory", "ترازنامه بهبودی"),
     ...(sample ? [t("Sample data", "داده نمونه")] : []),
     `${t("Selected period", "بازه انتخاب‌شده")}: ${range(bounds)}`,
@@ -284,7 +284,7 @@ export function formatStep10FocusedReport(analytics: Step10AnalyticsData, bounds
       "",
     ]) : [t("No notes selected. No private writing is included.", "هیچ یادداشتی انتخاب نشده است. هیچ نوشته خصوصی در گزارش نیست.")]),
     "",
-    `${t("Review this with your sponsor", "این گزارش را با حامی مرور کنید")}: ${sponsorGuidance(t)}`,
+    `${t("Review this with your sponsor", "این را با راهنمای خود مرور کنید")}: ${sponsorGuidance(t)}`,
     originalFrameworkGuidance(t),
   ].join("\n");
 }

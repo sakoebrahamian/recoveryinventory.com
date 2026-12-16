@@ -285,7 +285,7 @@ export function Step10Inventory({ demo = false, startQuick, draftScope, drafts, 
 
   async function saveInventory() {
     if (!onSave) {
-      setMessage(t("Demo complete. Join to save this inventory privately.", "نسخه آزمایشی کامل شد. برای ذخیره خصوصی عضو شوید."));
+      setMessage(t("Demo complete. Join to save this inventory privately.", "نسخه نمایشی کامل شد. برای ذخیره خصوصی عضو شوید."));
       return;
     }
     setSaving(true);
@@ -412,7 +412,7 @@ export function Step10Inventory({ demo = false, startQuick, draftScope, drafts, 
                           {t("Practiced", "تمرین کردم")}
                         </button>
                         <button className="attention" type="button" aria-pressed={state === "attention"} onClick={() => setQuestion(item.id, "attention")}>
-                          {t("Needs attention", "نیاز به توجه")}
+                          {t("Needs attention", "نیازمند توجه")}
                         </button>
                         <button className="na" type="button" aria-pressed={state === "na"} onClick={() => setQuestion(item.id, "na")} aria-label={t("Didn’t come up today", "امروز پیش نیامد")} aria-describedby="inventory-na-help">
                           {t("Didn’t come up today", "امروز پیش نیامد")}
@@ -494,12 +494,12 @@ export function Step10Inventory({ demo = false, startQuick, draftScope, drafts, 
           <p>{t("Nothing leaves this page unless you choose an action.", "هیچ‌چیز بدون انتخاب شما از این صفحه خارج نمی‌شود.")}</p>
           <p>{t("Share and Copy include this full inventory and a chart. Choose Today, the selected day, a week, month, year, or custom range for the chart and analytics.", "اشتراک و کپی، این ترازنامه کامل و نمودار را در بر می‌گیرند. برای نمودار و تحلیل، امروز، روز انتخاب‌شده، هفته، ماه، سال یا بازه دلخواه را انتخاب کنید.")}</p>
           <ReportPeriodPicker period={period} onChange={choosePeriod} selectedDay={data.date} id="step10-report-period" />
-          <p>{t("Ask your sponsor or someone with time in recovery to help you understand the patterns and choose the next step together.", "از حامی یا فردی باتجربه در بهبودی بخواهید در فهم الگوها و انتخاب گام بعدی همراه شما باشد.")}</p>
+          <p>{t("Ask your sponsor or someone with time in recovery to help you understand the patterns and choose the next step together.", "از راهنما یا فردی باتجربه در بهبودی بخواهید در فهم الگوها و انتخاب قدم بعدی همراه شما باشد.")}</p>
           {!demo && !draftDay && <p>{t("This period counts saved entries only. Save today's changes first if you want them counted.", "این بازه فقط نوشته‌های ذخیره‌شده را می‌شمارد. اگر می‌خواهید تغییرات امروز محاسبه شوند، ابتدا آن‌ها را ذخیره کنید.")}</p>}
           {rangeReport.loading && <p>{t("Preparing analytics for sharing…", "در حال آماده‌سازی تحلیل برای اشتراک…")}</p>}
           {mode === "full" && bounds && reportAnalytics && <Step10ChartPreview analytics={reportAnalytics} bounds={bounds} open={chartOpen} onOpenChange={setChartOpen} />}
           </>}
-          <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); void shareInventory(); }}><Share2 size={17} />{t("Share with sponsor", "اشتراک با حامی")}</button>
+          <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); void shareInventory(); }}><Share2 size={17} />{t("Share with sponsor", "اشتراک با راهنما")}</button>
           {onExportPattern && <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); onExportPattern(); }}><Share2 size={17} />{t("Share pattern map", "اشتراک نقشه الگوها")}</button>}
           {rangeReport.error && <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); rangeReport.retry(); }}><Share2 size={17} />{t("Retry analytics", "تلاش دوباره برای تحلیل")}</button>}
           <button className="button button-outline" type="button" onClick={() => { setMobileActionsOpen(false); void copyInventory(); }}><Copy size={17} />{t("Copy full inventory", "کپی ترازنامه کامل")}</button>

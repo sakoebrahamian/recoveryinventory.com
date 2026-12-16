@@ -17,7 +17,7 @@ export default function JoinPage() {
         <div className="auth-copy">
           <span className="eyebrow dark-eyebrow"><LockKeyhole size={14} /> {t("Two private ways to join", "دو روش خصوصی برای عضویت")}</span>
           <h1>{t("Create your free Recovery Inventory account.", "حساب رایگان Recovery Inventory خود را بسازید.")}</h1>
-          <p>{t("Save up to 30 daily Step 10 entries in your first 30 days. No card and no automatic payment. Your entries stay in this account when you upgrade, and remain readable and exportable after the 30-day free period.", "در ۳۰ روز اول تا ۳۰ ترازنامه روزانه گام ۱۰ ذخیره کنید. بدون کارت و بدون پرداخت خودکار. هنگام ارتقا، نوشته‌ها در همین حساب می‌مانند و پس از دوره رایگان ۳۰ روزه نیز قابل خواندن و خروجی گرفتن هستند.")}</p>
+          <p>{t("Save up to 30 daily Step 10 entries in your first 30 days. No card and no automatic payment. Your entries stay in this account when you upgrade, and remain readable and exportable after the 30-day free period.", "در ۳۰ روز اول تا ۳۰ ترازنامه روزانه قدم ۱۰ ذخیره کنید. بدون کارت و بدون پرداخت خودکار. هنگام ارتقا، نوشته‌ها در همین حساب می‌مانند و پس از دوره رایگان ۳۰ روزه نیز قابل خواندن و خروجی گرفتن هستند.")}</p>
           <p className="privacy-inline">{reflectionText(language, "independent")}</p>
           <div className="auth-steps">
             <div className="auth-step"><strong><KeyRound size={18} /></strong><div><strong>{t("Anonymous account", "حساب ناشناس")}</strong><span>{t("No real name or email required. Use a username and password, then copy or download your recovery code.", "نام واقعی یا ایمیل لازم نیست. از نام کاربری و رمز عبور استفاده کنید و سپس کد بازیابی خود را کپی یا دانلود کنید.")}</span></div></div>

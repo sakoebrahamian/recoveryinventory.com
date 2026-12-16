@@ -181,10 +181,10 @@ const LABELS: Record<Language, Record<string, string>> = expandLocalizedRecord({
     demo_open: "Demostración abierta", join_open: "Registro abierto", membership_view: "Suscripción vista", learn_open: "Guía abierta", demo_step10: "Demo del Paso 10", demo_step4: "Demo del Paso 4", demo_analytics: "Análisis de demo", demo_learning: "Centro de aprendizaje de demo", account_created: "Cuenta creada", checkout_started: "Pago iniciado", membership_activated: "Membresía activada", language_en: "Inglés seleccionado", language_es: "Español seleccionado", language_fa: "Farsi seleccionado",
   },
   fa: {
-    home: "خانه", demo: "نمونه", join: "عضویت", recover: "ورود", privacy: "حریم خصوصی", terms: "شرایط", learn_hub: "مرکز آموزش", learn_step10: "راهنمای گام ۱۰", learn_step4: "راهنمای گام ۴", learn_honesty: "راهنمای صداقت",
+    home: "خانه", demo: "نمونه", join: "عضویت", recover: "ورود", privacy: "حریم خصوصی", terms: "شرایط", learn_hub: "مرکز آموزش", learn_step10: "راهنمای قدم ۱۰", learn_step4: "راهنمای قدم ۴", learn_honesty: "راهنمای صداقت",
     en: "انگلیسی", es: "اسپانیایی", fa: "فارسی",
     direct: "مستقیم", google: "گوگل", bing: "بینگ", facebook: "فیسبوک", instagram: "اینستاگرام", reddit: "ردیت", youtube: "یوتیوب", linkedin: "لینکدین", tiktok: "تیک‌تاک", newsletter: "خبرنامه", recovery_partner: "همکار بهبودی", other: "سایر",
-    demo_open: "نمونه باز شد", join_open: "صفحه اشتراک باز شد", membership_view: "اشتراک دیده شد", learn_open: "راهنما باز شد", demo_step10: "نمونه گام ۱۰", demo_step4: "نمونه گام ۴", demo_analytics: "تحلیل نمونه", demo_learning: "آموزش نمونه", account_created: "حساب ساخته شد", checkout_started: "پرداخت آغاز شد", membership_activated: "عضویت فعال شد", language_en: "انگلیسی انتخاب شد", language_es: "اسپانیایی انتخاب شد", language_fa: "فارسی انتخاب شد",
+    demo_open: "نمونه باز شد", join_open: "صفحه اشتراک باز شد", membership_view: "اشتراک دیده شد", learn_open: "راهنما باز شد", demo_step10: "نمونه قدم ۱۰", demo_step4: "نمونه قدم ۴", demo_analytics: "تحلیل نمونه", demo_learning: "آموزش نمونه", account_created: "حساب ساخته شد", checkout_started: "پرداخت آغاز شد", membership_activated: "عضویت فعال شد", language_en: "انگلیسی انتخاب شد", language_es: "اسپانیایی انتخاب شد", language_fa: "فارسی انتخاب شد",
   },
 });
 
