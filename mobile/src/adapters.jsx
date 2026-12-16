@@ -1,3 +1,4 @@
+import {UnreadCount,useUnreadReplies} from '@/components/recovery/unread-replies'
 import {useEffect,useRef,useState} from 'react'
 import {ChevronLeft, Bell, ScanFace, Fingerprint, LockKeyhole, BookOpenText, Inbox} from 'lucide-react'
 import {useLanguage} from '@/components/recovery/language-provider'
@@ -53,6 +54,7 @@ export function MobileBack(){
 // Menu entries for sections that are not in the tab bar.
 export function MemberShortcuts(){
   const {t}=useLanguage()
+  const unread=useUnreadReplies()
   function close(event){
     const menu=event.currentTarget.closest('details')
     if(menu)menu.open=false
@@ -69,7 +71,7 @@ export function MemberShortcuts(){
   }
   return <>
     <button type="button" className="button button-small button-outline" data-menu-learn onClick={learn}><BookOpenText size={15} aria-hidden="true"/>{t('Learn','یادگیری')}</button>
-    <button type="button" className="button button-small button-outline" data-menu-inbox onClick={inbox}><Inbox size={15} aria-hidden="true"/>{t('Member inbox','صندوق پیام اعضا')}</button>
+    <button type="button" className="button button-small button-outline" data-menu-inbox onClick={inbox}><Inbox size={15} aria-hidden="true"/>{t('Member inbox','صندوق پیام اعضا')}<UnreadCount count={unread}/></button>
   </>
 }
 
