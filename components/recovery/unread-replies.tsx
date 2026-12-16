@@ -4,6 +4,7 @@ import * as React from "react";
 import { Mail } from "lucide-react";
 import { FullPageLink } from "./full-page-link";
 import { useLanguage } from "./language-provider";
+import { languageLocale } from "@/lib/languages";
 
 // The number of inbox threads with a reply the member has not opened. Pages share one
 // request; it is checked again after a minute when a page opens or the tab returns.
@@ -51,8 +52,10 @@ export function markReplyRead() {
 }
 
 export function UnreadCount({ count }: { count: number }) {
+  const { language } = useLanguage();
   if (!count) return null;
-  return <span className="unread-count" aria-hidden="true">{count > 9 ? "9+" : count}</span>;
+  const digits = new Intl.NumberFormat(languageLocale(language)).format(Math.min(count, 9));
+  return <span className="unread-count" aria-hidden="true">{count > 9 ? `${digits}+` : digits}</span>;
 }
 
 /** Shown beside Home in the member header while a reply is waiting. */
