@@ -1,14 +1,24 @@
+import { getAccount, isAnalyticsOwner, SESSION_COOKIE } from "@/lib/auth";
+import { countryFromRequest } from "@/lib/site-analytics-classify";
 import {
+  isOpenLabelMetric,
   isSiteAnalyticsAction,
+  isSiteAnalyticsBlogSlug,
+  isSiteAnalyticsCampaign,
+  isSiteAnalyticsClientMetric,
+  isSiteAnalyticsDevice,
   isSiteAnalyticsLanguage,
   isSiteAnalyticsPage,
   isSiteAnalyticsSource,
+  SITE_ANALYTICS_MAX_EVENTS,
+  SITE_ANALYTICS_OPEN_LABEL_DAILY_LIMIT,
 } from "@/lib/site-analytics-config";
 import { SITE_ANALYTICS_HOUR_SECONDS } from "@/lib/site-analytics-report";
 import { analyticsDatabase, ensureSiteAnalyticsTables } from "@/lib/site-analytics-server";
 
 const BOT_PATTERN = /bot|crawler|spider|slurp|bingpreview|facebookexternalhit|whatsapp|preview|headless|lighthouse|pagespeed/i;
-const METRICS = new Set(["page", "language", "page_language", "entry_source", "action", "action_source"]);
+
+type AnalyticsEvent = { metric: string; label: string };
 
 function validDay(day: unknown): day is string {
   if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
@@ -21,20 +31,33 @@ function validDay(day: unknown): day is string {
   return allowed.has(day);
 }
 
-function validEvent(event: unknown): event is { metric: string; label: string } {
+function validEvent(event: unknown): event is AnalyticsEvent {
   if (!event || typeof event !== "object" || !("metric" in event) || !("label" in event)) return false;
-  if (typeof event.metric !== "string" || !METRICS.has(event.metric) || typeof event.label !== "string") return false;
-  if (event.metric === "page") return isSiteAnalyticsPage(event.label);
-  if (event.metric === "language") return isSiteAnalyticsLanguage(event.label);
-  if (event.metric === "entry_source") return isSiteAnalyticsSource(event.label);
-  if (event.metric === "action") return isSiteAnalyticsAction(event.label);
-  if (event.metric === "page_language") {
-    const [page, language, extra] = event.label.split(":");
-    return extra === undefined && isSiteAnalyticsPage(page) && isSiteAnalyticsLanguage(language);
-  }
-  if (event.metric === "action_source") {
-    const [action, source, extra] = event.label.split(":");
-    return extra === undefined && isSiteAnalyticsAction(action) && isSiteAnalyticsSource(source);
+  if (!isSiteAnalyticsClientMetric(event.metric) || typeof event.label !== "string" || event.label.length > 160) return false;
+  switch (event.metric) {
+    case "page":
+    case "entry_page":
+      return isSiteAnalyticsPage(event.label);
+    case "language":
+      return isSiteAnalyticsLanguage(event.label);
+    case "entry_source":
+      return isSiteAnalyticsSource(event.label);
+    case "action":
+      return isSiteAnalyticsAction(event.label);
+    case "device":
+      return isSiteAnalyticsDevice(event.label);
+    case "campaign":
+      return isSiteAnalyticsCampaign(event.label);
+    case "blog_post":
+      return isSiteAnalyticsBlogSlug(event.label);
+    case "page_language": {
+      const [page, language, extra] = event.label.split(":");
+      return extra === undefined && isSiteAnalyticsPage(page) && isSiteAnalyticsLanguage(language);
+    }
+    case "action_source": {
+      const [action, source, extra] = event.label.split(":");
+      return extra === undefined && isSiteAnalyticsAction(action) && isSiteAnalyticsSource(source);
+    }
   }
   return false;
 }
@@ -46,6 +69,35 @@ function privacyOrAutomationRequest(request: Request): boolean {
     || request.headers.get("dnt") === "1"
     || BOT_PATTERN.test(userAgent)
     || /prefetch/i.test(purpose);
+}
+
+/** The site owner's own browsing would otherwise inflate the report she reads. */
+async function ownerRequest(request: Request): Promise<boolean> {
+  if (!(request.headers.get("cookie") ?? "").includes(`${SESSION_COOKIE}=`)) return false;
+  try {
+    const account = await getAccount(request);
+    return Boolean(account && isAnalyticsOwner(account));
+  } catch {
+    return false;
+  }
+}
+
+/** Campaign and blog post names are open-ended, so only a limited number of new names is accepted each day. */
+async function withinOpenLabelLimit(database: D1Database, day: string, events: AnalyticsEvent[]): Promise<AnalyticsEvent[]> {
+  const accepted: AnalyticsEvent[] = [];
+  for (const event of events) {
+    if (!isOpenLabelMetric(event.metric)) {
+      accepted.push(event);
+      continue;
+    }
+    const row = await database.prepare(
+      `SELECT
+         EXISTS(SELECT 1 FROM site_analytics_daily WHERE day = ?1 AND metric = ?2 AND label = ?3) AS known,
+         (SELECT COUNT(*) FROM site_analytics_daily WHERE day = ?1 AND metric = ?2) AS labels`,
+    ).bind(day, event.metric, event.label).first<{ known: number; labels: number }>();
+    if (row && (row.known === 1 || row.labels < SITE_ANALYTICS_OPEN_LABEL_DAILY_LIMIT)) accepted.push(event);
+  }
+  return accepted;
 }
 
 export async function POST(request: Request) {
@@ -68,15 +120,21 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ error: "Invalid request." }, { status: 400 });
   }
-  if (!body || !validDay(body.day) || !Array.isArray(body.events) || body.events.length < 1 || body.events.length > 6) {
+  if (!body || !validDay(body.day) || !Array.isArray(body.events) || body.events.length < 1 || body.events.length > SITE_ANALYTICS_MAX_EVENTS) {
     return Response.json({ error: "Invalid request." }, { status: 400 });
   }
   const day = body.day;
-  const events: unknown[] = body.events;
-  if (!events.every(validEvent)) return Response.json({ error: "Invalid request." }, { status: 400 });
+  const submitted: unknown[] = body.events;
+  if (!submitted.every(validEvent)) return Response.json({ error: "Invalid request." }, { status: 400 });
+  if (await ownerRequest(request)) return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
 
   await ensureSiteAnalyticsTables();
   const database = analyticsDatabase();
+  const events = await withinOpenLabelLimit(database, day, submitted as AnalyticsEvent[]);
+  // Country is counted once per visit, from Cloudflare's network data rather than anything the browser sends.
+  const country = events.some((event) => event.metric === "entry_source") ? countryFromRequest(request) : null;
+  if (country) events.push({ metric: "country", label: country });
+
   const now = new Date();
   const recordedAt = Math.floor(now.getTime() / 1_000);
   const retentionStart = new Date(now);
@@ -104,4 +162,3 @@ export async function POST(request: Request) {
     headers: { "cache-control": "no-store" },
   });
 }
-

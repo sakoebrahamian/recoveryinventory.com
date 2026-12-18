@@ -4,40 +4,42 @@ import { supportedLanguage } from "@/lib/languages";
 import * as React from "react";
 import { useLanguage } from "./language-provider";
 import { analyticsLanguage, recordSiteAction, recordSitePage } from "@/lib/site-analytics";
-import type { SiteAnalyticsAction, SiteAnalyticsPage } from "@/lib/site-analytics-config";
+import { actionFromLink, blogSlugFromMarker, pageFromPath } from "@/lib/site-analytics-classify";
 
-function pageFromPath(pathname: string): SiteAnalyticsPage | null {
-  const normalized = pathname.replace(/^\/(es|fa|fr|pt-br|ar|de|hy|it|el)(?=\/learn(?:\/|$))/i, "").replace(/\/$/, "") || "/";
-  if (normalized === "/") return "home";
-  if (normalized === "/demo") return "demo";
-  if (normalized === "/join") return "join";
-  if (normalized === "/recover") return "recover";
-  if (normalized === "/privacy") return "privacy";
-  if (normalized === "/terms") return "terms";
-  if (normalized === "/learn") return "learn_hub";
-  if (normalized === "/learn/step-10-daily-inventory") return "learn_step10";
-  if (normalized === "/learn/step-4-personal-inventory") return "learn_step4";
-  if (normalized === "/learn/dishonesty-to-honesty") return "learn_honesty";
-  return null;
-}
-
-function actionFromLink(url: URL): SiteAnalyticsAction | null {
-  if (url.origin !== window.location.origin) return null;
-  if (url.pathname === "/demo") return "demo_open";
-  if (url.pathname === "/join") return "join_open";
-  if (url.pathname === "/pricing" || url.pathname === "/subscribe" || ((url.pathname === "/" || url.pathname === "") && url.hash === "#membership")) return "membership_view";
-  if (/^\/(?:(?:es|fa|fr|pt-br|ar|de|hy|it|el)\/)?learn(?:\/|$)/i.test(url.pathname)) return "learn_open";
-  return null;
-}
+/** If a translation never loads, the visit is still counted after this delay. */
+const LANGUAGE_WAIT_MILLISECONDS = 4_000;
 
 export function SiteAnalytics() {
-  const { language } = useLanguage();
+  const { language, ready } = useLanguage();
+  const recorded = React.useRef(false);
+  const currentLanguage = React.useRef(language);
 
   React.useEffect(() => {
-    const page = pageFromPath(window.location.pathname);
-    const routeLanguage = supportedLanguage(window.location.pathname.split("/")[1]) ?? analyticsLanguage(language);
-    if (page) recordSitePage(page, routeLanguage);
+    currentLanguage.current = language;
   }, [language]);
+
+  // One page view per page load, recorded after the visitor's language is known.
+  // Recording on every language change counted non-English visits twice.
+  const recordPage = React.useCallback(() => {
+    if (recorded.current) return;
+    recorded.current = true;
+    const match = pageFromPath(window.location.pathname);
+    if (!match) return;
+    const routeLanguage = supportedLanguage(window.location.pathname.split("/")[1]) ?? analyticsLanguage(currentLanguage.current);
+    const blogSlug = match.blogPost ? blogSlugFromMarker(document.querySelector("[data-analytics-blog-post]")?.getAttribute("data-analytics-blog-post")) : null;
+    // A blog address without a published post is a missing page, not a post view.
+    const page = match.blogPost && !blogSlug ? "other" : match.page;
+    recordSitePage(page, routeLanguage, blogSlug);
+  }, []);
+
+  React.useEffect(() => {
+    if (ready) recordPage();
+  }, [ready, recordPage]);
+
+  React.useEffect(() => {
+    const timer = window.setTimeout(recordPage, LANGUAGE_WAIT_MILLISECONDS);
+    return () => window.clearTimeout(timer);
+  }, [recordPage]);
 
   React.useEffect(() => {
     function recordLink(event: MouseEvent) {
@@ -45,7 +47,7 @@ export function SiteAnalytics() {
       const anchor = event.target.closest<HTMLAnchorElement>("a[href]");
       if (!anchor) return;
       try {
-        const action = actionFromLink(new URL(anchor.href, window.location.href));
+        const action = actionFromLink(new URL(anchor.href, window.location.href), window.location.origin);
         if (action) recordSiteAction(action);
       } catch {
         // Invalid links are ignored without affecting navigation.
