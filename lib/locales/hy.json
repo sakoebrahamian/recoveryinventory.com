@@ -2742,5 +2742,14 @@
   "Days 1–7": "1–7-րդ օրեր",
   "Days 8–14": "8–14-րդ օրեր",
   "Days 15–21": "15–21-րդ օրեր",
-  "Days 22–30": "22–30-րդ օրեր"
+  "Days 22–30": "22–30-րդ օրեր",
+  "Exact totals from account records for every open account, not just this period.": "Ճշգրիտ թվեր՝ բոլոր բաց հաշիվների գրառումներից, ոչ միայն այս ժամանակահատվածի։",
+  "Account age": "Հաշվի տարիք",
+  "Subscriptions and deletion requests": "Բաժանորդագրություններ և ջնջման հարցումներ",
+  "Have subscribed at some point": "Երբևէ բաժանորդագրվել են",
+  "Waiting to be deleted": "Սպասում են ջնջման",
+  "Opened in the last 30 days": "Բացվել են վերջին 30 օրում",
+  "1 to 3 months ago": "1-ից 3 ամիս առաջ",
+  "3 to 12 months ago": "3-ից 12 ամիս առաջ",
+  "Over a year ago": "Ավելի քան մեկ տարի առաջ"
 }

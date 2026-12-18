@@ -2742,5 +2742,14 @@
   "Days 1–7": "Ημέρες 1–7",
   "Days 8–14": "Ημέρες 8–14",
   "Days 15–21": "Ημέρες 15–21",
-  "Days 22–30": "Ημέρες 22–30"
+  "Days 22–30": "Ημέρες 22–30",
+  "Exact totals from account records for every open account, not just this period.": "Ακριβή σύνολα από τα αρχεία όλων των ανοιχτών λογαριασμών, όχι μόνο αυτής της περιόδου.",
+  "Account age": "Ηλικία λογαριασμού",
+  "Subscriptions and deletion requests": "Συνδρομές και αιτήματα διαγραφής",
+  "Have subscribed at some point": "Έχουν κάνει συνδρομή κάποια στιγμή",
+  "Waiting to be deleted": "Σε αναμονή διαγραφής",
+  "Opened in the last 30 days": "Άνοιξαν τις τελευταίες 30 ημέρες",
+  "1 to 3 months ago": "Πριν από 1 έως 3 μήνες",
+  "3 to 12 months ago": "Πριν από 3 έως 12 μήνες",
+  "Over a year ago": "Πριν από πάνω από έναν χρόνο"
 }

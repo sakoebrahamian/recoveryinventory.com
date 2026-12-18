@@ -128,6 +128,11 @@ export const COPY = expandLocalizedRecord({
     tenure: "How long they stayed",
     reasons: "Reason given",
     unknown: "Unknown",
+    accountsTotalHelp: "Exact totals from account records for every open account, not just this period.",
+    accountAge: "Account age",
+    accountHistory: "Subscriptions and deletion requests",
+    everSubscribed: "Have subscribed at some point",
+    pendingDeletion: "Waiting to be deleted",
     close: "Close",
   },
   es: {
@@ -255,6 +260,11 @@ export const COPY = expandLocalizedRecord({
     tenure: "Tiempo que se quedaron",
     reasons: "Motivo indicado",
     unknown: "Desconocido",
+    accountsTotalHelp: "Totales exactos de los registros de cuentas para todas las cuentas abiertas, no solo de este período.",
+    accountAge: "Antigüedad de la cuenta",
+    accountHistory: "Suscripciones y solicitudes de eliminación",
+    everSubscribed: "Se han suscrito alguna vez",
+    pendingDeletion: "Pendientes de eliminación",
     close: "Cerrar",
   },
   fa: {
@@ -382,6 +392,11 @@ export const COPY = expandLocalizedRecord({
     tenure: "مدت ماندن",
     reasons: "دلیل اعلام‌شده",
     unknown: "نامشخص",
+    accountsTotalHelp: "مجموع دقیق از سوابق همه حساب‌های باز، نه فقط این بازه.",
+    accountAge: "قدمت حساب",
+    accountHistory: "اشتراک‌ها و درخواست‌های حذف",
+    everSubscribed: "در زمانی مشترک شده‌اند",
+    pendingDeletion: "در انتظار حذف",
     close: "بستن",
   },
 });
@@ -404,6 +419,7 @@ type LabelGroups = {
   tenure: Record<string, string>;
   reasons: Record<string, string>;
   freeAges: Record<string, string>;
+  accountAges: Record<string, string>;
 };
 
 export type LabelGroup = keyof LabelGroups;
@@ -446,6 +462,7 @@ export const LABELS: Record<Language, LabelGroups> = expandLocalizedRecord<Label
     tenure: { underMonth: "Less than a month", months1to3: "1 to 3 months", months3to12: "3 to 12 months", overYear: "Over a year" },
     reasons: { too_expensive: "Too expensive", missing_features: "Missing features", switched_service: "Switched to another service", unused: "Not using it enough", customer_service: "Customer service", too_complex: "Too complicated", low_quality: "Quality concerns", other: "Other reason", cancellation_requested: "Canceled, no reason given", payment_failed: "Payment failed", payment_disputed: "Payment disputed", unknown: "Unknown" },
     freeAges: { days1to7: "Days 1–7", days8to14: "Days 8–14", days15to21: "Days 15–21", days22to30: "Days 22–30" },
+    accountAges: { days30: "Opened in the last 30 days", months1to3: "1 to 3 months ago", months3to12: "3 to 12 months ago", overYear: "Over a year ago" },
   },
   es: {
     pages: {
@@ -484,6 +501,7 @@ export const LABELS: Record<Language, LabelGroups> = expandLocalizedRecord<Label
     tenure: { underMonth: "Menos de un mes", months1to3: "De 1 a 3 meses", months3to12: "De 3 a 12 meses", overYear: "Más de un año" },
     reasons: { too_expensive: "Demasiado caro", missing_features: "Faltan funciones", switched_service: "Cambió a otro servicio", unused: "No lo usa lo suficiente", customer_service: "Atención al cliente", too_complex: "Demasiado complicado", low_quality: "Problemas de calidad", other: "Otro motivo", cancellation_requested: "Cancelada sin motivo indicado", payment_failed: "Pago fallido", payment_disputed: "Pago disputado", unknown: "Desconocido" },
     freeAges: { days1to7: "Días 1–7", days8to14: "Días 8–14", days15to21: "Días 15–21", days22to30: "Días 22–30" },
+    accountAges: { days30: "Abiertas en los últimos 30 días", months1to3: "Hace 1 a 3 meses", months3to12: "Hace 3 a 12 meses", overYear: "Hace más de un año" },
   },
   fa: {
     pages: {
@@ -522,5 +540,6 @@ export const LABELS: Record<Language, LabelGroups> = expandLocalizedRecord<Label
     tenure: { underMonth: "کمتر از یک ماه", months1to3: "۱ تا ۳ ماه", months3to12: "۳ تا ۱۲ ماه", overYear: "بیش از یک سال" },
     reasons: { too_expensive: "بیش از حد گران", missing_features: "نبود امکانات لازم", switched_service: "رفتن به سرویس دیگر", unused: "استفاده کم", customer_service: "پشتیبانی", too_complex: "بیش از حد پیچیده", low_quality: "نگرانی درباره کیفیت", other: "دلیل دیگر", cancellation_requested: "لغو بدون اعلام دلیل", payment_failed: "پرداخت ناموفق", payment_disputed: "اعتراض به پرداخت", unknown: "نامشخص" },
     freeAges: { days1to7: "روزهای ۱ تا ۷", days8to14: "روزهای ۸ تا ۱۴", days15to21: "روزهای ۱۵ تا ۲۱", days22to30: "روزهای ۲۲ تا ۳۰" },
+    accountAges: { days30: "بازشده در ۳۰ روز گذشته", months1to3: "۱ تا ۳ ماه پیش", months3to12: "۳ تا ۱۲ ماه پیش", overYear: "بیش از یک سال پیش" },
   },
 });

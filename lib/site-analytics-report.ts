@@ -46,6 +46,7 @@ export const SITE_ANALYTICS_BILLING_EVENTS: Record<string, SiteAnalyticsBillingK
 type Counts = Record<string, number>;
 
 export const SITE_ANALYTICS_FREE_PERIOD_BUCKETS = ["days1to7", "days8to14", "days15to21", "days22to30"] as const;
+export const SITE_ANALYTICS_ACCOUNT_AGE_BUCKETS = ["days30", "months1to3", "months3to12", "overYear"] as const;
 
 export type SiteAnalyticsBusiness = {
   accountsTotal: number;
@@ -63,6 +64,12 @@ export type SiteAnalyticsBusiness = {
   newAccountsSubscribed: number;
   /** Free accounts in their first 30 days, by how far into that period they are. */
   freePeriodAges: Counts;
+  /** All open accounts by how long ago they were opened. */
+  accountAges: Counts;
+  /** Accounts that have started a subscription at some point, paid or free. */
+  everSubscribed: number;
+  /** Deletion requests still waiting; null where the deletion table is not set up. */
+  pendingDeletion: number | null;
 };
 
 /** Breakdowns of the visits that led to an action. */

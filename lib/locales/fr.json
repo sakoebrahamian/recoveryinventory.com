@@ -2742,5 +2742,14 @@
   "Days 1–7": "Jours 1 à 7",
   "Days 8–14": "Jours 8 à 14",
   "Days 15–21": "Jours 15 à 21",
-  "Days 22–30": "Jours 22 à 30"
+  "Days 22–30": "Jours 22 à 30",
+  "Exact totals from account records for every open account, not just this period.": "Totaux exacts d’après les comptes, pour tous les comptes ouverts et pas seulement cette période.",
+  "Account age": "Ancienneté du compte",
+  "Subscriptions and deletion requests": "Abonnements et demandes de suppression",
+  "Have subscribed at some point": "Se sont abonnés au moins une fois",
+  "Waiting to be deleted": "En attente de suppression",
+  "Opened in the last 30 days": "Ouverts au cours des 30 derniers jours",
+  "1 to 3 months ago": "Il y a 1 à 3 mois",
+  "3 to 12 months ago": "Il y a 3 à 12 mois",
+  "Over a year ago": "Il y a plus d’un an"
 }
