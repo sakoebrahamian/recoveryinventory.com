@@ -19,6 +19,7 @@ const bundle = await build({
       import { POST } from "./app/api/site-analytics/route";
       import { GET } from "./app/api/site-analytics/report/route";
       import { GET as getUsernames } from "./app/api/site-analytics/usernames/route";
+      import { GET as getStripe } from "./app/api/site-analytics/stripe/route";
       const RealDate = Date;
       let now = ${now} * 1_000;
       globalThis.Date = class extends RealDate {
@@ -31,6 +32,7 @@ const bundle = await build({
           now = (${now} + Number(request.headers.get("x-test-elapsed") ?? 0)) * 1_000;
           if (request.method === "POST") return POST(request);
           if (new URL(request.url).pathname === "/api/site-analytics/usernames") return getUsernames(request);
+          if (new URL(request.url).pathname === "/api/site-analytics/stripe") return getStripe(request);
           return GET(request);
         },
       };
@@ -79,6 +81,9 @@ assert.equal(referred("https://l.facebook.com/"), "facebook");
 assert.equal(referred("https://t.co/abc"), "x");
 assert.equal(referred("https://googleusercontent.com/"), "other");
 assert.equal(referred("https://example.org/"), "other");
+assert.equal(referred("https://checkout.stripe.com/c/pay/cs_test"), "direct", "Returning from payment is the same visit");
+assert.equal(referred("https://billing.stripe.com/p/session"), "direct");
+assert.equal(referred("https://blog.recoveryinventory.com/post"), "direct", "Our own subdomains are not a new source");
 assert.equal(classify.sourceFromTag("heycatch"), "short_link");
 assert.equal(classify.sourceFromTag("Newsletter"), "newsletter");
 assert.equal(classify.sourceFromTag("direct"), null);
@@ -97,13 +102,48 @@ assert.equal(classify.countryFromRequest(new Request("https://analytics.test", {
 assert.equal(classify.blogSlugFromMarker("Daily-Tips"), "daily-tips");
 assert.equal(classify.blogSlugFromMarker("bad:slug"), null);
 
+const day0 = now;
+const stripeRequests = [];
+const stripeData = {
+  subscriptions: [
+    { id: "sub_paid", status: "active", created: day0 - 3_600, start_date: day0 - 3_600, metadata: { user_id: "member", billing_plan: "yearly" },
+      items: { data: [{ quantity: 1, price: { currency: "usd", unit_amount: 2_500, recurring: { interval: "year", interval_count: 1 } } }] }, discounts: [] },
+    { id: "sub_free", status: "active", created: day0 - 7_200, start_date: day0 - 7_200, metadata: { user_id: "anonymous", billing_plan: "monthly", no_charge_membership: "1" },
+      items: { data: [{ quantity: 1, price: { currency: "usd", unit_amount: 499, recurring: { interval: "month", interval_count: 1 } } }] },
+      discounts: [{ id: "di_1", promotion_code: "promo_friends", coupon: { percent_off: 100 } }] },
+    { id: "sub_ended", status: "canceled", created: day0 - 200 * 86_400, start_date: day0 - 200 * 86_400, ended_at: day0 - 3_600,
+      cancellation_details: { feedback: "too_expensive", reason: "cancellation_requested" }, metadata: { billing_plan: "monthly" },
+      items: { data: [{ quantity: 1, price: { currency: "usd", unit_amount: 499, recurring: { interval: "month", interval_count: 1 } } }] } },
+    { id: "sub_leaving", status: "active", created: day0 - 40 * 86_400, cancel_at_period_end: true, metadata: { billing_plan: "yearly" },
+      items: { data: [{ quantity: 1, price: { currency: "usd", unit_amount: 2_500, recurring: { interval: "year", interval_count: 1 } } }] } },
+    { id: "sub_unpaid_checkout", status: "incomplete", created: day0 - 60, metadata: {}, items: { data: [] } },
+  ],
+  sessions: [
+    { id: "cs_done", mode: "subscription", status: "complete", metadata: { billing_plan: "yearly" } },
+    { id: "cs_left", mode: "subscription", status: "expired", metadata: { billing_plan: "monthly" } },
+    { id: "cs_other", mode: "payment", status: "complete", metadata: {} },
+  ],
+};
+async function fakeStripe(request) {
+  const url = new URL(request.url);
+  stripeRequests.push(url.pathname + url.search);
+  assert.equal(url.hostname, "api.stripe.com");
+  assert.equal(request.headers.get("authorization"), "Bearer sk_test_analytics");
+  const list = (data) => Response.json({ object: "list", data, has_more: false });
+  if (url.pathname === "/v1/subscriptions") return list(stripeData.subscriptions);
+  if (url.pathname === "/v1/checkout/sessions") return list(stripeData.sessions);
+  if (url.pathname === "/v1/promotion_codes/promo_friends") return Response.json({ id: "promo_friends", code: "FRIENDS" });
+  return Response.json({ error: { message: "Unexpected Stripe request" } }, { status: 404 });
+}
+
 const runtime = new Miniflare({
   cf: false,
   host: "127.0.0.1",
   compatibilityDate: "2025-04-01",
   modules: true,
   script: bundle.outputFiles[0].text,
-  bindings: { ANALYTICS_ADMIN_EMAIL: owner },
+  bindings: { ANALYTICS_ADMIN_EMAIL: owner, STRIPE_SECRET_KEY: "sk_test_analytics" },
+  outboundService: fakeStripe,
   d1Databases: ["DB"],
 });
 
@@ -237,7 +277,7 @@ try {
   assert.equal((await post([{ metric: "campaign", label: "Bad Campaign!" }])).status, 400);
   assert.equal((await post([{ metric: "device", label: "watch" }])).status, 400);
   assert.equal((await post([{ metric: "blog_post", label: "a:b" }])).status, 400);
-  assert.equal((await post([...entry, { metric: "page", label: "home" }])).status, 400, "At most eight events");
+  assert.equal((await post([...entry, ...entry.slice(0, 5)])).status, 400, "At most twelve events");
   assert.equal((await post(entry, { cookie: "ri_session=test-session-owner", "cf-ipcountry": "CA" })).status, 204);
   const detailed = await (await get(`days=7&through=${day}`)).json();
   assert.equal(detailed.pages.blog_post, 1, "The owner's own visit is not counted");
@@ -302,7 +342,79 @@ try {
   assert.equal(lastDay.previous.totals, null, "Hourly collection started too recently to compare visits");
   assert.equal(lastDay.previous.billing.failedPayments, 0);
 
-  console.log("Owner analytics checks passed: authorization, registered usernames, rolling boundaries, partial hours, daily history, breakdowns, retention, GPC, page and source classification, visit details, owner exclusion, name limits, exact member and billing totals, and period comparisons.");
+  // Where visits behind actions came from, and which sources land on which pages.
+  const actionEvents = [
+    { metric: "action", label: "account_created" },
+    { metric: "action_source", label: "account_created:google" },
+    { metric: "action_page", label: "account_created:learn_step10" },
+    { metric: "action_device", label: "account_created:tablet" },
+    { metric: "action_campaign", label: "account_created:spring-newsletter" },
+  ];
+  assert.equal((await post(actionEvents)).status, 204);
+  assert.equal((await post([{ metric: "action_page", label: "account_created:workspace" }])).status, 204);
+  assert.equal((await post([{ metric: "landing_source", label: "learn_step10:google" }, { metric: "blog_entry", label: "daily-inventory-tips" }])).status, 204);
+  assert.equal((await post([{ metric: "action_page", label: "account_created:secret-page" }])).status, 400);
+  assert.equal((await post([{ metric: "action_device", label: "account_created" }])).status, 400);
+  assert.equal((await post([{ metric: "landing_source", label: "home:google:extra" }])).status, 400);
+  assert.equal((await post([{ metric: "action_country", label: "account_created:US" }])).status, 400, "Browsers can't send a country");
+  const actions = await (await get(`days=7&through=${day}`)).json();
+  assert.equal(actions.actionSources.account_created.google, 1);
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(actions.actionDetails.account_created.pages).filter(([, count]) => count > 0)),
+    { learn_step10: 1, workspace: 1 },
+  );
+  assert.equal(actions.actionDetails.account_created.devices.tablet, 1);
+  assert.deepEqual(actions.actionDetails.account_created.campaigns, { "spring-newsletter": 1 });
+  assert.deepEqual(actions.actionDetails.account_created.countries, { US: 1 }, "Country is added by the server for each action");
+  assert.equal(actions.landingSources.learn_step10.google, 1);
+  assert.deepEqual(actions.blogEntries, { "daily-inventory-tips": 1 });
+
+  // New-account and free-period details from account records.
+  const details = await (await get(`days=7&through=${day}&offset=0`)).json();
+  assert.deepEqual(details.business.newAccountTypes, { email: 2 });
+  assert.deepEqual(details.business.newAccountLanguages, { en: 2 });
+  assert.equal(details.business.newAccountsSubscribed, 0);
+  assert.deepEqual(details.business.freePeriodAges, { days1to7: 1, days8to14: 1, days15to21: 0, days22to30: 0 });
+
+  // Exact subscription details from Stripe: counts only, never identifiers.
+  assert.equal((await runtime.dispatchFetch(`https://analytics.test/api/site-analytics/stripe?days=7&through=${day}`, {
+    headers: { cookie: "ri_session=test-session-member" },
+  })).status, 403);
+  const stripeResponse = await runtime.dispatchFetch(`https://analytics.test/api/site-analytics/stripe?days=7&through=${day}&offset=0`, {
+    headers: { cookie: "ri_session=test-session-owner" },
+  });
+  assert.equal(stripeResponse.headers.get("cache-control"), "private, no-store");
+  const stripeText = await stripeResponse.text();
+  for (const secret of ["sub_", "cs_", "promo_", "cus_", "member", "anonymous", "owner@"]) {
+    assert.ok(!stripeText.includes(secret), `Stripe summary must not include ${secret}`);
+  }
+  const stripe = JSON.parse(stripeText);
+  assert.equal(stripe.available, true);
+  assert.equal(stripe.partial, false);
+  assert.deepEqual(stripe.newSubscriptions, {
+    total: 2,
+    kinds: { paid: 1, free: 1 },
+    plans: { yearly: 1, monthly: 1 },
+    promotionCodes: { none: 1, FRIENDS: 1 },
+    timeToSubscribe: { sameDay: 1, withinMonth: 1 },
+    statuses: { active: 2 },
+    languages: { en: 2 },
+    accountTypes: { email: 1, username: 1 },
+    yearlyValue: 2_500,
+  });
+  assert.deepEqual(stripe.checkouts, { total: 2, outcomes: { completed: 1, abandoned: 1 }, plans: { yearly: 1, monthly: 1 } });
+  assert.deepEqual(stripe.cancellations, { total: 1, plans: { monthly: 1 }, tenure: { months3to12: 1 }, reasons: { too_expensive: 1 } });
+  assert.deepEqual(stripe.active, {
+    total: 3, plans: { yearly: 2, monthly: 1 }, kinds: { paid: 2, free: 1 }, statuses: { active: 3 }, setToCancel: 1, monthlyValue: 416,
+  });
+  assert.ok(stripeRequests.some((request) => request.startsWith("/v1/checkout/sessions?created%5Bgte%5D=")), "Checkouts are limited to the period");
+  stripeData.subscriptions = null;
+  const failed = await (await runtime.dispatchFetch(`https://analytics.test/api/site-analytics/stripe?hours=24`, {
+    headers: { cookie: "ri_session=test-session-owner" },
+  })).json();
+  assert.deepEqual(failed, { available: false, reason: "failed" });
+
+  console.log("Owner analytics checks passed: authorization, registered usernames, rolling boundaries, partial hours, daily history, breakdowns, retention, GPC, page and source classification, visit details, owner exclusion, name limits, exact member and billing totals, period comparisons, action details, landing sources, new-account details and the Stripe summary.");
 } finally {
   await runtime.dispose();
 }

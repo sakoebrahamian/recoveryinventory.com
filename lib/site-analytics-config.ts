@@ -77,6 +77,12 @@ export const SITE_ANALYTICS_ACTIONS = [
 
 export const SITE_ANALYTICS_DEVICES = ["phone", "tablet", "desktop"] as const;
 
+/** Where a visit that led to an action began. "workspace" means it started inside the member area. */
+export const SITE_ANALYTICS_ATTRIBUTION_PAGES = [...SITE_ANALYTICS_PAGES, "workspace"] as const;
+
+/** Actions whose visits are broken down by landing page, device, country and campaign in the report. */
+export const SITE_ANALYTICS_CONVERSIONS = ["account_created", "checkout_started", "membership_activated"] as const;
+
 /** Metrics a browser may send. Country is added by the server from Cloudflare's network data. */
 export const SITE_ANALYTICS_CLIENT_METRICS = [
   "page",
@@ -87,20 +93,27 @@ export const SITE_ANALYTICS_CLIENT_METRICS = [
   "campaign",
   "blog_post",
   "device",
+  "landing_source",
+  "blog_entry",
   "action",
   "action_source",
+  "action_page",
+  "action_device",
+  "action_campaign",
 ] as const;
-export const SITE_ANALYTICS_METRICS = [...SITE_ANALYTICS_CLIENT_METRICS, "country"] as const;
+export const SITE_ANALYTICS_METRICS = [...SITE_ANALYTICS_CLIENT_METRICS, "country", "action_country"] as const;
 
 /** Open-ended labels are capped per day so a flood of invented values cannot fill the database. */
 export const SITE_ANALYTICS_OPEN_LABEL_DAILY_LIMIT = 200;
-export const SITE_ANALYTICS_MAX_EVENTS = 8;
+export const SITE_ANALYTICS_MAX_EVENTS = 12;
+export const SITE_ANALYTICS_MAX_BYTES = 4096;
 
 export type SiteAnalyticsPage = (typeof SITE_ANALYTICS_PAGES)[number];
 export type SiteAnalyticsLanguage = (typeof SITE_ANALYTICS_LANGUAGES)[number];
 export type SiteAnalyticsSource = (typeof SITE_ANALYTICS_SOURCES)[number];
 export type SiteAnalyticsAction = (typeof SITE_ANALYTICS_ACTIONS)[number];
 export type SiteAnalyticsDevice = (typeof SITE_ANALYTICS_DEVICES)[number];
+export type SiteAnalyticsAttributionPage = (typeof SITE_ANALYTICS_ATTRIBUTION_PAGES)[number];
 export type SiteAnalyticsClientMetric = (typeof SITE_ANALYTICS_CLIENT_METRICS)[number];
 export type SiteAnalyticsMetric = (typeof SITE_ANALYTICS_METRICS)[number];
 
@@ -128,6 +141,10 @@ export function isSiteAnalyticsDevice(value: unknown): value is SiteAnalyticsDev
   return oneOf(SITE_ANALYTICS_DEVICES, value);
 }
 
+export function isSiteAnalyticsAttributionPage(value: unknown): value is SiteAnalyticsAttributionPage {
+  return oneOf(SITE_ANALYTICS_ATTRIBUTION_PAGES, value);
+}
+
 export function isSiteAnalyticsClientMetric(value: unknown): value is SiteAnalyticsClientMetric {
   return oneOf(SITE_ANALYTICS_CLIENT_METRICS, value);
 }
@@ -147,5 +164,5 @@ export function isSiteAnalyticsCountry(value: unknown): value is string {
 }
 
 export function isOpenLabelMetric(metric: string): boolean {
-  return metric === "campaign" || metric === "blog_post";
+  return metric === "campaign" || metric === "blog_post" || metric === "blog_entry" || metric === "action_campaign";
 }

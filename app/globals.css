@@ -10975,8 +10975,8 @@ html[dir="rtl"] .ri-learning-preview {
 .site-report-detail {
   position: fixed;
   inset: 0;
-  width: min(32rem, calc(100% - 2rem));
-  max-height: min(40rem, calc(100dvh - 2rem));
+  width: min(34rem, calc(100% - 2rem));
+  max-height: min(44rem, calc(100dvh - 2rem));
   overflow: auto;
   margin: auto;
   border: 1px solid rgb(var(--theme-ink-rgb, 23 63 58) / 0.2);
@@ -11027,7 +11027,8 @@ html[dir="rtl"] .ri-learning-preview {
   color: var(--theme-surface, #fffdf9);
 }
 
-.site-report-detail-total {
+/* More specific than the member-page paragraph size so the headline number stays large. */
+.site-analytics-page .site-report-detail .site-report-detail-total {
   margin: 0.15rem 0 0.65rem;
   font-family: Georgia, serif;
   font-size: 2.8rem;
@@ -11216,12 +11217,47 @@ html[dir="rtl"] .ri-learning-preview {
   gap: 0.75rem;
 }
 
-.site-report-business-stats > div {
+.site-report-business-stats > :is(div, button) {
+  position: relative;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  border: 1px solid transparent;
   border-radius: 16px;
   background: var(--theme-tint);
+  color: inherit;
+  font: inherit;
+  text-align: start;
   padding: 0.9rem 1rem;
+}
+
+.site-report-business-stats > button {
+  cursor: pointer;
+}
+
+.site-report-business-stats > button:hover {
+  border-color: var(--ocean);
+}
+
+.site-report-business-stats > button:focus-visible {
+  outline: 2px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+.site-report-business-stats .site-report-card-info {
+  color: var(--ocean);
+}
+
+.site-report-detail-section {
+  margin-top: 1rem;
+}
+
+.site-report-detail-section h3 {
+  margin: 0 0 0.25rem;
+}
+
+.site-report-detail-section dl {
+  margin: 0;
 }
 
 .site-report-business-stats strong {

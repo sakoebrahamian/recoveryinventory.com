@@ -6,8 +6,10 @@ import { translateForLanguage } from "@/lib/localization";
 import {
   SITE_ANALYTICS_BILLING_KEYS,
   SITE_ANALYTICS_RECENT_HOURS,
+  SITE_ANALYTICS_FREE_PERIOD_BUCKETS,
   type SiteAnalyticsPeriod,
   type SiteAnalyticsReportData,
+  type SiteAnalyticsStripeReport,
   type SiteAnalyticsTotals,
 } from "@/lib/site-analytics-report";
 import * as React from "react";
@@ -54,6 +56,15 @@ function ranked(values: Counts): Array<[string, number]> {
   return Object.entries(values).filter(([, count]) => count > 0).sort((left, right) => right[1] - left[1]);
 }
 
+function reportQuery(range: number): string {
+  return range === SITE_ANALYTICS_RECENT_HOURS
+    ? `hours=${range}`
+    : `days=${range}&through=${localDay()}&offset=${-new Date().getTimezoneOffset()}`;
+}
+
+const DEMO_SECTIONS = ["demo_step10", "demo_step4", "demo_analytics", "demo_learning"] as const;
+const CONVERSION_ACTIONS = ["account_created", "checkout_started", "membership_activated"] as const;
+
 function defaultGrouping(range: number): Grouping {
   if (range >= 395) return "month";
   if (range >= 90) return "week";
@@ -88,13 +99,20 @@ function groupDays(daily: Array<SiteAnalyticsPeriod & { day: string }>, grouping
   return groups;
 }
 
+type DetailRow = readonly [label: string, value: number | string];
+type DetailSection = { title: string; rows: DetailRow[] };
+type StripeView = "newSubscriptions" | "checkouts" | "cancellations" | "active";
+
 type Detail = {
   title: string;
   total?: number;
   description?: string;
-  group?: string;
-  rows?: Array<readonly [label: string, count: number]>;
+  sections?: DetailSection[];
+  /** Exact Stripe details, loaded when the popup opens. */
+  stripe?: StripeView;
 };
+
+type StripeState = { key: string; data: SiteAnalyticsStripeReport | null };
 
 type TrendBar = {
   id: string;
@@ -253,12 +271,13 @@ function Change({ current, previous, copy, format }: {
 
 type ListRow = { key: string; label: string; count: number };
 
-function BreakdownList({ title, rows, copy, formatNumber, select, showAll, className = "dashboard-card site-report-list", extra }: {
+function BreakdownList({ title, rows, copy, formatNumber, select, selectable, showAll, className = "dashboard-card site-report-list", extra }: {
   title: string;
   rows: ListRow[];
   copy: ReportCopy;
   formatNumber: (count: number) => string;
   select?: (row: ListRow) => void;
+  selectable?: (row: ListRow) => boolean;
   showAll: (title: string, rows: ListRow[]) => void;
   className?: string;
   extra?: (row: ListRow) => React.ReactNode;
@@ -271,16 +290,17 @@ function BreakdownList({ title, rows, copy, formatNumber, select, showAll, class
         <>
           <ol>{visible.map((row) => {
             const note = extra?.(row);
+            const clickable = select && (selectable?.(row) ?? true);
             const content = (
               <>
                 {note ? <span className="site-report-row-label"><bdi>{row.label}</bdi>{note}</span> : <span><bdi>{row.label}</bdi></span>}
                 <strong>{formatNumber(row.count)}</strong>
-                {select && <Info size={15} aria-hidden="true" />}
+                {clickable && <Info size={15} aria-hidden="true" />}
               </>
             );
             return (
               <li key={row.key}>
-                {select
+                {clickable
                   ? <button type="button" aria-haspopup="dialog" onClick={() => select(row)}>{content}</button>
                   : <div className="site-report-row">{content}</div>}
               </li>
@@ -321,10 +341,8 @@ export function SiteAnalyticsReport() {
 
   React.useEffect(() => {
     const controller = new AbortController();
-    const offset = -new Date().getTimezoneOffset();
-    const query = range === SITE_ANALYTICS_RECENT_HOURS ? `hours=${range}` : `days=${range}&through=${localDay()}&offset=${offset}`;
 
-    fetch(`/api/site-analytics/report?${query}`, { cache: "no-store", signal: controller.signal })
+    fetch(`/api/site-analytics/report?${reportQuery(range)}`, { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         const result = await response.json() as SiteAnalyticsReportData & { error?: string };
         if (!response.ok) {
@@ -346,6 +364,25 @@ export function SiteAnalyticsReport() {
 
     return () => controller.abort();
   }, [copy.denied, copy.failed, language, range, refreshVersion]);
+
+  // Stripe details load only when a billing popup needs them, once per period and refresh.
+  const [stripe, setStripe] = React.useState<StripeState | null>(null);
+  const stripeKey = `${range}:${refreshVersion}`;
+  const needsStripe = Boolean(detail?.stripe) && stripe?.key !== stripeKey;
+  React.useEffect(() => {
+    if (!needsStripe) return;
+    const controller = new AbortController();
+    fetch(`/api/site-analytics/stripe?${reportQuery(range)}`, { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Stripe details request failed.");
+        const data = await response.json() as SiteAnalyticsStripeReport;
+        if (!controller.signal.aborted) setStripe({ key: stripeKey, data });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setStripe({ key: stripeKey, data: { available: false, reason: "failed" } });
+      });
+    return () => controller.abort();
+  }, [needsStripe, range, stripeKey]);
 
   React.useEffect(() => {
     if (detail && dialog.current && !dialog.current.open) dialog.current.showModal();
@@ -385,6 +422,7 @@ export function SiteAnalyticsReport() {
       dateTime: dateTimeFormat(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }),
       number: new Intl.NumberFormat(locale),
       percent: new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1, minimumFractionDigits: 1 }),
+      decimal: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
       change: new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" }),
       regions,
       languageDisplay,
@@ -430,17 +468,24 @@ export function SiteAnalyticsReport() {
     return copy[key];
   }
 
-  function rowsOf(values: Counts, label: (key: string) => string): ListRow[] {
-    return ranked(values).map(([key, count]) => ({ key, label: label(key), count }));
+  function rowsOf(values: Counts | undefined, label: (key: string) => string): ListRow[] {
+    return ranked(values ?? {}).map(([key, count]) => ({ key, label: label(key), count }));
   }
 
-  function showRows(title: string, rows: ListRow[], extras: Partial<Detail> = {}) {
-    setDetail({ title, ...extras, rows: rows.map((row) => [row.label, row.count] as const) });
+  function section(title: string, values: Counts | undefined, label: (key: string) => string): DetailSection {
+    return { title, rows: rowsOf(values, label).map((row) => [row.label, row.count] as const) };
   }
 
-  function showBreakdown(title: string, total: number, group: string, values: Counts, label: (key: string) => string, description?: string) {
-    showRows(title, rowsOf(values, label), { total, group, description });
+  function showRows(title: string, rows: ListRow[]) {
+    setDetail({ title, sections: [{ title, rows: rows.map((row) => [row.label, row.count] as const) }] });
   }
+
+  const sourceLabel = (key: string) => labelFor("sources", key);
+  const pageLabel = (key: string) => labelFor("pages", key);
+  const deviceLabel = (key: string) => labelFor("devices", key);
+  const campaignLabel = (key: string) => key.length === 1 ? `recoveryinventory.com/${key}` : key;
+  const accountTypeLabel = (key: string) => labelFor("accountTypes", key);
+  const memberLanguageLabel = (key: string) => key === "unknown" ? copy.unknown : languageLabel(key);
 
   const hourly = report && "hourly" in report ? report : null;
   const daily = report && "daily" in report ? report : null;
@@ -481,7 +526,7 @@ export function SiteAnalyticsReport() {
 
   function showChartDetail(bar: TrendBar) {
     setDetail(bar.available || EXACT_METRICS.has(metric)
-      ? { title: bar.title, rows: CHART_METRICS.map((key) => [metricLabel(key), bar.totals[key]] as const) }
+      ? { title: bar.title, sections: [{ title: chartTitle, rows: CHART_METRICS.map((key) => [metricLabel(key), bar.totals[key]] as const) }] }
       : { title: bar.title, description: copy.hourlyUnavailable });
   }
 
@@ -491,56 +536,293 @@ export function SiteAnalyticsReport() {
       .sort((left, right) => report.sources[right] - report.sources[left])
     : [];
 
-  const sourceLabel = (key: string) => labelFor("sources", key);
-  const pageLabel = (key: string) => labelFor("pages", key);
+  /** Where the visits behind an action came from, by source, landing page, device, country and campaign. */
+  function actionSections(action: string): DetailSection[] {
+    if (!report) return [];
+    const detail = report.actionDetails[action];
+    return [
+      section(copy.source, report.actionSources[action], sourceLabel),
+      section(copy.landingPage, detail?.pages, pageLabel),
+      section(copy.devices, detail?.devices, deviceLabel),
+      section(copy.countries, detail?.countries, countryLabel),
+      section(copy.campaigns, detail?.campaigns, campaignLabel),
+    ];
+  }
 
-  const cardBreakdowns = report && {
-    pageViews: { group: copy.pages, values: report.pages, label: pageLabel },
-    entries: { group: copy.source, values: report.sources, label: sourceLabel, description: copy.entriesHelp },
-    demoVisits: { group: copy.languages, values: report.pageLanguages.demo, label: languageLabel },
-    joinVisits: { group: copy.languages, values: report.pageLanguages.join, label: languageLabel },
-    accounts: { group: copy.source, values: report.actionSources.account_created, label: sourceLabel, description: copy.sourceAttribution },
-    checkouts: { group: copy.source, values: report.actionSources.checkout_started, label: sourceLabel, description: copy.sourceAttribution },
-    activations: { group: copy.source, values: report.actionSources.membership_activated, label: sourceLabel, description: copy.sourceAttribution },
-  };
+  function newAccountSections(): DetailSection[] {
+    if (!business) return [];
+    return [
+      { title: copy.exactFromRecords, rows: [[copy.newAccounts, business.newAccounts], [copy.haveSubscribed, business.newAccountsSubscribed]] },
+      section(copy.accountTypes, business.newAccountTypes, accountTypeLabel),
+      section(copy.memberLanguages, business.newAccountLanguages, memberLanguageLabel),
+    ];
+  }
+
+  function openAction(action: string, title = actionLabel(action)) {
+    if (!report) return;
+    const conversion = (CONVERSION_ACTIONS as readonly string[]).includes(action);
+    const notes = [
+      conversion ? copy.sourceAttribution : null,
+      conversion ? copy.visitDetailsNote : null,
+      action === "membership_activated" ? copy.promoNote : null,
+    ].filter(Boolean).join(" ");
+    setDetail({
+      title,
+      total: report.actions[action] ?? 0,
+      description: notes || undefined,
+      sections: [...actionSections(action), ...(action === "account_created" ? newAccountSections() : [])],
+      stripe: action === "checkout_started" ? "checkouts" : action === "membership_activated" ? "newSubscriptions" : undefined,
+    });
+  }
+
+  function openStat(key: StatKey) {
+    if (!report) return;
+    const total = report.totals[key];
+    if (key === "pageViews") {
+      setDetail({
+        title: copy.pageViews,
+        total,
+        description: report.totals.entries > 0 ? copy.pagesPerEntry.replace("{value}", formats.decimal.format(total / report.totals.entries)) : undefined,
+        sections: [section(copy.pages, report.pages, pageLabel), section(copy.languages, report.languages, languageLabel)],
+      });
+    } else if (key === "entries") {
+      setDetail({
+        title: copy.entries,
+        total,
+        description: copy.entriesHelp,
+        sections: [
+          section(copy.source, report.sources, sourceLabel),
+          section(copy.landingPages, report.entryPages, pageLabel),
+          section(copy.devices, report.devices, deviceLabel),
+          section(copy.countries, report.countries, countryLabel),
+          section(copy.campaigns, report.campaigns, campaignLabel),
+        ],
+      });
+    } else if (key === "demoVisits") {
+      setDetail({
+        title: copy.demoVisits,
+        total,
+        sections: [
+          section(copy.languages, report.pageLanguages.demo, languageLabel),
+          section(copy.demoSections, Object.fromEntries(DEMO_SECTIONS.map((action) => [action, report.actions[action] ?? 0])), actionLabel),
+          section(copy.demoClickSources, report.actionSources.demo_open, sourceLabel),
+        ],
+      });
+    } else if (key === "joinVisits") {
+      setDetail({
+        title: copy.joinVisits,
+        total,
+        sections: [
+          section(copy.languages, report.pageLanguages.join, languageLabel),
+          section(copy.joinClickSources, report.actionSources.join_open, sourceLabel),
+          section(copy.landingPage, report.actionDetails.join_open?.pages, pageLabel),
+        ],
+      });
+    } else {
+      const action = key === "accounts" ? "account_created" : key === "checkouts" ? "checkout_started" : "membership_activated";
+      openAction(action, copy[key]);
+    }
+  }
+
+  /** Entries and actions for one device, country or campaign. */
+  function openSegment(title: string, entries: number, pick: (action: string) => number) {
+    if (!report) return;
+    const actions = Object.fromEntries(Object.keys(report.actionDetails).map((action) => [action, pick(action)]));
+    setDetail({
+      title,
+      description: copy.visitDetailsNote,
+      sections: [
+        { title: copy.visits, rows: [[copy.entries, entries]] },
+        section(copy.actions, actions, actionLabel),
+      ],
+    });
+  }
+
+  function openSource(source: string) {
+    if (!report) return;
+    const trackedActions = Object.fromEntries(Object.entries(report.actionSources).map(([action, counts]) => [action, counts[source]]));
+    const landing = Object.fromEntries(Object.entries(report.landingSources).map(([page, counts]) => [page, counts[source] ?? 0]));
+    setDetail({
+      title: sourceLabel(source),
+      total: report.sources[source],
+      description: copy.sourceAttribution,
+      sections: [section(copy.landingPages, landing, pageLabel), section(copy.actions, trackedActions, actionLabel)],
+    });
+  }
 
   const breakdownLists = report && [
     {
       title: copy.pages,
       rows: rowsOf(report.pages, pageLabel),
-      select: (row: ListRow) => showBreakdown(row.label, row.count, copy.languages, report.pageLanguages[row.key], languageLabel),
+      select: (row: ListRow) => setDetail({
+        title: row.label,
+        total: row.count,
+        sections: [
+          section(copy.languages, report.pageLanguages[row.key], languageLabel),
+          section(copy.startedHereBySource, report.landingSources[row.key], sourceLabel),
+        ],
+      }),
     },
-    { title: copy.landingPages, rows: rowsOf(report.entryPages, pageLabel) },
+    {
+      title: copy.landingPages,
+      rows: rowsOf(report.entryPages, pageLabel),
+      select: (row: ListRow) => setDetail({ title: row.label, total: row.count, sections: [section(copy.startedHereBySource, report.landingSources[row.key], sourceLabel)] }),
+    },
     {
       title: copy.languages,
       rows: rowsOf(report.languages, languageLabel),
-      select: (row: ListRow) => showBreakdown(row.label, row.count, copy.pages, Object.fromEntries(
-        Object.entries(report.pageLanguages).map(([page, counts]) => [page, counts[row.key]]),
-      ), pageLabel),
+      select: (row: ListRow) => {
+        const switches = report.actions[`language_${row.key}`] ?? 0;
+        setDetail({
+          title: row.label,
+          total: row.count,
+          description: switches > 0 ? copy.switchedTo.replace("{count}", formatNumber(switches)) : undefined,
+          sections: [section(copy.pages, Object.fromEntries(Object.entries(report.pageLanguages).map(([page, counts]) => [page, counts[row.key]])), pageLabel)],
+        });
+      },
+    },
+    { title: copy.actions, rows: rowsOf(report.actions, actionLabel), select: (row: ListRow) => openAction(row.key) },
+    {
+      title: copy.devices,
+      rows: rowsOf(report.devices, deviceLabel),
+      select: (row: ListRow) => openSegment(row.label, row.count, (action) => report.actionDetails[action]?.devices[row.key] ?? 0),
     },
     {
-      title: copy.actions,
-      rows: rowsOf(report.actions, actionLabel),
-      select: (row: ListRow) => showBreakdown(row.label, row.count, copy.source, report.actionSources[row.key], sourceLabel),
+      title: copy.countries,
+      rows: rowsOf(report.countries, countryLabel),
+      select: (row: ListRow) => openSegment(row.label, row.count, (action) => report.actionDetails[action]?.countries[row.key] ?? 0),
     },
-    { title: copy.devices, rows: rowsOf(report.devices, (key) => labelFor("devices", key)) },
-    { title: copy.countries, rows: rowsOf(report.countries, countryLabel) },
-    // One-letter campaigns come from short links such as recoveryinventory.com/a.
-    { title: copy.campaigns, rows: rowsOf(report.campaigns, (key) => key.length === 1 ? `recoveryinventory.com/${key}` : key) },
-    { title: copy.blogPosts, rows: rowsOf(report.blogPosts, (key) => key.replaceAll("-", " ")) },
+    {
+      // One-letter campaigns come from short links such as recoveryinventory.com/a.
+      title: copy.campaigns,
+      rows: rowsOf(report.campaigns, campaignLabel),
+      select: (row: ListRow) => openSegment(row.label, row.count, (action) => report.actionDetails[action]?.campaigns[row.key] ?? 0),
+    },
+    {
+      title: copy.blogPosts,
+      rows: rowsOf(report.blogPosts, (key) => key.replaceAll("-", " ")),
+      select: (row: ListRow) => setDetail({
+        title: row.label,
+        sections: [{ title: copy.blogPosts, rows: [[copy.views, row.count], [copy.visitsStartedHere, report.blogEntries[row.key] ?? 0]] }],
+      }),
+    },
   ];
 
   const business = report?.business;
+  const stripeBilling: Partial<Record<string, StripeView>> = { newSubscriptions: "newSubscriptions", cancellations: "cancellations" };
   const businessLists = report && business && [
     {
       title: copy.billing,
       rows: SITE_ANALYTICS_BILLING_KEYS.map((key) => ({ key, label: labelFor("billing", key), count: business.billing[key] })),
       extra: (row: ListRow) => <Change current={row.count} previous={previous?.billing[row.key as keyof typeof business.billing]} copy={copy} format={formatChange} />,
+      select: (row: ListRow) => setDetail({ title: row.label, total: row.count, stripe: stripeBilling[row.key] }),
+      selectable: (row: ListRow) => Boolean(stripeBilling[row.key]),
     },
     { title: copy.subscriptionStatus, rows: rowsOf(business.subscriptionStatuses, (key) => labelFor("statuses", key)) },
-    { title: copy.accountTypes, rows: rowsOf(business.accountTypes, (key) => labelFor("accountTypes", key)) },
-    { title: copy.memberLanguages, rows: rowsOf(business.memberLanguages, languageLabel) },
+    { title: copy.accountTypes, rows: rowsOf(business.accountTypes, accountTypeLabel) },
+    { title: copy.memberLanguages, rows: rowsOf(business.memberLanguages, memberLanguageLabel) },
   ];
+
+  const businessTiles = business && [
+    { label: copy.accountsTotal, value: business.accountsTotal, earlier: null },
+    {
+      label: copy.newAccounts,
+      value: business.newAccounts,
+      earlier: previous?.newAccounts,
+      open: () => setDetail({ title: copy.newAccounts, total: business.newAccounts, sections: newAccountSections() }),
+    },
+    {
+      label: copy.activeSubscribers,
+      value: business.activeSubscribers,
+      earlier: null,
+      open: () => setDetail({ title: copy.activeSubscribers, total: business.activeSubscribers, stripe: "active" }),
+    },
+    {
+      label: copy.freePeriod,
+      value: business.freePeriod,
+      earlier: null,
+      open: () => setDetail({
+        title: copy.freePeriod,
+        total: business.freePeriod,
+        sections: [{
+          title: copy.daysSinceSignup,
+          rows: SITE_ANALYTICS_FREE_PERIOD_BUCKETS.map((key) => [labelFor("freeAges", key), business.freePeriodAges[key] ?? 0] as const),
+        }],
+      }),
+    },
+  ];
+
+  function renderSections(sections: DetailSection[], showEmpty: boolean) {
+    const filled = sections.filter((item) => item.rows.length > 0);
+    if (filled.length === 0) return showEmpty ? <p className="site-report-empty">{copy.noData}</p> : null;
+    return filled.map((item, index) => (
+      <section className="site-report-detail-section" key={`${item.title}:${index}`}>
+        <h3>{item.title}</h3>
+        <dl>{item.rows.map(([label, value], row) => (
+          <div key={`${label}:${row}`}><dt><bdi>{label}</bdi></dt><dd>{typeof value === "number" ? formatNumber(value) : value}</dd></div>
+        ))}</dl>
+      </section>
+    ));
+  }
+
+  function renderStripe(view: StripeView) {
+    const current = stripe?.key === stripeKey ? stripe.data : null;
+    if (!current) return <p className="site-report-empty" role="status">{copy.stripeLoading}</p>;
+    if (!current.available) {
+      return <p className="site-report-empty">{current.reason === "not_configured" ? copy.stripeNotConfigured : copy.stripeFailed}</p>;
+    }
+    let money = (cents: number) => formatNumber(cents / 100);
+    try {
+      const currency = new Intl.NumberFormat(languageLocale(language), { style: "currency", currency: current.currency.toUpperCase() });
+      money = (cents: number) => currency.format(cents / 100);
+    } catch {
+      // An unknown currency code falls back to a plain number.
+    }
+    const plans = (values: Counts) => section(copy.plan, values, (key) => labelFor("plans", key));
+    let sections: DetailSection[];
+    if (view === "newSubscriptions") {
+      const data = current.newSubscriptions;
+      sections = [
+        { title: copy.fromStripe, rows: [[copy.stripeNewSubscriptions, data.total], [copy.yearlyValue, money(data.yearlyValue)]] },
+        section(copy.paidOrFree, data.kinds, (key) => labelFor("kinds", key)),
+        plans(data.plans),
+        section(copy.promotionCodes, data.promotionCodes, (key) => labelFor("promotions", key)),
+        section(copy.timeToSubscribe, data.timeToSubscribe, (key) => labelFor("timing", key)),
+        section(copy.statusNow, data.statuses, (key) => labelFor("statuses", key)),
+        section(copy.memberLanguages, data.languages, memberLanguageLabel),
+        section(copy.accountTypes, data.accountTypes, accountTypeLabel),
+      ];
+    } else if (view === "checkouts") {
+      const data = current.checkouts;
+      sections = [
+        { title: copy.fromStripe, rows: [[copy.checkoutsOpened, data.total]] },
+        section(copy.outcome, data.outcomes, (key) => labelFor("outcomes", key)),
+        plans(data.plans),
+      ];
+    } else if (view === "cancellations") {
+      const data = current.cancellations;
+      sections = [
+        { title: copy.fromStripe, rows: [[copy.stripeCancellations, data.total]] },
+        plans(data.plans),
+        section(copy.tenure, data.tenure, (key) => labelFor("tenure", key)),
+        section(copy.reasons, data.reasons, (key) => labelFor("reasons", key)),
+      ];
+    } else {
+      const data = current.active;
+      sections = [
+        { title: copy.fromStripe, rows: [[copy.stripeActive, data.total], [copy.monthlyValue, money(data.monthlyValue)], [copy.setToCancel, data.setToCancel]] },
+        plans(data.plans),
+        section(copy.paidOrFree, data.kinds, (key) => labelFor("kinds", key)),
+        section(copy.statusNow, data.statuses, (key) => labelFor("statuses", key)),
+      ];
+    }
+    return (
+      <>
+        {current.partial && <p className="site-report-detail-description">{copy.stripePartial}</p>}
+        {renderSections(sections, true)}
+      </>
+    );
+  }
 
   function downloadCsv() {
     if (!report || !business || !breakdownLists || !businessLists) return;
@@ -598,7 +880,7 @@ export function SiteAnalyticsReport() {
           <div className="loading-panel" role="status"><div><div className="spinner" /><p>{copy.loading}</p></div></div>
         ) : error ? (
           <div className="site-report-error" role="alert">{error}</div>
-        ) : report && cardBreakdowns && breakdownLists && business && businessLists && (
+        ) : report && breakdownLists && business && businessLists && businessTiles && (
           <div aria-busy={loading}>
             <div className="site-report-meta">
               <p>{rangeText}</p>
@@ -609,10 +891,8 @@ export function SiteAnalyticsReport() {
 
             <section className="site-report-stats" aria-label={copy.title}>
               {STATS.map(({ key, icon: Icon }) => {
-                const item = cardBreakdowns[key];
-                const description = "description" in item ? item.description : undefined;
                 return (
-                  <button key={key} type="button" aria-haspopup="dialog" onClick={() => showBreakdown(copy[key], report.totals[key], item.group, item.values, item.label, description)}>
+                  <button key={key} type="button" aria-haspopup="dialog" onClick={() => openStat(key)}>
                     <Icon size={19} aria-hidden="true" />
                     <Info className="site-report-card-info" size={16} aria-hidden="true" />
                     <strong>{formatNumber(report.totals[key])}</strong>
@@ -680,21 +960,22 @@ export function SiteAnalyticsReport() {
             <section className="dashboard-card site-report-business">
               <div className="site-report-section-heading"><div><h2>{copy.business}</h2><p>{copy.businessHelp}</p></div></div>
               <div className="site-report-business-stats">
-                {([
-                  [copy.accountsTotal, business.accountsTotal, null],
-                  [copy.newAccounts, business.newAccounts, previous?.newAccounts],
-                  [copy.activeSubscribers, business.activeSubscribers, null],
-                  [copy.freePeriod, business.freePeriod, null],
-                ] as const).map(([label, value, earlier]) => (
-                  <div key={label}>
-                    <strong>{formatNumber(value)}</strong>
-                    <span>{label}</span>
-                    {earlier !== null && <Change current={value} previous={earlier} copy={copy} format={formatChange} />}
-                  </div>
-                ))}
+                {businessTiles.map(({ label, value, earlier, open }) => {
+                  const content = (
+                    <>
+                      <strong>{formatNumber(value)}</strong>
+                      <span>{label}</span>
+                      {earlier !== null && <Change current={value} previous={earlier} copy={copy} format={formatChange} />}
+                      {open && <Info className="site-report-card-info" size={16} aria-hidden="true" />}
+                    </>
+                  );
+                  return open
+                    ? <button key={label} type="button" aria-haspopup="dialog" onClick={open}>{content}</button>
+                    : <div key={label}>{content}</div>;
+                })}
               </div>
               <div className="site-report-business-lists">
-                {businessLists.map(({ title, rows, extra }) => (
+                {businessLists.map(({ title, rows, extra, select, selectable }) => (
                   <BreakdownList
                     key={title}
                     className="site-report-list site-report-sublist"
@@ -702,6 +983,8 @@ export function SiteAnalyticsReport() {
                     rows={extra ? rows : rows.filter((row) => row.count > 0)}
                     copy={copy}
                     formatNumber={formatNumber}
+                    select={select}
+                    selectable={selectable}
                     showAll={showAll}
                     extra={extra}
                   />
@@ -724,14 +1007,10 @@ export function SiteAnalyticsReport() {
                     <tbody>{visibleSources.map((source) => {
                       const entries = report.sources[source];
                       const activations = report.actionSources.membership_activated[source];
-                      const trackedActions = Object.fromEntries(Object.entries(report.actionSources).map(([action, counts]) => [action, counts[source]]));
                       return (
                         <tr key={source}>
                           <th scope="row">
-                            <button type="button" aria-haspopup="dialog" onClick={() => setDetail({
-                              title: sourceLabel(source),
-                              rows: [[copy.entries, entries], ...ranked(trackedActions).map(([action, count]) => [actionLabel(action), count] as const)],
-                            })}>{sourceLabel(source)}<Info size={15} aria-hidden="true" /></button>
+                            <button type="button" aria-haspopup="dialog" onClick={() => openSource(source)}>{sourceLabel(source)}<Info size={15} aria-hidden="true" /></button>
                           </th>
                           <td>{formatNumber(entries)}</td>
                           <td>{formatNumber(report.actionSources.demo_open[source])}</td>
@@ -763,10 +1042,8 @@ export function SiteAnalyticsReport() {
             </div>
             {detail.total !== undefined && <p className="site-report-detail-total">{formatNumber(detail.total)}</p>}
             {detail.description && <p className="site-report-detail-description">{detail.description}</p>}
-            {detail.group && <h3>{detail.group}</h3>}
-            {detail.rows && (detail.rows.length === 0 ? <p className="site-report-empty">{copy.noData}</p> : (
-              <dl>{detail.rows.map(([label, count], index) => <div key={`${label}:${index}`}><dt><bdi>{label}</bdi></dt><dd>{formatNumber(count)}</dd></div>)}</dl>
-            ))}
+            {detail.sections && renderSections(detail.sections, !detail.stripe)}
+            {detail.stripe && renderStripe(detail.stripe)}
           </div>
         )}
       </dialog>

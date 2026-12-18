@@ -1,6 +1,7 @@
 import { isAnalyticsOwner, jsonError, requireAccount } from "@/lib/auth";
 import {
   SITE_ANALYTICS_ACTIONS,
+  SITE_ANALYTICS_ATTRIBUTION_PAGES,
   SITE_ANALYTICS_DEVICES,
   SITE_ANALYTICS_LANGUAGES,
   SITE_ANALYTICS_PAGES,
@@ -9,8 +10,8 @@ import {
 import {
   emptyBilling,
   SITE_ANALYTICS_BILLING_EVENTS,
-  SITE_ANALYTICS_DAY_RANGES,
   SITE_ANALYTICS_FREE_DAYS,
+  SITE_ANALYTICS_FREE_PERIOD_BUCKETS,
   SITE_ANALYTICS_HOUR_SECONDS,
   SITE_ANALYTICS_LONGEST_RANGE,
   SITE_ANALYTICS_RECENT_HOURS,
@@ -21,6 +22,7 @@ import {
   type SiteAnalyticsTotals,
 } from "@/lib/site-analytics-report";
 import { analyticsDatabase, ensureSiteAnalyticsTables } from "@/lib/site-analytics-server";
+import { currentThroughDay, dayStartSeconds, isHourlyRequest, ownerOffsetSeconds, requestedDays, utcDayOffset } from "@/lib/site-analytics-window";
 
 type Bucket = string | number;
 type BucketRow = { bucket: Bucket; metric: string; label: string; count: number };
@@ -31,31 +33,9 @@ type BucketLabelRow = { bucket: Bucket; label: string; count: number };
 const HOUR = SITE_ANALYTICS_HOUR_SECONDS;
 const HOURS = SITE_ANALYTICS_RECENT_HOURS;
 const DAY = 24 * HOUR;
-const ALLOWED_RANGES = new Set<number>(SITE_ANALYTICS_DAY_RANGES);
 /** Campaigns and blog posts can be numerous; the report lists the most visited. */
 const OPEN_LABEL_ROWS = 50;
 const TOTAL_METRICS = "metric IN ('page', 'entry_source', 'action')";
-
-function utcDayOffset(day: string, offset: number): string {
-  const date = new Date(`${day}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + offset);
-  return date.toISOString().slice(0, 10);
-}
-
-function currentThroughDay(candidate: string | null, now: Date): string {
-  const today = now.toISOString().slice(0, 10);
-  return [utcDayOffset(today, -1), today, utcDayOffset(today, 1)].find((day) => day === candidate) ?? today;
-}
-
-/** Minutes east of UTC on the owner's device, so exact account totals use her calendar days. */
-function ownerOffsetSeconds(value: string | null): number {
-  const minutes = Number(value ?? "0");
-  return Number.isInteger(minutes) && Math.abs(minutes) <= 14 * 60 ? minutes * 60 : 0;
-}
-
-function dayStartSeconds(day: string, offsetSeconds: number): number {
-  return Date.parse(`${day}T00:00:00Z`) / 1_000 - offsetSeconds;
-}
 
 function isoTime(seconds: number): string {
   return new Date(seconds * 1_000).toISOString();
@@ -116,12 +96,30 @@ function breakdowns(rows: SumRow[]) {
   const countries: Record<string, number> = {};
   const campaigns: Record<string, number> = {};
   const blogPosts: Record<string, number> = {};
+  const blogEntries: Record<string, number> = {};
   const pageLanguages = Object.fromEntries(SITE_ANALYTICS_PAGES.map((page) => [page, counted(SITE_ANALYTICS_LANGUAGES)]));
+  const landingSources = Object.fromEntries(SITE_ANALYTICS_PAGES.map((page) => [page, counted(SITE_ANALYTICS_SOURCES)]));
   const actionSources = Object.fromEntries(SITE_ANALYTICS_ACTIONS.map((action) => [action, counted(SITE_ANALYTICS_SOURCES)]));
+  const actionDetails = Object.fromEntries(SITE_ANALYTICS_ACTIONS.map((action) => [action, {
+    pages: counted(SITE_ANALYTICS_ATTRIBUTION_PAGES),
+    devices: counted(SITE_ANALYTICS_DEVICES),
+    countries: {} as Record<string, number>,
+    campaigns: {} as Record<string, number>,
+  }]));
   const simple: Record<string, Record<string, number>> = {
     page: pages, entry_page: entryPages, language: languages, entry_source: sources, action: actions, device: devices,
   };
-  const open: Record<string, Record<string, number>> = { country: countries, campaign: campaigns, blog_post: blogPosts };
+  const open: Record<string, Record<string, number>> = { country: countries, campaign: campaigns, blog_post: blogPosts, blog_entry: blogEntries };
+  // Pairs such as "home:google": the first value picks the group, the second the row.
+  const paired: Record<string, { groups: Record<string, Record<string, number>>; open: boolean }> = {
+    page_language: { groups: pageLanguages, open: false },
+    landing_source: { groups: landingSources, open: false },
+    action_source: { groups: actionSources, open: false },
+    action_page: { groups: Object.fromEntries(Object.entries(actionDetails).map(([action, detail]) => [action, detail.pages])), open: false },
+    action_device: { groups: Object.fromEntries(Object.entries(actionDetails).map(([action, detail]) => [action, detail.devices])), open: false },
+    action_country: { groups: Object.fromEntries(Object.entries(actionDetails).map(([action, detail]) => [action, detail.countries])), open: true },
+    action_campaign: { groups: Object.fromEntries(Object.entries(actionDetails).map(([action, detail]) => [action, detail.campaigns])), open: true },
+  };
 
   for (const { metric, label, count: value } of rows) {
     const count = Number(value);
@@ -130,12 +128,14 @@ function breakdowns(rows: SumRow[]) {
       if (Object.hasOwn(known, label)) known[label] += count;
     } else if (open[metric]) {
       open[metric][label] = (open[metric][label] ?? 0) + count;
-    } else if (metric === "page_language" || metric === "action_source") {
+    } else if (paired[metric]) {
       const [primary, secondary] = label.split(":");
-      const group = metric === "page_language" ? pageLanguages : actionSources;
-      if (Object.hasOwn(group, primary) && Object.hasOwn(group[primary], secondary)) group[primary][secondary] += count;
+      const { groups, open: anyLabel } = paired[metric];
+      const group = Object.hasOwn(groups, primary) ? groups[primary] : null;
+      if (group && secondary && (anyLabel || Object.hasOwn(group, secondary))) group[secondary] = (group[secondary] ?? 0) + count;
     }
   }
+  for (const detail of Object.values(actionDetails)) detail.campaigns = top(detail.campaigns, OPEN_LABEL_ROWS);
 
   return {
     totals: totalsOf(rows),
@@ -148,8 +148,11 @@ function breakdowns(rows: SumRow[]) {
     countries,
     campaigns: top(campaigns, OPEN_LABEL_ROWS),
     blogPosts: top(blogPosts, OPEN_LABEL_ROWS),
+    blogEntries: top(blogEntries, OPEN_LABEL_ROWS),
     pageLanguages,
+    landingSources,
     actionSources,
+    actionDetails,
   };
 }
 
@@ -179,7 +182,13 @@ type BusinessWindow = { from: number; through: number; bucket: string; bucketBin
  */
 async function businessReport(database: D1Database, window: BusinessWindow, now: number) {
   const bucketArgs = window.bucketBinding === null ? [] : [window.bucketBinding];
-  const [total, created, statuses, languages, types, free, billing] = await database.batch([
+  const freeStart = now - SITE_ANALYTICS_FREE_DAYS * DAY;
+  const accountType = `CASE
+         WHEN EXISTS (SELECT 1 FROM email_accounts ea WHERE ea.user_id = u.id AND ea.verified_at > 0) THEN 'email'
+         WHEN EXISTS (SELECT 1 FROM password_accounts pa WHERE pa.user_id = u.id) THEN 'username'
+         ELSE 'recovery_code'
+       END`;
+  const [total, created, statuses, languages, types, free, billing, newTypes, newLanguages, newSubscribed, freeAges] = await database.batch([
     database.prepare("SELECT COUNT(*) AS count FROM users"),
     database.prepare(
       `SELECT ${window.bucket.replaceAll("{column}", "created_at")} AS bucket, COUNT(*) AS count
@@ -187,21 +196,32 @@ async function businessReport(database: D1Database, window: BusinessWindow, now:
     ).bind(window.from, window.through, ...bucketArgs),
     database.prepare("SELECT subscription_status AS label, COUNT(*) AS count FROM users GROUP BY subscription_status"),
     database.prepare("SELECT preferred_language AS label, COUNT(*) AS count FROM users GROUP BY preferred_language"),
-    database.prepare(
-      `SELECT CASE
-         WHEN EXISTS (SELECT 1 FROM email_accounts ea WHERE ea.user_id = u.id AND ea.verified_at > 0) THEN 'email'
-         WHEN EXISTS (SELECT 1 FROM password_accounts pa WHERE pa.user_id = u.id) THEN 'username'
-         ELSE 'recovery_code'
-       END AS label, COUNT(*) AS count
-       FROM users u GROUP BY label`,
-    ),
+    database.prepare(`SELECT ${accountType} AS label, COUNT(*) AS count FROM users u GROUP BY label`),
     database.prepare(
       "SELECT COUNT(*) AS count FROM users WHERE created_at >= ?1 AND subscription_status NOT IN ('active', 'trialing')",
-    ).bind(now - SITE_ANALYTICS_FREE_DAYS * DAY),
+    ).bind(freeStart),
     database.prepare(
       `SELECT ${window.bucket.replaceAll("{column}", "created_at")} AS bucket, event_type AS label, COUNT(*) AS count
        FROM billing_events WHERE created_at >= ?1 AND created_at < ?2 GROUP BY bucket, event_type`,
     ).bind(window.from, window.through, ...bucketArgs),
+    database.prepare(
+      `SELECT ${accountType} AS label, COUNT(*) AS count FROM users u WHERE u.created_at >= ?1 AND u.created_at < ?2 GROUP BY label`,
+    ).bind(window.from, window.through),
+    database.prepare(
+      "SELECT preferred_language AS label, COUNT(*) AS count FROM users WHERE created_at >= ?1 AND created_at < ?2 GROUP BY preferred_language",
+    ).bind(window.from, window.through),
+    database.prepare(
+      "SELECT COUNT(*) AS count FROM users WHERE created_at >= ?1 AND created_at < ?2 AND stripe_subscription_id IS NOT NULL",
+    ).bind(window.from, window.through),
+    database.prepare(
+      `SELECT CASE
+         WHEN created_at >= ?2 - 7 * 86400 THEN 'days1to7'
+         WHEN created_at >= ?2 - 14 * 86400 THEN 'days8to14'
+         WHEN created_at >= ?2 - 21 * 86400 THEN 'days15to21'
+         ELSE 'days22to30'
+       END AS label, COUNT(*) AS count
+       FROM users WHERE created_at >= ?1 AND subscription_status NOT IN ('active', 'trialing') GROUP BY label`,
+    ).bind(freeStart, now),
   ]);
 
   const createdRows = created.results as Array<{ bucket: Bucket; count: number }>;
@@ -223,6 +243,10 @@ async function businessReport(database: D1Database, window: BusinessWindow, now:
     subscriptionStatuses,
     memberLanguages: labelCounts(languages.results as LabelRow[], "en"),
     billing: billingOf(billingRows),
+    newAccountTypes: labelCounts(newTypes.results as LabelRow[]),
+    newAccountLanguages: labelCounts(newLanguages.results as LabelRow[], "en"),
+    newAccountsSubscribed: Number((newSubscribed.results[0] as { count: number } | undefined)?.count ?? 0),
+    freePeriodAges: { ...Object.fromEntries(SITE_ANALYTICS_FREE_PERIOD_BUCKETS.map((key) => [key, 0])), ...labelCounts(freeAges.results as LabelRow[]) },
   };
   return { business, accountBuckets, subscriptionBuckets };
 }
@@ -297,8 +321,7 @@ async function reportLast24Hours(now: Date): Promise<SiteAnalyticsReportData> {
 }
 
 async function reportByDay(url: URL, now: Date): Promise<SiteAnalyticsReportData> {
-  const requestedDays = Number(url.searchParams.get("days") ?? "30");
-  const days = ALLOWED_RANGES.has(requestedDays) ? requestedDays : 30;
+  const days = requestedDays(url);
   const through = currentThroughDay(url.searchParams.get("through"), now);
   const from = utcDayOffset(through, -(days - 1));
   const previousThrough = utcDayOffset(from, -1);
@@ -360,7 +383,7 @@ export async function GET(request: Request) {
     await ensureSiteAnalyticsTables();
     const now = new Date();
     const url = new URL(request.url);
-    const report = url.searchParams.get("hours") === String(HOURS)
+    const report = isHourlyRequest(url)
       ? await reportLast24Hours(now)
       : await reportByDay(url, now);
 
