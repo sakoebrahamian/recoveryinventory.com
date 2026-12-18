@@ -102,7 +102,7 @@ export async function BlogArticle({ language, slug }: { language: Language; slug
   const cover = article.featuredImage;
   return (
     <BlogFrame language={language}>
-      <article className="public-learning-article">
+      <article className="public-learning-article" data-analytics-blog-post={article.slug}>
         <header className="public-learning-article-hero">
           <a className="public-learning-back" href={blogPath(language)}>{blogCopy[language].title}</a>
           <h1>{article.title}</h1>

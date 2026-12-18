@@ -4,20 +4,30 @@ import { supportedLanguage } from "./languages";
 
 import type { Language } from "@/lib/inventory";
 import {
+  campaignFromSearch,
+  deviceFromBrowser,
+  sourceFromReferrer,
+  sourceFromTag,
+} from "@/lib/site-analytics-classify";
+import {
   isSiteAnalyticsSource,
   type SiteAnalyticsAction,
+  type SiteAnalyticsClientMetric,
   type SiteAnalyticsLanguage,
   type SiteAnalyticsPage,
   type SiteAnalyticsSource,
 } from "@/lib/site-analytics-config";
 
 type SiteAnalyticsEvent = {
-  metric: "page" | "language" | "page_language" | "entry_source" | "action" | "action_source";
+  metric: SiteAnalyticsClientMetric;
   label: string;
 };
 
 const SOURCE_KEY = "ri-analytics-source";
 const ENTRY_KEY = "ri-analytics-entry-recorded";
+/** Holds only a broad category, such as "google", so a later signup credits the source that brought someone here. */
+const REMEMBERED_SOURCE_KEY = "ri-analytics-remembered-source";
+const REMEMBER_MILLISECONDS = 30 * 24 * 60 * 60 * 1_000;
 
 function privacySignalEnabled(): boolean {
   if (typeof navigator === "undefined") return true;
@@ -29,44 +39,71 @@ function privacySignalEnabled(): boolean {
     || navigator.webdriver === true;
 }
 
+function storage(kind: "sessionStorage" | "localStorage"): Storage | null {
+  try {
+    return window[kind];
+  } catch {
+    return null;
+  }
+}
+
+function read(kind: "sessionStorage" | "localStorage", key: string): string | null {
+  try {
+    return storage(kind)?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function write(kind: "sessionStorage" | "localStorage", key: string, value: string | null): void {
+  try {
+    if (value === null) storage(kind)?.removeItem(key);
+    else storage(kind)?.setItem(key, value);
+  } catch {
+    // Counting continues without storage; attribution simply falls back to this page.
+  }
+}
+
 function localDay(): string {
   const now = new Date();
   return `${now.getFullYear().toString().padStart(4, "0")}-${(now.getMonth() + 1).toString().padStart(2, "0")}-${now.getDate().toString().padStart(2, "0")}`;
 }
 
-function categorizedSourceFromHost(hostname: string): SiteAnalyticsSource {
-  const host = hostname.toLowerCase().replace(/^www\./, "");
-  if (host === "google.com" || host.endsWith(".google.com")) return "google";
-  if (host === "bing.com" || host.endsWith(".bing.com")) return "bing";
-  if (host === "facebook.com" || host.endsWith(".facebook.com") || host === "fb.com") return "facebook";
-  if (host === "instagram.com" || host.endsWith(".instagram.com")) return "instagram";
-  if (host === "reddit.com" || host.endsWith(".reddit.com")) return "reddit";
-  if (host === "youtube.com" || host.endsWith(".youtube.com") || host === "youtu.be") return "youtube";
-  if (host === "linkedin.com" || host.endsWith(".linkedin.com")) return "linkedin";
-  if (host === "tiktok.com" || host.endsWith(".tiktok.com")) return "tiktok";
-  return "other";
+function rememberedSource(): SiteAnalyticsSource | null {
+  const raw = read("localStorage", REMEMBERED_SOURCE_KEY);
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as { source?: unknown; expires?: unknown };
+    if (isSiteAnalyticsSource(value.source) && value.source !== "direct" && typeof value.expires === "number" && value.expires > Date.now()) {
+      return value.source;
+    }
+  } catch {
+    // An unreadable value is replaced below.
+  }
+  write("localStorage", REMEMBERED_SOURCE_KEY, null);
+  return null;
 }
 
-function sourceFromPage(): SiteAnalyticsSource {
-  const stored = window.sessionStorage.getItem(SOURCE_KEY);
+/** The broad source of this tab's visit, decided once on the first public page. */
+function sessionSource(): SiteAnalyticsSource {
+  const stored = read("sessionStorage", SOURCE_KEY);
   if (isSiteAnalyticsSource(stored)) return stored;
 
-  const taggedSource = new URLSearchParams(window.location.search).get("src")?.toLowerCase();
-  let source: SiteAnalyticsSource;
-  if (isSiteAnalyticsSource(taggedSource) && taggedSource !== "direct") {
-    source = taggedSource;
-  } else if (!document.referrer) {
-    source = "direct";
-  } else {
-    try {
-      const referrer = new URL(document.referrer);
-      source = referrer.origin === window.location.origin ? "direct" : categorizedSourceFromHost(referrer.hostname);
-    } catch {
-      source = "other";
-    }
+  const search = new URLSearchParams(window.location.search);
+  const source = sourceFromTag(search.get("src"))
+    ?? sourceFromTag(search.get("utm_source"))
+    ?? sourceFromReferrer(document.referrer, window.location.hostname);
+  write("sessionStorage", SOURCE_KEY, source);
+  if (source !== "direct") {
+    write("localStorage", REMEMBERED_SOURCE_KEY, JSON.stringify({ source, expires: Date.now() + REMEMBER_MILLISECONDS }));
   }
-  window.sessionStorage.setItem(SOURCE_KEY, source);
   return source;
+}
+
+/** Actions credit the most recent non-direct source from the last 30 days. */
+function attributionSource(): SiteAnalyticsSource {
+  const current = sessionSource();
+  return current === "direct" ? rememberedSource() ?? "direct" : current;
 }
 
 function sendEvents(events: SiteAnalyticsEvent[]): void {
@@ -81,24 +118,29 @@ function sendEvents(events: SiteAnalyticsEvent[]): void {
   }).catch(() => undefined);
 }
 
-export function recordSitePage(page: SiteAnalyticsPage, language: SiteAnalyticsLanguage): void {
+export function recordSitePage(page: SiteAnalyticsPage, language: SiteAnalyticsLanguage, blogSlug?: string | null): void {
   if (typeof window === "undefined" || privacySignalEnabled()) return;
-  const source = sourceFromPage();
+  const source = sessionSource();
   const events: SiteAnalyticsEvent[] = [
     { metric: "page", label: page },
     { metric: "language", label: language },
     { metric: "page_language", label: `${page}:${language}` },
   ];
-  if (window.sessionStorage.getItem(ENTRY_KEY) !== "1") {
+  if (blogSlug) events.push({ metric: "blog_post", label: blogSlug });
+  if (read("sessionStorage", ENTRY_KEY) !== "1") {
     events.push({ metric: "entry_source", label: source });
-    window.sessionStorage.setItem(ENTRY_KEY, "1");
+    events.push({ metric: "entry_page", label: page });
+    events.push({ metric: "device", label: deviceFromBrowser(navigator.userAgent, navigator.maxTouchPoints ?? 0) });
+    const campaign = campaignFromSearch(new URLSearchParams(window.location.search));
+    if (campaign) events.push({ metric: "campaign", label: campaign });
+    write("sessionStorage", ENTRY_KEY, "1");
   }
   sendEvents(events);
 }
 
 export function recordSiteAction(action: SiteAnalyticsAction): void {
   if (typeof window === "undefined" || privacySignalEnabled()) return;
-  const source = sourceFromPage();
+  const source = attributionSource();
   sendEvents([
     { metric: "action", label: action },
     { metric: "action_source", label: `${action}:${source}` },

@@ -10872,7 +10872,7 @@ html[dir="rtl"] .ri-learning-preview {
 
 .site-report-breakdowns {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
   margin-top: 1rem;
 }
@@ -11103,9 +11103,207 @@ html[dir="rtl"] .ri-learning-preview {
   font-size: 0.86rem;
 }
 
+.site-report-change {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.site-report-change[data-trend="up"] {
+  color: #2f6b4f;
+}
+
+.site-report-change[data-trend="down"] {
+  color: #9a4a37;
+}
+
+.site-report-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.8rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.site-report-controls label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: min(100%, 260px);
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.site-report-controls select {
+  min-height: 44px;
+  border: 1px solid rgb(var(--theme-ink-rgb, 23 63 58) / 0.22);
+  border-radius: 12px;
+  background: var(--theme-surface, #fffdf9);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.55rem 0.75rem;
+}
+
+.site-report-controls select:focus-visible {
+  outline: 2px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+.site-report-grouping button {
+  padding: 0.45rem 0.8rem;
+}
+
+.site-report-funnel,
+.site-report-business {
+  margin-top: 1rem;
+  padding: 1.4rem;
+}
+
+.site-report-funnel ol {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-report-funnel-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.site-report-funnel-label strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.site-report-funnel-bar {
+  height: 12px;
+  margin-top: 0.35rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(var(--theme-ink-rgb, 23 63 58) / 0.08);
+}
+
+.site-report-funnel-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ocean), var(--ink));
+}
+
+[dir="rtl"] .site-report-funnel-bar i {
+  background: linear-gradient(270deg, var(--ocean), var(--ink));
+}
+
+.site-report-funnel li p {
+  margin: 0.3rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.site-report-business-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.site-report-business-stats > div {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--theme-tint);
+  padding: 0.9rem 1rem;
+}
+
+.site-report-business-stats strong {
+  color: var(--ink);
+  font-family: Georgia, serif;
+  font-size: 1.8rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.site-report-business-stats span {
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.site-report-business-lists {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.site-report-sublist {
+  padding: 0;
+}
+
+.site-report-sublist h2 {
+  font-size: 1.15rem;
+}
+
+.site-report-list .site-report-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.6rem 0.3rem;
+  color: var(--ink);
+}
+
+.site-report-row-label {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.site-report-row-label .site-report-change {
+  margin: 0;
+}
+
+.site-report-show-all {
+  margin-top: 0.6rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ocean);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 750;
+  padding: 0.45rem 0.3rem;
+}
+
+.site-report-show-all:hover {
+  background: var(--theme-tint);
+}
+
+.site-analytics-page :is(.site-report-funnel, .site-report-business, .site-report-show-all, .site-report-controls) button:focus-visible,
+.site-analytics-page .site-report-show-all:focus-visible {
+  outline: 2px solid var(--ocean);
+  outline-offset: 2px;
+}
+
 @media (max-width: 1160px) {
   .site-report-stats {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .site-report-business-lists,
+  .site-report-breakdowns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -11129,8 +11327,13 @@ html[dir="rtl"] .ri-learning-preview {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .site-report-breakdowns {
+  .site-report-breakdowns,
+  .site-report-business-lists {
     grid-template-columns: 1fr;
+  }
+
+  .site-report-business-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -11144,6 +11347,10 @@ html[dir="rtl"] .ri-learning-preview {
 
   .site-report-stats button {
     min-height: 125px;
+  }
+
+  .site-report-grouping {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
