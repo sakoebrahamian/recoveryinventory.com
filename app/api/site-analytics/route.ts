@@ -3,6 +3,7 @@ import { countryFromRequest } from "@/lib/site-analytics-classify";
 import {
   isOpenLabelMetric,
   isSiteAnalyticsAction,
+  isSiteAnalyticsAttributionPage,
   isSiteAnalyticsBlogSlug,
   isSiteAnalyticsCampaign,
   isSiteAnalyticsClientMetric,
@@ -10,6 +11,7 @@ import {
   isSiteAnalyticsLanguage,
   isSiteAnalyticsPage,
   isSiteAnalyticsSource,
+  SITE_ANALYTICS_MAX_BYTES,
   SITE_ANALYTICS_MAX_EVENTS,
   SITE_ANALYTICS_OPEN_LABEL_DAILY_LIMIT,
 } from "@/lib/site-analytics-config";
@@ -50,14 +52,25 @@ function validEvent(event: unknown): event is AnalyticsEvent {
       return isSiteAnalyticsCampaign(event.label);
     case "blog_post":
       return isSiteAnalyticsBlogSlug(event.label);
-    case "page_language": {
-      const [page, language, extra] = event.label.split(":");
-      return extra === undefined && isSiteAnalyticsPage(page) && isSiteAnalyticsLanguage(language);
-    }
-    case "action_source": {
-      const [action, source, extra] = event.label.split(":");
-      return extra === undefined && isSiteAnalyticsAction(action) && isSiteAnalyticsSource(source);
-    }
+    case "blog_entry":
+      return isSiteAnalyticsBlogSlug(event.label);
+  }
+  // The remaining metrics pair two values, such as "home:google" or "account_created:phone".
+  const [first, second, extra] = event.label.split(":");
+  if (extra !== undefined || second === undefined) return false;
+  switch (event.metric) {
+    case "page_language":
+      return isSiteAnalyticsPage(first) && isSiteAnalyticsLanguage(second);
+    case "landing_source":
+      return isSiteAnalyticsPage(first) && isSiteAnalyticsSource(second);
+    case "action_source":
+      return isSiteAnalyticsAction(first) && isSiteAnalyticsSource(second);
+    case "action_page":
+      return isSiteAnalyticsAction(first) && isSiteAnalyticsAttributionPage(second);
+    case "action_device":
+      return isSiteAnalyticsAction(first) && isSiteAnalyticsDevice(second);
+    case "action_campaign":
+      return isSiteAnalyticsAction(first) && isSiteAnalyticsCampaign(second);
   }
   return false;
 }
@@ -112,7 +125,7 @@ export async function POST(request: Request) {
   }
 
   const contentLength = Number(request.headers.get("content-length") ?? "0");
-  if (contentLength > 2048) return Response.json({ error: "Request too large." }, { status: 413 });
+  if (contentLength > SITE_ANALYTICS_MAX_BYTES) return Response.json({ error: "Request too large." }, { status: 413 });
 
   let body: { day?: unknown; events?: unknown } | null;
   try {
@@ -131,9 +144,12 @@ export async function POST(request: Request) {
   await ensureSiteAnalyticsTables();
   const database = analyticsDatabase();
   const events = await withinOpenLabelLimit(database, day, submitted as AnalyticsEvent[]);
-  // Country is counted once per visit, from Cloudflare's network data rather than anything the browser sends.
-  const country = events.some((event) => event.metric === "entry_source") ? countryFromRequest(request) : null;
-  if (country) events.push({ metric: "country", label: country });
+  // Country is counted once per visit and once per action, from Cloudflare's network data rather than anything the browser sends.
+  const country = countryFromRequest(request);
+  if (country) {
+    if (events.some((event) => event.metric === "entry_source")) events.push({ metric: "country", label: country });
+    for (const event of events.filter((item) => item.metric === "action")) events.push({ metric: "action_country", label: `${event.label}:${country}` });
+  }
 
   const now = new Date();
   const recordedAt = Math.floor(now.getTime() / 1_000);

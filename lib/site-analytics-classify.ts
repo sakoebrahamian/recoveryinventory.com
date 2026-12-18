@@ -173,8 +173,13 @@ export function sourceFromHost(hostname: string): SiteAnalyticsSource {
 
 function sameSite(host: string, ownHost: string): boolean {
   const strip = (value: string) => value.toLowerCase().replace(/^www\./, "");
-  return strip(host) === strip(ownHost);
+  const visited = strip(host);
+  const own = strip(ownHost);
+  return visited === own || visited.endsWith(`.${own}`);
 }
+
+/** Pages a member passes through while paying. Coming back from them is part of the same visit. */
+const PAYMENT_PAGES = ["stripe.com", "stripe.network", "link.com", "paypal.com", "pay.google.com"] as const;
 
 /** Only a broad category is kept; the referring address itself is never stored. */
 export function sourceFromReferrer(referrer: string, ownHost: string): SiteAnalyticsSource {
@@ -188,6 +193,7 @@ export function sourceFromReferrer(referrer: string, ownHost: string): SiteAnaly
   if (url.protocol === "android-app:") return ANDROID_APPS[url.hostname.toLowerCase()] ?? "other";
   if (url.protocol !== "http:" && url.protocol !== "https:") return "other";
   if (sameSite(url.hostname, ownHost)) return "direct";
+  if (under(url.hostname.toLowerCase(), PAYMENT_PAGES)) return "direct";
   return sourceFromHost(url.hostname);
 }
 
