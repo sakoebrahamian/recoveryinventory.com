@@ -10,6 +10,7 @@ import {
 import {
   emptyBilling,
   SITE_ANALYTICS_BILLING_EVENTS,
+  SITE_ANALYTICS_ACCOUNT_AGE_BUCKETS,
   SITE_ANALYTICS_FREE_DAYS,
   SITE_ANALYTICS_FREE_PERIOD_BUCKETS,
   SITE_ANALYTICS_HOUR_SECONDS,
@@ -188,7 +189,7 @@ async function businessReport(database: D1Database, window: BusinessWindow, now:
          WHEN EXISTS (SELECT 1 FROM password_accounts pa WHERE pa.user_id = u.id) THEN 'username'
          ELSE 'recovery_code'
        END`;
-  const [total, created, statuses, languages, types, free, billing, newTypes, newLanguages, newSubscribed, freeAges] = await database.batch([
+  const [total, created, statuses, languages, types, free, billing, newTypes, newLanguages, newSubscribed, freeAges, ages, everSubscribed] = await database.batch([
     database.prepare("SELECT COUNT(*) AS count FROM users"),
     database.prepare(
       `SELECT ${window.bucket.replaceAll("{column}", "created_at")} AS bucket, COUNT(*) AS count
@@ -222,7 +223,20 @@ async function businessReport(database: D1Database, window: BusinessWindow, now:
        END AS label, COUNT(*) AS count
        FROM users WHERE created_at >= ?1 AND subscription_status NOT IN ('active', 'trialing') GROUP BY label`,
     ).bind(freeStart, now),
+    database.prepare(
+      `SELECT CASE
+         WHEN created_at >= ?1 - 30 * 86400 THEN 'days30'
+         WHEN created_at >= ?1 - 91 * 86400 THEN 'months1to3'
+         WHEN created_at >= ?1 - 365 * 86400 THEN 'months3to12'
+         ELSE 'overYear'
+       END AS label, COUNT(*) AS count
+       FROM users GROUP BY label`,
+    ).bind(now),
+    database.prepare("SELECT COUNT(*) AS count FROM users WHERE stripe_subscription_id IS NOT NULL"),
   ]);
+  const pendingDeletion = await database.prepare(
+    "SELECT COUNT(*) AS count FROM account_deletion_requests WHERE completed_at IS NULL AND user_id IS NOT NULL",
+  ).first<number>("count").catch(() => null);
 
   const createdRows = created.results as Array<{ bucket: Bucket; count: number }>;
   const billingRows = billing.results as BucketLabelRow[];
@@ -247,6 +261,9 @@ async function businessReport(database: D1Database, window: BusinessWindow, now:
     newAccountLanguages: labelCounts(newLanguages.results as LabelRow[], "en"),
     newAccountsSubscribed: Number((newSubscribed.results[0] as { count: number } | undefined)?.count ?? 0),
     freePeriodAges: { ...Object.fromEntries(SITE_ANALYTICS_FREE_PERIOD_BUCKETS.map((key) => [key, 0])), ...labelCounts(freeAges.results as LabelRow[]) },
+    accountAges: { ...Object.fromEntries(SITE_ANALYTICS_ACCOUNT_AGE_BUCKETS.map((key) => [key, 0])), ...labelCounts(ages.results as LabelRow[]) },
+    everSubscribed: Number((everSubscribed.results[0] as { count: number } | undefined)?.count ?? 0),
+    pendingDeletion: pendingDeletion === null ? null : Number(pendingDeletion),
   };
   return { business, accountBuckets, subscriptionBuckets };
 }

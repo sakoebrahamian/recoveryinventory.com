@@ -2742,5 +2742,14 @@
   "Days 1–7": "الأيام 1–7",
   "Days 8–14": "الأيام 8–14",
   "Days 15–21": "الأيام 15–21",
-  "Days 22–30": "الأيام 22–30"
+  "Days 22–30": "الأيام 22–30",
+  "Exact totals from account records for every open account, not just this period.": "أعداد دقيقة من سجلات جميع الحسابات المفتوحة، وليس هذه الفترة فقط.",
+  "Account age": "عمر الحساب",
+  "Subscriptions and deletion requests": "الاشتراكات وطلبات الحذف",
+  "Have subscribed at some point": "اشتركوا في وقت ما",
+  "Waiting to be deleted": "بانتظار الحذف",
+  "Opened in the last 30 days": "فُتحت خلال آخر 30 يومًا",
+  "1 to 3 months ago": "قبل شهر إلى 3 أشهر",
+  "3 to 12 months ago": "قبل 3 إلى 12 شهرًا",
+  "Over a year ago": "قبل أكثر من سنة"
 }

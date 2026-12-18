@@ -6,6 +6,7 @@ import { translateForLanguage } from "@/lib/localization";
 import {
   SITE_ANALYTICS_BILLING_KEYS,
   SITE_ANALYTICS_RECENT_HOURS,
+  SITE_ANALYTICS_ACCOUNT_AGE_BUCKETS,
   SITE_ANALYTICS_FREE_PERIOD_BUCKETS,
   type SiteAnalyticsPeriod,
   type SiteAnalyticsReportData,
@@ -724,7 +725,31 @@ export function SiteAnalyticsReport() {
   ];
 
   const businessTiles = business && [
-    { label: copy.accountsTotal, value: business.accountsTotal, earlier: null },
+    {
+      label: copy.accountsTotal,
+      value: business.accountsTotal,
+      earlier: null,
+      open: () => {
+        const share = business.accountsTotal > 0 ? ` (${formats.percent.format(business.everSubscribed / business.accountsTotal)})` : "";
+        const history: DetailRow[] = [[copy.everSubscribed, `${formatNumber(business.everSubscribed)}${share}`]];
+        if (business.pendingDeletion !== null) history.push([copy.pendingDeletion, business.pendingDeletion]);
+        setDetail({
+          title: copy.accountsTotal,
+          total: business.accountsTotal,
+          description: copy.accountsTotalHelp,
+          sections: [
+            {
+              title: copy.accountAge,
+              rows: SITE_ANALYTICS_ACCOUNT_AGE_BUCKETS.map((key) => [labelFor("accountAges", key), business.accountAges[key] ?? 0] as const),
+            },
+            { title: copy.accountHistory, rows: history },
+            section(copy.subscriptionStatus, business.subscriptionStatuses, (key) => labelFor("statuses", key)),
+            section(copy.accountTypes, business.accountTypes, accountTypeLabel),
+            section(copy.memberLanguages, business.memberLanguages, memberLanguageLabel),
+          ],
+        });
+      },
+    },
     {
       label: copy.newAccounts,
       value: business.newAccounts,
@@ -960,19 +985,14 @@ export function SiteAnalyticsReport() {
             <section className="dashboard-card site-report-business">
               <div className="site-report-section-heading"><div><h2>{copy.business}</h2><p>{copy.businessHelp}</p></div></div>
               <div className="site-report-business-stats">
-                {businessTiles.map(({ label, value, earlier, open }) => {
-                  const content = (
-                    <>
-                      <strong>{formatNumber(value)}</strong>
-                      <span>{label}</span>
-                      {earlier !== null && <Change current={value} previous={earlier} copy={copy} format={formatChange} />}
-                      {open && <Info className="site-report-card-info" size={16} aria-hidden="true" />}
-                    </>
-                  );
-                  return open
-                    ? <button key={label} type="button" aria-haspopup="dialog" onClick={open}>{content}</button>
-                    : <div key={label}>{content}</div>;
-                })}
+                {businessTiles.map(({ label, value, earlier, open }) => (
+                  <button key={label} type="button" aria-haspopup="dialog" onClick={open}>
+                    <strong>{formatNumber(value)}</strong>
+                    <span>{label}</span>
+                    {earlier !== null && <Change current={value} previous={earlier} copy={copy} format={formatChange} />}
+                    <Info className="site-report-card-info" size={16} aria-hidden="true" />
+                  </button>
+                ))}
               </div>
               <div className="site-report-business-lists">
                 {businessLists.map(({ title, rows, extra, select, selectable }) => (

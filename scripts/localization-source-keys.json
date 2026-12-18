@@ -2576,5 +2576,14 @@
   "Days 1–7",
   "Days 8–14",
   "Days 15–21",
-  "Days 22–30"
+  "Days 22–30",
+  "Exact totals from account records for every open account, not just this period.",
+  "Account age",
+  "Subscriptions and deletion requests",
+  "Have subscribed at some point",
+  "Waiting to be deleted",
+  "Opened in the last 30 days",
+  "1 to 3 months ago",
+  "3 to 12 months ago",
+  "Over a year ago"
 ]

@@ -375,6 +375,18 @@ try {
   assert.deepEqual(details.business.newAccountLanguages, { en: 2 });
   assert.equal(details.business.newAccountsSubscribed, 0);
   assert.deepEqual(details.business.freePeriodAges, { days1to7: 1, days8to14: 1, days15to21: 0, days22to30: 0 });
+  assert.deepEqual(details.business.accountAges, { days30: 3, months1to3: 1, months3to12: 0, overYear: 0 });
+  assert.equal(details.business.everSubscribed, 0);
+  assert.equal(details.business.pendingDeletion, null, "Missing deletion table is shown as unavailable, not as an error");
+  await database.batch([
+    database.prepare("UPDATE users SET stripe_subscription_id = 'sub_paid' WHERE id = 'member'"),
+    database.prepare("CREATE TABLE account_deletion_requests (id TEXT PRIMARY KEY NOT NULL, user_id TEXT UNIQUE, requested_at INTEGER NOT NULL, completed_at INTEGER)"),
+    database.prepare("INSERT INTO account_deletion_requests (id, user_id, requested_at) VALUES ('request-open', 'older', ?)").bind(now),
+    database.prepare("INSERT INTO account_deletion_requests (id, user_id, requested_at, completed_at) VALUES ('request-done', NULL, ?, ?)").bind(now - 86_400, now),
+  ]);
+  const totals = (await (await get(`days=7&through=${day}&offset=0`)).json()).business;
+  assert.equal(totals.everSubscribed, 1);
+  assert.equal(totals.pendingDeletion, 1);
 
   // Exact subscription details from Stripe: counts only, never identifiers.
   assert.equal((await runtime.dispatchFetch(`https://analytics.test/api/site-analytics/stripe?days=7&through=${day}`, {
