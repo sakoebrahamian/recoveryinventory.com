@@ -8,7 +8,7 @@ import { JournalToday } from "./journal-today";
 import { languageLocale, localizedPath } from "@/lib/languages";
 
 import * as React from "react";
-import { BarChart3, BookOpenText, CircleDollarSign, LockKeyhole, RefreshCw, ShieldCheck, UserRound, X } from "lucide-react";
+import { BarChart3, BookOpenText, Building2, CircleDollarSign, LockKeyhole, RefreshCw, ShieldCheck, UserRound, X } from "lucide-react";
 import { AddEmailAccess } from "./add-email-access";
 import { AnnualRenewalNoticeCard } from "./annual-renewal-notice";
 import { PasswordAccess } from "./password-access";
@@ -435,6 +435,7 @@ export function MemberDashboard() {
           <div className="dashboard-heading-actions">
             <FullPageLink className="button button-small button-outline" href="/app/inbox">{t("Member inbox", "صندوق پیام اعضا")}<UnreadCount count={unreadReplies} /></FullPageLink>
             {account.analyticsOwner && <FullPageLink className="button button-small button-outline" href="/app/site-analytics"><BarChart3 size={15} />{t("Website audience report", "گزارش مخاطبان وب‌سایت")}</FullPageLink>}
+            {account.analyticsOwner && <FullPageLink className="button button-small button-outline" href="/app/organization"><Building2 size={15} />{t("Program seats", "جایگاه‌های برنامه")}</FullPageLink>}
             <div className={`membership-status${account.membershipActive ? "" : " inactive"}`}>
               {account.membershipActive ? <ShieldCheck size={16} /> : <CircleDollarSign size={16} />}
               {account.membershipActive ? t("Website subscription active", "اشتراک وب‌سایت فعال") : t("Free account", "حساب رایگان")}
