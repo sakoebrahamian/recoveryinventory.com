@@ -51,8 +51,9 @@ export function SubscriptionManagement({ signedIn, hasBillingProfile, programCod
         {signedIn ? <ProgramCode initialCode={programCode} /> : programCode && (
           <section className="contact-card form-stack">
             <h2>{t("Program access", "دسترسی از طریق برنامه")}</h2>
-            <p>{t("To use your program code, create a free account or log in, then open your program's link again.", "برای استفاده از کد برنامه، یک حساب رایگان بسازید یا وارد شوید و سپس پیوند برنامه را دوباره باز کنید.")}</p>
-            <a className="button button-primary" href={`/join?lang=${language}`}>{t("Create a free account", "ساخت حساب رایگان")}</a>
+            <p>{t("Create a free account or log in first. You'll come right back here to join your program.", "ابتدا یک حساب رایگان بسازید یا وارد شوید. سپس مستقیم به همین‌جا برمی‌گردید تا به برنامه بپیوندید.")}</p>
+            <a className="button button-primary" href={`/join?program=${encodeURIComponent(programCode)}&lang=${language}`}>{t("Create a free account", "ساخت حساب رایگان")}</a>
+            <a className="text-link" href={`/recover?program=${encodeURIComponent(programCode)}&lang=${language}`}>{t("Log in", "ورود")}</a>
           </section>
         )}
       </main>

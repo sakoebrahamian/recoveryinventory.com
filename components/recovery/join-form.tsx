@@ -15,6 +15,7 @@ import { isBillingPlan, pendingDeletionBilling, renewalConsentRequired, renewalC
 import { isReflectionKind, type ReflectionKind } from "@/lib/reflection-journals";
 import { signupAdultRequired, signupTermsRequired, signupTermsVersion } from "@/lib/signup-terms";
 import type { Language } from "@/lib/languages";
+import { normalizeJoinCode, programJoinPath } from "@/lib/program-codes";
 
 type JoinMethod = "anonymous" | "email";
 
@@ -45,6 +46,8 @@ export function JoinForm() {
   const [renewalConsent, setRenewalConsent] = React.useState<string | null>(null);
   const [journal, setJournal] = React.useState<ReflectionKind | null>(null);
   const journalQuery = journal ? "tool=" + journal + "&lang=" + language : "";
+  const [programCode, setProgramCode] = React.useState<string | null>(null);
+  const workspacePath = programCode ? programJoinPath(programCode, language) : journalQuery ? "/app?" + journalQuery : "/app";
   const acceptedTermsVersion = termsAcceptedLanguage === language ? signupTermsVersion : undefined;
   const renewalChoice = language + ":" + billingPlan;
   const acceptedRenewalVersion = renewalConsent === renewalChoice ? renewalConsentVersion : undefined;
@@ -56,6 +59,7 @@ export function JoinForm() {
       const tool = search.get("tool");
       if (isBillingPlan(plan)) { setBillingPlan(plan); setSubscribe(true); }
       if (isReflectionKind(tool)) setJournal(tool);
+      setProgramCode(normalizeJoinCode(search.get("program")));
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -177,7 +181,7 @@ export function JoinForm() {
       if (result.activated) {
         recordSiteAction("membership_activated");
         // Native navigation avoids the production Vinext client-router interception error.
-        window.location.assign(journalQuery ? "/app?" + journalQuery : "/app");
+        window.location.assign(workspacePath);
         return;
       }
       if (!result.url) throw new Error(t("Checkout is not available yet.", "پرداخت هنوز در دسترس نیست."));
@@ -196,9 +200,9 @@ export function JoinForm() {
   function activationControls(disabled = false) {
     return (
       <>
-        <button className="button button-primary button-full" type="button" disabled={disabled || busy} onClick={() => window.location.assign(journalQuery ? "/app?"+journalQuery : "/app")}>{t("Open my free Step 10 journal", "باز کردن دفتر رایگان قدم ۱۰ من")}</button>
+        <button className="button button-primary button-full" type="button" disabled={disabled || busy} onClick={() => window.location.assign(workspacePath)}>{programCode ? t("Continue to join your program", "ادامه برای پیوستن به برنامه") : t("Open my free Step 10 journal", "باز کردن دفتر رایگان قدم ۱۰ من")}</button>
         <p className="fine-print">{t("No card needed. Save up to 30 daily Step 10 entries in your first 30 days, then keep read and export access. Subscribe whenever you choose.", "نیازی به کارت نیست. در ۳۰ روز اول تا ۳۰ ترازنامه روزانه قدم ۱۰ ذخیره کنید و پس از آن دسترسی خواندن و خروجی گرفتن را نگه دارید. هر زمان خواستید اشتراک بگیرید.")}</p>
-        <details className="join-optional-subscription" open={subscribe} onToggle={event=>setSubscribe(event.currentTarget.open)}><DisclosureSummary>{t("Or choose a paid subscription", "یا اشتراک پولی انتخاب کنید")}</DisclosureSummary>
+        {!programCode && <details className="join-optional-subscription" open={subscribe} onToggle={event=>setSubscribe(event.currentTarget.open)}><DisclosureSummary>{t("Or choose a paid subscription", "یا اشتراک پولی انتخاب کنید")}</DisclosureSummary>
         <SubscriptionPlanPicker value={billingPlan} onChange={(plan) => { setBillingPlan(plan); setRenewalConsent(null); }} disabled={busy} />
         <div className="promotion-code-field join-promotion-code">
           <label htmlFor="join-promotion-code">{t("Promotion code (optional)", "کد تخفیف (اختیاری)")}</label>
@@ -208,8 +212,8 @@ export function JoinForm() {
         <RenewalConsent plan={billingPlan} checked={Boolean(acceptedRenewalVersion)} onChange={(checked) => setRenewalConsent(checked ? renewalChoice : null)} disabled={disabled || busy} />
         {billingError && <p className="form-error" role="alert">{billingError}</p>}
         <button className="button button-outline button-full" type="button" onClick={beginCheckout} disabled={disabled || busy || (!acceptedRenewalVersion && !promotionCode.trim())}><ShieldCheck size={18} />{busy ? (promotionCode.trim() ? t("Applying code…", "در حال اعمال کد…") : t("Opening secure checkout…", "در حال باز کردن پرداخت امن…")) : t("Activate website subscription", "فعال‌سازی اشتراک وب‌سایت")}</button>
-        </details>
-        {!disabled && <p className="auth-switch"><a href={journalQuery ? "/app?" + journalQuery : "/app"}>{t("Open your workspace", "فضای کاری خود را باز کنید")}</a></p>}
+        </details>}
+        {!disabled && <p className="auth-switch"><a href={workspacePath}>{t("Open your workspace", "فضای کاری خود را باز کنید")}</a></p>}
       </>
     );
   }
@@ -371,7 +375,7 @@ export function JoinForm() {
       )}
 
       {!accountCreated && <p className="fine-print">{trialRule(t)}</p>}
-      {!accountCreated && <p className="auth-switch">{t("Already have an account?", "از قبل حساب دارید؟")} <a href={subscribe ? "/recover?plan="+billingPlan+"&lang="+language : journalQuery ? "/recover?" + journalQuery : "/recover"}>{t("Log in", "ورود")}</a></p>}
+      {!accountCreated && <p className="auth-switch">{t("Already have an account?", "از قبل حساب دارید؟")} <a href={programCode ? "/recover?program="+programCode+"&lang="+language : subscribe ? "/recover?plan="+billingPlan+"&lang="+language : journalQuery ? "/recover?" + journalQuery : "/recover"}>{t("Log in", "ورود")}</a></p>}
     </div>
   );
 }

@@ -51,6 +51,8 @@ try {
   }
   assert.equal(organizations.normalizeJoinCode("ABCD-EFGH-JKL0"), null, "0 is never used in a code");
   assert.equal(organizations.normalizeJoinCode("short"), null);
+  const codes = await server.ssrLoadModule("/lib/program-codes.ts");
+  assert.equal(codes.programJoinPath("abcdefghjkmn".toUpperCase(), "es"), "/app/subscription?code=ABCD-EFGH-JKMN&lang=es", "sign-up and log-in send program members back to join");
   assert.equal(organizations.accessEndFromDate("2027-02-30"), null);
   assert.equal(organizations.accessEndFromDate("2027-01-31"), Date.UTC(2027, 1, 1) / 1000);
   assert.equal(organizations.validSeatLimit("10"), 10);
