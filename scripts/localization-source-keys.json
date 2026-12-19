@@ -2629,5 +2629,9 @@
   "Access through a program",
   "If a treatment program, sober living home, campus, or other organization pays for your membership, you join it by entering its program code. We then store which program your account belongs to and when that program's access ends. The program sees only how many of its seats are in use. It never sees your alias, username, email, inventories, or anything you write. You can leave a program at any time. When you leave, or when the program's access ends, paid features stop unless you have your own website subscription.",
   "Continue to join your program",
-  "Create a free account or log in first. You'll come right back here to join your program."
+  "Create a free account or log in first. You'll come right back here to join your program.",
+  "Set up another program",
+  "Admins: {names}",
+  "No admins yet",
+  "account with no username"
 ]

@@ -2035,6 +2035,10 @@ html[dir="rtl"] .auth-copy h1 {
   background: var(--theme-surface, #fffdf9);
 }
 
+.contact-shell > .contact-card + .contact-card { margin-top: 1.25rem; }
+.contact-shell > .program-setup-toggle { margin-top: 1.25rem; min-height: 44px; }
+.program-code-inline { white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
 .contact-card fieldset {
   min-width: 0;
   margin: 0;

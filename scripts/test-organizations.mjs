@@ -87,6 +87,9 @@ try {
   const adminView = await (await admin.GET(request("/api/organizations", programAdmin.cookie))).json();
   assert.equal(adminView.owner, false);
   assert.deepEqual(adminView.organizations.map((program) => [program.name, program.seatsUsed, program.seatLimit, program.codes]), [["Sunrise House", 0, 2, [firstCode]]]);
+  assert.equal(adminView.organizations[0].admins, undefined, "program admins do not see the admin list");
+  const ownerAdmins = await (await admin.GET(request("/api/organizations", owner.cookie))).json();
+  assert.deepEqual(ownerAdmins.organizations.map((program) => [program.name, program.admins]), [["Sunrise House", ["sunrisestaff"]]], "the owner sees each program's admins");
   assert.deepEqual((await (await admin.GET(request("/api/organizations", first.cookie))).json()).organizations, []);
   assert.equal((await admin.POST(request("/api/organizations", first.cookie, "POST", { action: "createCode", organizationId: programId }))).status, 403);
 

@@ -2795,5 +2795,9 @@
   "Access through a program": "Πρόσβαση μέσω προγράμματος",
   "If a treatment program, sober living home, campus, or other organization pays for your membership, you join it by entering its program code. We then store which program your account belongs to and when that program's access ends. The program sees only how many of its seats are in use. It never sees your alias, username, email, inventories, or anything you write. You can leave a program at any time. When you leave, or when the program's access ends, paid features stop unless you have your own website subscription.": "Αν ένα πρόγραμμα θεραπείας, ένα σπίτι νηφάλιας διαβίωσης, ένα πανεπιστήμιο ή άλλος οργανισμός πληρώνει τη συνδρομή σας, συμμετέχετε πληκτρολογώντας τον κωδικό του προγράμματος. Στη συνέχεια αποθηκεύουμε σε ποιο πρόγραμμα ανήκει ο λογαριασμός σας και πότε λήγει η πρόσβαση αυτού του προγράμματος. Το πρόγραμμα βλέπει μόνο πόσες από τις θέσεις του χρησιμοποιούνται. Δεν βλέπει ποτέ το ψευδώνυμο, το όνομα χρήστη, το email, τις απογραφές σας ή οτιδήποτε γράφετε. Μπορείτε να αποχωρήσετε από ένα πρόγραμμα οποιαδήποτε στιγμή. Όταν αποχωρείτε ή όταν λήγει η πρόσβαση του προγράμματος, οι επί πληρωμή λειτουργίες σταματούν, εκτός αν έχετε δική σας συνδρομή στον ιστότοπο.",
   "Continue to join your program": "Συνέχεια για συμμετοχή στο πρόγραμμά σας",
-  "Create a free account or log in first. You'll come right back here to join your program.": "Δημιουργήστε πρώτα δωρεάν λογαριασμό ή συνδεθείτε. Θα επιστρέψετε αμέσως εδώ για να συμμετάσχετε στο πρόγραμμά σας."
+  "Create a free account or log in first. You'll come right back here to join your program.": "Δημιουργήστε πρώτα δωρεάν λογαριασμό ή συνδεθείτε. Θα επιστρέψετε αμέσως εδώ για να συμμετάσχετε στο πρόγραμμά σας.",
+  "Set up another program": "Ρύθμιση άλλου προγράμματος",
+  "Admins: {names}": "Διαχειριστές: {names}",
+  "No admins yet": "Δεν υπάρχουν ακόμη διαχειριστές",
+  "account with no username": "λογαριασμός χωρίς όνομα χρήστη"
 }
