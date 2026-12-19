@@ -1,10 +1,10 @@
 import { env } from "cloudflare:workers";
+import { formatJoinCode, JOIN_CODE_ALPHABET, JOIN_CODE_LENGTH, normalizeJoinCode } from "./program-codes";
+
+export { formatJoinCode, JOIN_CODE_ALPHABET, JOIN_CODE_LENGTH, normalizeJoinCode };
 
 /** Program (group) access. Staff of a program see seat counts and join codes only, never members or entries. */
 
-// No 0/O, 1/I/L: codes are read aloud and typed from paper.
-export const JOIN_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-export const JOIN_CODE_LENGTH = 12;
 export const MAX_SEAT_LIMIT = 10000;
 export const MAX_PROGRAM_NAME = 120;
 
@@ -19,17 +19,6 @@ export type ManagedOrganization = {
   accessEndsAt: number;
   codes: string[];
 };
-
-export function normalizeJoinCode(input: unknown): string | null {
-  if (typeof input !== "string") return null;
-  const code = input.normalize("NFKC").toUpperCase().replace(/[\s-]/g, "");
-  if (code.length !== JOIN_CODE_LENGTH) return null;
-  return [...code].every((character) => JOIN_CODE_ALPHABET.includes(character)) ? code : null;
-}
-
-export function formatJoinCode(code: string): string {
-  return code.match(/.{1,4}/g)?.join("-") ?? code;
-}
 
 export function newJoinCode(): string {
   const limit = JOIN_CODE_ALPHABET.length * Math.floor(256 / JOIN_CODE_ALPHABET.length);
