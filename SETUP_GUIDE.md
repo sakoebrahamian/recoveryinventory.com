@@ -241,6 +241,18 @@ Test-mode and live-mode IDs are different. Do not mix them.
 - Export or back up D1 periodically and learn Cloudflare’s recovery options.
 - Consider Cloudflare Turnstile or rate-limiting rules if automated account creation becomes a problem.
 
+## Program (group) access
+
+Treatment programs, sober living homes and campuses can buy seats for their members. The deployment command creates the program tables from `cloudflare-d1-organizations-setup.sql`. If you deploy another way, run that file once in the D1 Console first.
+
+1. After a program pays, sign in with the site owner's verified email and open `/app/organization`.
+2. Under **Set up a program**, enter the program's name, its number of seats, the last day of access and, optionally, the username or email of the staff member who will manage it. The page shows the program's first join code.
+3. Send the program its join link, which looks like `https://recoveryinventory.com/app/subscription?code=ABCD-EFGH-JKMN`. Members create a free account, open the link and press **Join program**. Their membership works until the program's last day of access.
+4. The program's staff member signs in and opens `/app/organization` to see how many seats are in use, copy the join link, make new codes and turn old ones off. Staff never see who joined or anything a member writes.
+5. To renew or add seats, change **Seats** or **Last day of access** for that program on the same page.
+
+People who use a program seat do not pay in the website, the App Store or Google Play. When the program's access ends, paid features stop and they can choose their own subscription.
+
 ## Expected costs
 
 - Your domain renews annually at the registrar’s listed price.

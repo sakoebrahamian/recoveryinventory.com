@@ -155,6 +155,53 @@ export const siteAnalyticsRecent = sqliteTable(
   (table) => [primaryKey({ columns: [table.recordedAt, table.metric, table.label] })],
 );
 
+export const organizations = sqliteTable(
+  "organizations",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    seatLimit: integer("seat_limit").notNull(),
+    accessEndsAt: integer("access_ends_at").notNull(),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [check("organizations_seat_limit", sql`${table.seatLimit} > 0`)],
+);
+
+export const organizationJoinCodes = sqliteTable(
+  "organization_join_codes",
+  {
+    code: text("code").primaryKey(),
+    organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at").notNull(),
+    revokedAt: integer("revoked_at"),
+  },
+  (table) => [index("organization_join_codes_org_idx").on(table.organizationId)],
+);
+
+export const organizationMembers = sqliteTable(
+  "organization_members",
+  {
+    userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+    organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    joinedAt: integer("joined_at").notNull(),
+  },
+  (table) => [index("organization_members_org_idx").on(table.organizationId)],
+);
+
+export const organizationAdmins = sqliteTable(
+  "organization_admins",
+  {
+    organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.organizationId, table.userId] }),
+    index("organization_admins_user_idx").on(table.userId),
+  ],
+);
+
 export const siteAnalyticsCollection = sqliteTable("site_analytics_collection", {
   id: integer("id").primaryKey(),
   recentStartedAt: integer("recent_started_at").notNull(),

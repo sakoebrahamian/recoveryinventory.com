@@ -26,6 +26,8 @@ export async function GET(request: Request) {
       currentPeriodEnd: account.currentPeriodEnd,
       renewalNotice,
       membershipActive: hasActiveMembership(account),
+      organizationName: account.organizationName ?? null,
+      organizationAccessEndsAt: account.organizationAccessEndsAt ?? null,
       step10CanSave: hasActiveMembership(account) || freeWeek.active,
       freeWeekActive: !hasActiveMembership(account) && freeWeek.active,
       freeWeekEndsAt: freeWeek.endsAt,
