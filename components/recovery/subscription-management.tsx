@@ -16,6 +16,8 @@ export function SubscriptionManagement({ signedIn, hasBillingProfile, programCod
   const renewal = annualRenewalPolicy(language);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  // A program's join link opens this page with a code. Then the page is only about joining.
+  const joining = Boolean(programCode);
 
   async function openCancellation() {
     setBusy(true);
@@ -34,8 +36,8 @@ export function SubscriptionManagement({ signedIn, hasBillingProfile, programCod
     <div className={signedIn ? "member-page" : "inner-page"}>
       {signedIn ? <MemberHeader /> : <SiteHeader />}
       <main className="contact-shell">
-        <h1>{t("Subscription", "اشتراک")}</h1>
-        <section className="contact-card form-stack">
+        <h1>{joining ? t("Join your program", "پیوستن به برنامه") : t("Subscription", "اشتراک")}</h1>
+        {!joining && <section className="contact-card form-stack">
           <h2>{renewal.heading}</h2>
           <p>{renewal.timing} {renewal.delivery}</p>
           {!signedIn ? (
@@ -47,8 +49,8 @@ export function SubscriptionManagement({ signedIn, hasBillingProfile, programCod
               <a className="text-link" href="/app?tool=account">{t("Open your workspace", "فضای کاری خود را باز کنید")}</a>
             </>
           )}
-        </section>
-        {signedIn ? <ProgramCode initialCode={programCode} /> : programCode && (
+        </section>}
+        {signedIn ? <ProgramCode initialCode={programCode} showWorkspaceLink={joining} /> : programCode && (
           <section className="contact-card form-stack">
             <h2>{t("Program access", "دسترسی از طریق برنامه")}</h2>
             <p>{t("Create a free account or log in first. You'll come right back here to join your program.", "ابتدا یک حساب رایگان بسازید یا وارد شوید. سپس مستقیم به همین‌جا برمی‌گردید تا به برنامه بپیوندید.")}</p>

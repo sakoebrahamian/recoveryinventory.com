@@ -1,5 +1,7 @@
 "use client";
 
+/* eslint-disable @next/next/no-html-link-for-pages -- Native navigation avoids a production client-router interception issue. */
+
 import { useEffect, useState, type FormEvent } from "react";
 import { dateTimeFormat, languageLocale } from "@/lib/languages";
 import { useLanguage } from "./language-provider";
@@ -7,8 +9,11 @@ import { useLanguage } from "./language-provider";
 type Program = { name: string; accessEndsAt: number };
 type Notice = { kind: "error" | "success"; text: string };
 
-/** Lets a member unlock membership with a code from a treatment center, sober living home or campus. */
-export function ProgramCode({ initialCode = "" }: { initialCode?: string }) {
+/**
+ * Lets a member unlock membership with a code from a treatment center, sober living home or campus.
+ * On a program's join link, the workspace link appears only once the member has joined.
+ */
+export function ProgramCode({ initialCode = "", showWorkspaceLink = false }: { initialCode?: string; showWorkspaceLink?: boolean }) {
   const { language, t } = useLanguage();
   const [program, setProgram] = useState<Program | null>(null);
   const [code, setCode] = useState(initialCode);
@@ -81,11 +86,13 @@ export function ProgramCode({ initialCode = "" }: { initialCode?: string }) {
   return (
     <section className="contact-card form-stack" aria-labelledby="program-code-heading">
       <h2 id="program-code-heading">{t("Program access", "دسترسی از طریق برنامه")}</h2>
+      {notice && <p className={notice.kind === "error" ? "form-error" : "form-success"} role={notice.kind === "error" ? "alert" : "status"}>{notice.text}</p>}
       {program ? (
         <>
           <p>{t("Your membership is provided by {program} through {date}.", "اشتراک شما از طرف {program} تا {date} فراهم شده است.")
             .replace("{program}", program.name).replace("{date}", lastDay(program.accessEndsAt))}</p>
           <p>{t("Your program sees how many seats are in use. It never sees your journal entries.", "برنامه شما فقط تعداد جایگاه‌های استفاده‌شده را می‌بیند و هرگز نوشته‌های دفترتان را نمی‌بیند.")}</p>
+          {showWorkspaceLink && <a className="button button-primary" href="/app">{t("Open your workspace", "فضای کاری خود را باز کنید")}</a>}
           <button className="button button-outline" type="button" onClick={leave} disabled={busy} aria-busy={busy}>{t("Leave this program", "خروج از این برنامه")}</button>
         </>
       ) : (
@@ -100,7 +107,6 @@ export function ProgramCode({ initialCode = "" }: { initialCode?: string }) {
           <p>{t("Your program sees how many seats are in use. It never sees your journal entries.", "برنامه شما فقط تعداد جایگاه‌های استفاده‌شده را می‌بیند و هرگز نوشته‌های دفترتان را نمی‌بیند.")}</p>
         </form>
       )}
-      {notice && <p className={notice.kind === "error" ? "form-error" : "form-success"} role={notice.kind === "error" ? "alert" : "status"}>{notice.text}</p>}
     </section>
   );
 }

@@ -2036,6 +2036,7 @@ html[dir="rtl"] .auth-copy h1 {
 }
 
 .contact-shell > .contact-card + .contact-card { margin-top: 1.25rem; }
+.contact-shell > h1 + .contact-card { margin-top: 1.5rem; }
 .contact-shell > .program-setup-toggle { margin-top: 1.25rem; min-height: 44px; }
 .program-code-inline { white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 

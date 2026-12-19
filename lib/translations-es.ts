@@ -1763,4 +1763,5 @@ export const spanishTranslations: Record<string, string> = {
   "Admins: {names}": "Administradores: {names}",
   "No admins yet": "Aún no hay administradores",
   "account with no username": "cuenta sin nombre de usuario",
+  "Join your program": "Únete a tu programa",
 };
