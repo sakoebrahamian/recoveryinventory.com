@@ -2797,7 +2797,6 @@
   "Continue to join your program": "Συνέχεια για συμμετοχή στο πρόγραμμά σας",
   "Create a free account or log in first. You'll come right back here to join your program.": "Δημιουργήστε πρώτα δωρεάν λογαριασμό ή συνδεθείτε. Θα επιστρέψετε αμέσως εδώ για να συμμετάσχετε στο πρόγραμμά σας.",
   "Set up another program": "Ρύθμιση άλλου προγράμματος",
-  "Admins: {names}": "Διαχειριστές: {names}",
   "No admins yet": "Δεν υπάρχουν ακόμη διαχειριστές",
   "account with no username": "λογαριασμός χωρίς όνομα χρήστη",
   "Join your program": "Συμμετοχή στο πρόγραμμά σας",
@@ -2813,5 +2812,9 @@
   "Create a free account or log in first. You'll come right back here.": "Δημιουργήστε πρώτα δωρεάν λογαριασμό ή συνδεθείτε. Θα επιστρέψετε αμέσως εδώ.",
   "Accept invite": "Αποδοχή πρόσκλησης",
   "Copy admin invite link": "Αντιγραφή συνδέσμου πρόσκλησης διαχειριστή",
-  "Continue to your program": "Συνέχεια στο πρόγραμμά σας"
+  "Continue to your program": "Συνέχεια στο πρόγραμμά σας",
+  "Admins": "Διαχειριστές",
+  "Remove": "Αφαίρεση",
+  "Admin removed.": "Ο διαχειριστής αφαιρέθηκε.",
+  "Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is.": "Να αφαιρεθεί ο/η {name} από τους διαχειριστές του {program}; Δεν θα βλέπει πλέον τη σελίδα αυτού του προγράμματος. Ο δικός του/της λογαριασμός μένει ως έχει."
 }
