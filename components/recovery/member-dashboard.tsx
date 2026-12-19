@@ -67,6 +67,7 @@ type AccountView = {
   hasBillingProfile: boolean;
   analyticsOwner: boolean;
   managesPrograms?: boolean;
+  organizationName?: string | null;
 };
 
 type MemberTool = "step10" | "step4" | "analytics" | "learning" | "account" | ReflectionKind;
@@ -439,7 +440,10 @@ export function MemberDashboard() {
             {(account.analyticsOwner || account.managesPrograms) && <FullPageLink className="button button-small button-outline" href="/app/organization"><Building2 size={15} />{t("Program seats", "جایگاه‌های برنامه")}</FullPageLink>}
             <div className={`membership-status${account.membershipActive ? "" : " inactive"}`}>
               {account.membershipActive ? <ShieldCheck size={16} /> : <CircleDollarSign size={16} />}
-              {account.membershipActive ? t("Website subscription active", "اشتراک وب‌سایت فعال") : t("Free account", "حساب رایگان")}
+              {!account.membershipActive ? t("Free account", "حساب رایگان")
+                : account.organizationName && account.subscriptionStatus !== "active" && account.subscriptionStatus !== "trialing"
+                  ? t("Membership through {program}", "اشتراک از طریق {program}").replace("{program}", account.organizationName)
+                  : t("Website subscription active", "اشتراک وب‌سایت فعال")}
             </div>
           </div>
         </div>

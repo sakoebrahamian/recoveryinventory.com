@@ -2816,5 +2816,6 @@
   "Admins": "المسؤولون",
   "Remove": "إزالة",
   "Admin removed.": "تمت إزالة المسؤول.",
-  "Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is.": "هل تريد إزالة {name} من مسؤولي {program}؟ لن يرى صفحة هذا البرنامج بعد الآن. يبقى حسابه الشخصي كما هو."
+  "Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is.": "هل تريد إزالة {name} من مسؤولي {program}؟ لن يرى صفحة هذا البرنامج بعد الآن. يبقى حسابه الشخصي كما هو.",
+  "Membership through {program}": "العضوية عبر {program}"
 }

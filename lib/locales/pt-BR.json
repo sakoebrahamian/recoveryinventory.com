@@ -2816,5 +2816,6 @@
   "Admins": "Administradores",
   "Remove": "Remover",
   "Admin removed.": "Administrador removido.",
-  "Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is.": "Remover {name} como administrador de {program}? Essa pessoa não verá mais a página deste programa. A própria conta dela continua como está."
+  "Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is.": "Remover {name} como administrador de {program}? Essa pessoa não verá mais a página deste programa. A própria conta dela continua como está.",
+  "Membership through {program}": "Assinatura por meio de {program}"
 }

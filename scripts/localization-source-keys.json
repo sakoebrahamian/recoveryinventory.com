@@ -2650,5 +2650,6 @@
   "Admins",
   "Remove",
   "Admin removed.",
-  "Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is."
+  "Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is.",
+  "Membership through {program}"
 ]

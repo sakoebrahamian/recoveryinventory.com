@@ -2816,5 +2816,6 @@
   "Admins": "Διαχειριστές",
   "Remove": "Αφαίρεση",
   "Admin removed.": "Ο διαχειριστής αφαιρέθηκε.",
-  "Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is.": "Να αφαιρεθεί ο/η {name} από τους διαχειριστές του {program}; Δεν θα βλέπει πλέον τη σελίδα αυτού του προγράμματος. Ο δικός του/της λογαριασμός μένει ως έχει."
+  "Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is.": "Να αφαιρεθεί ο/η {name} από τους διαχειριστές του {program}; Δεν θα βλέπει πλέον τη σελίδα αυτού του προγράμματος. Ο δικός του/της λογαριασμός μένει ως έχει.",
+  "Membership through {program}": "Συνδρομή μέσω {program}"
 }
