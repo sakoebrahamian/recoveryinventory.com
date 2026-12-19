@@ -2631,7 +2631,6 @@
   "Continue to join your program",
   "Create a free account or log in first. You'll come right back here to join your program.",
   "Set up another program",
-  "Admins: {names}",
   "No admins yet",
   "account with no username",
   "Join your program",
@@ -2647,5 +2646,9 @@
   "Create a free account or log in first. You'll come right back here.",
   "Accept invite",
   "Copy admin invite link",
-  "Continue to your program"
+  "Continue to your program",
+  "Admins",
+  "Remove",
+  "Admin removed.",
+  "Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is."
 ]

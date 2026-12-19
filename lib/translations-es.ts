@@ -1760,7 +1760,6 @@ export const spanishTranslations: Record<string, string> = {
   "Continue to join your program": "Continuar para unirte a tu programa",
   "Create a free account or log in first. You'll come right back here to join your program.": "Primero crea una cuenta gratuita o inicia sesión. Volverás directamente aquí para unirte a tu programa.",
   "Set up another program": "Configurar otro programa",
-  "Admins: {names}": "Administradores: {names}",
   "No admins yet": "Aún no hay administradores",
   "account with no username": "cuenta sin nombre de usuario",
   "Join your program": "Únete a tu programa",
@@ -1777,4 +1776,8 @@ export const spanishTranslations: Record<string, string> = {
   "Accept invite": "Aceptar invitación",
   "Copy admin invite link": "Copiar enlace de invitación de administrador",
   "Continue to your program": "Continuar a tu programa",
+  "Admins": "Administradores",
+  "Remove": "Quitar",
+  "Admin removed.": "Administrador quitado.",
+  "Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is.": "¿Quitar a {name} como administrador de {program}? Ya no verá la página de este programa. Su propia cuenta seguirá igual.",
 };

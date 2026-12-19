@@ -2797,7 +2797,6 @@
   "Continue to join your program": "Continua per unirti al tuo programma",
   "Create a free account or log in first. You'll come right back here to join your program.": "Prima crea un account gratuito o accedi. Tornerai subito qui per unirti al tuo programma.",
   "Set up another program": "Configura un altro programma",
-  "Admins: {names}": "Amministratori: {names}",
   "No admins yet": "Nessun amministratore per ora",
   "account with no username": "account senza nome utente",
   "Join your program": "Unisciti al tuo programma",
@@ -2813,5 +2812,9 @@
   "Create a free account or log in first. You'll come right back here.": "Prima crea un account gratuito o accedi. Tornerai subito qui.",
   "Accept invite": "Accetta l’invito",
   "Copy admin invite link": "Copia link di invito amministratore",
-  "Continue to your program": "Continua al tuo programma"
+  "Continue to your program": "Continua al tuo programma",
+  "Admins": "Amministratori",
+  "Remove": "Rimuovi",
+  "Admin removed.": "Amministratore rimosso.",
+  "Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is.": "Rimuovere {name} come amministratore di {program}? Non vedrà più la pagina di questo programma. Il suo account resta com'è."
 }

@@ -2797,7 +2797,6 @@
   "Continue to join your program": "المتابعة للانضمام إلى برنامجك",
   "Create a free account or log in first. You'll come right back here to join your program.": "أنشئ حسابًا مجانيًا أو سجّل الدخول أولًا. ستعود مباشرة إلى هنا للانضمام إلى برنامجك.",
   "Set up another program": "إعداد برنامج آخر",
-  "Admins: {names}": "المسؤولون: {names}",
   "No admins yet": "لا يوجد مسؤولون بعد",
   "account with no username": "حساب بلا اسم مستخدم",
   "Join your program": "انضم إلى برنامجك",
@@ -2813,5 +2812,9 @@
   "Create a free account or log in first. You'll come right back here.": "أنشئ حسابًا مجانيًا أو سجّل الدخول أولًا. ستعود مباشرة إلى هنا.",
   "Accept invite": "قبول الدعوة",
   "Copy admin invite link": "نسخ رابط دعوة المسؤول",
-  "Continue to your program": "المتابعة إلى برنامجك"
+  "Continue to your program": "المتابعة إلى برنامجك",
+  "Admins": "المسؤولون",
+  "Remove": "إزالة",
+  "Admin removed.": "تمت إزالة المسؤول.",
+  "Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is.": "هل تريد إزالة {name} من مسؤولي {program}؟ لن يرى صفحة هذا البرنامج بعد الآن. يبقى حسابه الشخصي كما هو."
 }

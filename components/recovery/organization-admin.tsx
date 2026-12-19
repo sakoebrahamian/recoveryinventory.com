@@ -7,7 +7,7 @@ import { MemberHeader } from "./member-header";
 import { SiteFooter } from "./site-footer";
 import { useLanguage } from "./language-provider";
 
-type Program = { id: string; name: string; seatLimit: number; seatsUsed: number; accessEndsAt: number; codes: string[]; admins?: string[] };
+type Program = { id: string; name: string; seatLimit: number; seatsUsed: number; accessEndsAt: number; codes: string[]; admins?: { id: string; label: string }[] };
 type Overview = { owner: boolean; organizations: Program[]; code?: string };
 
 const lastDayInput = (endsAt: number) => new Date((endsAt - 86400) * 1000).toISOString().slice(0, 10);
@@ -133,6 +133,13 @@ export function OrganizationAdmin() {
     }
   }
 
+  function removeProgramAdmin(program: Program, admin: { id: string; label: string }) {
+    const name = admin.label || t("account with no username", "حساب بدون نام کاربری");
+    if (!window.confirm(t("Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is.", "{name} از مدیران {program} حذف شود؟ دیگر صفحه این برنامه را نمی‌بیند. حساب شخصی او همان‌طور باقی می‌ماند.")
+      .replace("{name}", name).replace("{program}", program.name))) return;
+    void send({ action: "removeAdmin", organizationId: program.id, userId: admin.id }, t("Admin removed.", "مدیر حذف شد."));
+  }
+
   async function copyLink(code: string) {
     try {
       await navigator.clipboard.writeText(joinLink(code));
@@ -200,10 +207,23 @@ export function OrganizationAdmin() {
               <strong>{t("Seats in use: {used} of {limit}", "جایگاه‌های استفاده‌شده: {used} از {limit}").replace("{used}", String(program.seatsUsed)).replace("{limit}", String(program.seatLimit))}</strong>
               <br />
               {t("Access through {date}", "دسترسی تا {date}").replace("{date}", lastDay(program.accessEndsAt))}
-              {program.admins && <><br />{program.admins.length
-                ? t("Admins: {names}", "مدیران: {names}").replace("{names}", program.admins.map((name) => name || t("account with no username", "حساب بدون نام کاربری")).join(", "))
-                : t("No admins yet", "هنوز مدیری وجود ندارد")}</>}
             </p>
+            {program.admins && (
+              <>
+                <h3>{t("Admins", "مدیران")}</h3>
+                {program.admins.length === 0 && <p>{t("No admins yet", "هنوز مدیری وجود ندارد")}</p>}
+                {program.admins.length > 0 && (
+                  <ul className="program-admin-list">
+                    {program.admins.map((admin) => (
+                      <li key={admin.id}>
+                        <span dir="auto">{admin.label || t("account with no username", "حساب بدون نام کاربری")}</span>
+                        <button className="button button-outline button-small" type="button" onClick={() => removeProgramAdmin(program, admin)} disabled={busy}>{t("Remove", "حذف")}</button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
             {overview.owner && <button className="button button-outline button-small" type="button" onClick={() => void copyAdminInvite(program)} disabled={busy}>{t("Copy admin invite link", "کپی پیوند دعوت مدیر")}</button>}
             <h3>{t("Join codes", "کدهای پیوستن")}</h3>
             {program.codes.length === 0 && <p>{t("No active codes. Create one to invite people.", "کد فعالی وجود ندارد. برای دعوت افراد یک کد بسازید.")}</p>}

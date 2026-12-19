@@ -89,7 +89,7 @@ try {
   assert.deepEqual(adminView.organizations.map((program) => [program.name, program.seatsUsed, program.seatLimit, program.codes]), [["Sunrise House", 0, 2, [firstCode]]]);
   assert.equal(adminView.organizations[0].admins, undefined, "program admins do not see the admin list");
   const ownerAdmins = await (await admin.GET(request("/api/organizations", owner.cookie))).json();
-  assert.deepEqual(ownerAdmins.organizations.map((program) => [program.name, program.admins]), [["Sunrise House", ["sunrisestaff"]]], "the owner sees each program's admins");
+  assert.deepEqual(ownerAdmins.organizations.map((program) => [program.name, program.admins.map((entry) => entry.label)]), [["Sunrise House", ["sunrisestaff"]]], "the owner sees each program's admins");
   assert.deepEqual((await (await admin.GET(request("/api/organizations", first.cookie))).json()).organizations, []);
   assert.equal((await admin.POST(request("/api/organizations", first.cookie, "POST", { action: "createCode", organizationId: programId }))).status, 403);
 
@@ -152,6 +152,14 @@ try {
   assert.equal((await accepted.json()).organizationName, "Campus Recovery");
   assert.deepEqual((await (await admin.GET(request("/api/organizations", newcomer.cookie))).json()).organizations.map((program) => program.name), ["Campus Recovery"]);
   assert.equal((await meOf(newcomer)).managesPrograms, true, "the workspace can show the new admin a Program seats button");
+  // Only the owner removes admins; removing one takes away their program page and button.
+  const newcomerEntry = (await (await admin.GET(request("/api/organizations", owner.cookie))).json()).organizations.find((program) => program.id === campusId).admins.find((entry) => entry.label === "newstaff");
+  assert.equal(newcomerEntry.id, newcomer.id);
+  assert.equal((await admin.POST(request("/api/organizations", programAdmin.cookie, "POST", { action: "removeAdmin", organizationId: campusId, userId: newcomer.id }))).status, 403, "program admins cannot remove admins");
+  assert.equal((await admin.POST(request("/api/organizations", owner.cookie, "POST", { action: "removeAdmin", organizationId: campusId, userId: newcomer.id }))).status, 200);
+  assert.deepEqual((await (await admin.GET(request("/api/organizations", newcomer.cookie))).json()).organizations, []);
+  assert.equal((await meOf(newcomer)).managesPrograms, false);
+  assert.equal((await admin.POST(request("/api/organizations", owner.cookie, "POST", { action: "removeAdmin", organizationId: campusId, userId: newcomer.id }))).status, 404, "an admin can only be removed once");
   const reused = await adminInvite.POST(request("/api/organizations/admin-invite", first.cookie, "POST", { token: invited.invite }));
   assert.equal(reused.status, 410);
   assert.equal((await reused.json()).code, "used_invite");
