@@ -2792,5 +2792,7 @@
   "If a treatment program, sober living home, or campus gave you a code, enter it here to unlock membership.": "إذا أعطاك برنامج علاج أو منزل للحياة الرصينة أو جامعتك رمزًا، فأدخله هنا لتفعيل اشتراكك.",
   "Program code": "رمز البرنامج",
   "Join program": "الانضمام إلى البرنامج",
-  "To use your program code, create a free account or log in, then open your program's link again.": "لاستخدام رمز برنامجك، أنشئ حسابًا مجانيًا أو سجّل الدخول، ثم افتح رابط برنامجك مرة أخرى."
+  "To use your program code, create a free account or log in, then open your program's link again.": "لاستخدام رمز برنامجك، أنشئ حسابًا مجانيًا أو سجّل الدخول، ثم افتح رابط برنامجك مرة أخرى.",
+  "Access through a program": "الوصول عبر برنامج",
+  "If a treatment program, sober living home, campus, or other organization pays for your membership, you join it by entering its program code. We then store which program your account belongs to and when that program's access ends. The program sees only how many of its seats are in use. It never sees your alias, username, email, inventories, or anything you write. You can leave a program at any time. When you leave, or when the program's access ends, paid features stop unless you have your own website subscription.": "إذا دفع برنامج علاج أو منزل للحياة الرصينة أو جامعة أو منظمة أخرى ثمن اشتراكك، فإنك تنضم إليه بإدخال رمز البرنامج. ثم نحفظ البرنامج الذي ينتمي إليه حسابك وموعد انتهاء وصول هذا البرنامج. يرى البرنامج فقط عدد مقاعده المستخدمة. ولا يرى أبدًا اسمك المستعار أو اسم المستخدم أو بريدك الإلكتروني أو جرودك أو أي شيء تكتبه. يمكنك الخروج من البرنامج في أي وقت. عند خروجك، أو عند انتهاء وصول البرنامج، تتوقف الميزات المدفوعة ما لم يكن لديك اشتراك خاص بك في الموقع."
 }
