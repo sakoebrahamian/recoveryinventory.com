@@ -2299,6 +2299,60 @@ html[dir="rtl"] .auth-copy h1 {
   line-height: 1.35;
 }
 
+/* The method pickers follow the width of their card, not only the screen. On a phone using a
+   wide layout, the card can be narrow enough that words like "Username" spill out of their buttons. */
+.method-picker-frame {
+  container-type: inline-size;
+}
+
+.account-method-picker > button span {
+  min-width: 0;
+}
+
+.account-method-picker > button svg {
+  flex-shrink: 0;
+}
+
+/* Phones under 760px already stack these buttons in one column; this covers wider screens with a narrow card. */
+@media (min-width: 761px) {
+  @container (max-width: 27rem) {
+    .login-method-picker > button {
+      min-height: 0;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.75rem 0.45rem;
+      text-align: center;
+    }
+
+    .login-method-picker > button small {
+      display: none;
+    }
+  }
+
+  @container (max-width: 17rem) {
+    .login-method-picker > button {
+      flex-direction: row;
+      justify-content: flex-start;
+      text-align: start;
+    }
+
+    .login-method-picker {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @container (max-width: 24rem) {
+    .account-method-picker:not(.login-method-picker) {
+      grid-template-columns: 1fr;
+    }
+
+    .account-method-picker:not(.login-method-picker) > button {
+      min-height: 64px;
+    }
+  }
+}
+
 .input-with-icon {
   position: relative;
 }

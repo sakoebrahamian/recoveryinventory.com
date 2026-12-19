@@ -144,10 +144,12 @@ export function RecoverForm() {
         <h2>{t("Log in to your account", "ورود به حساب")}</h2>
         <p>{t("Use your username and password, an emailed code, or your private recovery code.", "از نام کاربری و رمز عبور، کد ایمیلی یا کد بازیابی خصوصی خود استفاده کنید.")}</p>
       </div>
+      <div className="method-picker-frame">
       <div className="account-method-picker login-method-picker" role="tablist" onKeyDown={navigateTabs} aria-label={t("Login method", "روش ورود")}>
         <button type="button" role="tab" aria-selected={method === "password"} tabIndex={method === "password" ? 0 : -1} className={method === "password" ? "is-active" : ""} onClick={() => chooseMethod("password")}><UserRound size={19} /><span><strong>{t("Username", "نام کاربری")}</strong><small>{t("Username and password", "نام کاربری و رمز عبور")}</small></span></button>
         <button type="button" role="tab" aria-selected={method === "email"} tabIndex={method === "email" ? 0 : -1} className={method === "email" ? "is-active" : ""} onClick={() => chooseMethod("email")}><Mail size={19} /><span><strong>{t("Email", "ایمیل")}</strong><small>{t("Receive a code", "دریافت کد")}</small></span></button>
         <button type="button" role="tab" aria-selected={method === "recovery"} tabIndex={method === "recovery" ? 0 : -1} className={method === "recovery" ? "is-active" : ""} onClick={() => chooseMethod("recovery")}><KeyRound size={19} /><span><strong>{t("Recovery code", "کد بازیابی")}</strong><small>{t("Anonymous accounts", "حساب‌های ناشناس")}</small></span></button>
+      </div>
       </div>
 
       {method === "password" && (
