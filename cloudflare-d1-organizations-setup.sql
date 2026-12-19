@@ -32,3 +32,14 @@ CREATE TABLE IF NOT EXISTS organization_admins (
   PRIMARY KEY (organization_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS organization_admins_user_idx ON organization_admins(user_id);
+
+-- One-time links that make whoever opens them an admin of a program. Only a hash of each link is stored.
+CREATE TABLE IF NOT EXISTS organization_admin_invites (
+  token_hash TEXT PRIMARY KEY,
+  organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  used_at INTEGER,
+  used_by TEXT REFERENCES users(id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS organization_admin_invites_org_idx ON organization_admin_invites(organization_id);

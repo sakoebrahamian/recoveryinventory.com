@@ -2634,5 +2634,18 @@
   "Admins: {names}",
   "No admins yet",
   "account with no username",
-  "Join your program"
+  "Join your program",
+  "This invite link has already been used. Ask Recovery Inventory for a new one.",
+  "This invite link has expired. Ask Recovery Inventory for a new one.",
+  "This invite link is not valid. Ask Recovery Inventory for a new one.",
+  "You're now an admin of {program}.",
+  "It works once and expires in 14 days. Send it by text, email or any message.",
+  "Admin invite link copied for {program}.",
+  "Copy this admin invite link for {program}.",
+  "You're invited to manage {program}",
+  "As an admin, you'll share the join link with your program and see how many seats are in use. You'll never see who joined or what anyone writes.",
+  "Create a free account or log in first. You'll come right back here.",
+  "Accept invite",
+  "Copy admin invite link",
+  "Continue to your program"
 ]

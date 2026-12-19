@@ -2800,5 +2800,18 @@
   "Admins: {names}": "Ադմինիստրատորներ՝ {names}",
   "No admins yet": "Ադմինիստրատորներ դեռ չկան",
   "account with no username": "հաշիվ՝ առանց օգտանվան",
-  "Join your program": "Միացեք ձեր ծրագրին"
+  "Join your program": "Միացեք ձեր ծրագրին",
+  "This invite link has already been used. Ask Recovery Inventory for a new one.": "Այս հրավերի հղումն արդեն օգտագործվել է։ Խնդրեք նորը Recovery Inventory-ից։",
+  "This invite link has expired. Ask Recovery Inventory for a new one.": "Այս հրավերի հղման ժամկետն անցել է։ Խնդրեք նորը Recovery Inventory-ից։",
+  "This invite link is not valid. Ask Recovery Inventory for a new one.": "Այս հրավերի հղումը վավեր չէ։ Խնդրեք նորը Recovery Inventory-ից։",
+  "You're now an admin of {program}.": "Այժմ դուք {program}-ի ադմինիստրատորն եք։",
+  "It works once and expires in 14 days. Send it by text, email or any message.": "Այն աշխատում է մեկ անգամ և ուժը կորցնում է 14 օրից։ Ուղարկեք այն SMS-ով, էլ. փոստով կամ ցանկացած հաղորդագրությամբ։",
+  "Admin invite link copied for {program}.": "{program}-ի ադմինիստրատորի հրավերի հղումը պատճենվեց։",
+  "Copy this admin invite link for {program}.": "Պատճենեք {program}-ի ադմինիստրատորի այս հրավերի հղումը։",
+  "You're invited to manage {program}": "Ձեզ հրավիրում են կառավարելու {program}-ը",
+  "As an admin, you'll share the join link with your program and see how many seats are in use. You'll never see who joined or what anyone writes.": "Որպես ադմինիստրատոր՝ դուք կկիսվեք միանալու հղումով ձեր ծրագրի հետ և կտեսնեք, թե քանի տեղ է օգտագործվում։ Դուք երբեք չեք տեսնի, թե ով է միացել կամ ինչ է որևէ մեկը գրում։",
+  "Create a free account or log in first. You'll come right back here.": "Նախ ստեղծեք անվճար հաշիվ կամ մուտք գործեք։ Դուք անմիջապես կվերադառնաք այստեղ։",
+  "Accept invite": "Ընդունել հրավերը",
+  "Copy admin invite link": "Պատճենել ադմինիստրատորի հրավերի հղումը",
+  "Continue to your program": "Շարունակել դեպի ձեր ծրագիրը"
 }

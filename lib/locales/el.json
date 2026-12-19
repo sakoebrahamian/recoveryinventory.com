@@ -2800,5 +2800,18 @@
   "Admins: {names}": "Διαχειριστές: {names}",
   "No admins yet": "Δεν υπάρχουν ακόμη διαχειριστές",
   "account with no username": "λογαριασμός χωρίς όνομα χρήστη",
-  "Join your program": "Συμμετοχή στο πρόγραμμά σας"
+  "Join your program": "Συμμετοχή στο πρόγραμμά σας",
+  "This invite link has already been used. Ask Recovery Inventory for a new one.": "Αυτός ο σύνδεσμος πρόσκλησης έχει ήδη χρησιμοποιηθεί. Ζητήστε νέο από το Recovery Inventory.",
+  "This invite link has expired. Ask Recovery Inventory for a new one.": "Αυτός ο σύνδεσμος πρόσκλησης έχει λήξει. Ζητήστε νέο από το Recovery Inventory.",
+  "This invite link is not valid. Ask Recovery Inventory for a new one.": "Αυτός ο σύνδεσμος πρόσκλησης δεν είναι έγκυρος. Ζητήστε νέο από το Recovery Inventory.",
+  "You're now an admin of {program}.": "Είστε πλέον διαχειριστής του {program}.",
+  "It works once and expires in 14 days. Send it by text, email or any message.": "Λειτουργεί μία φορά και λήγει σε 14 ημέρες. Στείλτε τον με SMS, email ή οποιοδήποτε μήνυμα.",
+  "Admin invite link copied for {program}.": "Ο σύνδεσμος πρόσκλησης διαχειριστή για το {program} αντιγράφηκε.",
+  "Copy this admin invite link for {program}.": "Αντιγράψτε αυτόν τον σύνδεσμο πρόσκλησης διαχειριστή για το {program}.",
+  "You're invited to manage {program}": "Έχετε προσκληθεί να διαχειριστείτε το {program}",
+  "As an admin, you'll share the join link with your program and see how many seats are in use. You'll never see who joined or what anyone writes.": "Ως διαχειριστής, θα μοιράζεστε τον σύνδεσμο συμμετοχής με το πρόγραμμά σας και θα βλέπετε πόσες θέσεις χρησιμοποιούνται. Δεν θα βλέπετε ποτέ ποιος συμμετείχε ή τι γράφει κάποιος.",
+  "Create a free account or log in first. You'll come right back here.": "Δημιουργήστε πρώτα δωρεάν λογαριασμό ή συνδεθείτε. Θα επιστρέψετε αμέσως εδώ.",
+  "Accept invite": "Αποδοχή πρόσκλησης",
+  "Copy admin invite link": "Αντιγραφή συνδέσμου πρόσκλησης διαχειριστή",
+  "Continue to your program": "Συνέχεια στο πρόγραμμά σας"
 }
