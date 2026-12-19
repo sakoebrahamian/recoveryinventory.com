@@ -2799,5 +2799,6 @@
   "Set up another program": "Ρύθμιση άλλου προγράμματος",
   "Admins: {names}": "Διαχειριστές: {names}",
   "No admins yet": "Δεν υπάρχουν ακόμη διαχειριστές",
-  "account with no username": "λογαριασμός χωρίς όνομα χρήστη"
+  "account with no username": "λογαριασμός χωρίς όνομα χρήστη",
+  "Join your program": "Συμμετοχή στο πρόγραμμά σας"
 }
