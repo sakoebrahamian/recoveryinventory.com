@@ -2816,5 +2816,6 @@
   "Admins": "Ադմինիստրատորներ",
   "Remove": "Հեռացնել",
   "Admin removed.": "Ադմինիստրատորը հեռացվեց։",
-  "Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is.": "Հեռացնե՞լ {name}-ին {program}-ի ադմինիստրատորներից։ Նա այլևս չի տեսնի այս ծրագրի էջը։ Նրա սեփական հաշիվը կմնա անփոփոխ։"
+  "Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is.": "Հեռացնե՞լ {name}-ին {program}-ի ադմինիստրատորներից։ Նա այլևս չի տեսնի այս ծրագրի էջը։ Նրա սեփական հաշիվը կմնա անփոփոխ։",
+  "Membership through {program}": "Անդամակցություն {program}-ի միջոցով"
 }

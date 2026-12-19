@@ -1780,4 +1780,5 @@ export const spanishTranslations: Record<string, string> = {
   "Remove": "Quitar",
   "Admin removed.": "Administrador quitado.",
   "Remove {name} as an admin of {program}? They will no longer see this program's page. Their own account stays as it is.": "¿Quitar a {name} como administrador de {program}? Ya no verá la página de este programa. Su propia cuenta seguirá igual.",
+  "Membership through {program}": "Membresía a través de {program}",
 };
