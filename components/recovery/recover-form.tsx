@@ -9,7 +9,7 @@ import { useLanguage } from "./language-provider";
 import { translatePasswordError } from "./password-error";
 import { isReflectionKind, type ReflectionKind } from "@/lib/reflection-journals";
 import { isContactReplyToken } from "@/lib/contact";
-import { normalizeJoinCode, programJoinPath } from "@/lib/program-codes";
+import { adminInvitePath, normalizeAdminInvite, normalizeJoinCode, programJoinPath } from "@/lib/program-codes";
 
 type LoginMethod = "password" | "email" | "recovery";
 
@@ -28,11 +28,13 @@ export function RecoverForm() {
   const [busy, setBusy] = React.useState(false);
   const [journal, setJournal] = React.useState<ReflectionKind | null>(null);
   const [programCode, setProgramCode] = React.useState<string | null>(null);
+  const [adminInvite, setAdminInvite] = React.useState<string | null>(null);
   React.useEffect(() => {
     const timer = window.setTimeout(() => {
       const tool = new URLSearchParams(window.location.search).get("tool");
       if (isReflectionKind(tool)) setJournal(tool);
       setProgramCode(normalizeJoinCode(new URLSearchParams(window.location.search).get("program")));
+      setAdminInvite(normalizeAdminInvite(new URLSearchParams(window.location.search).get("admin")));
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -46,7 +48,8 @@ export function RecoverForm() {
     const returningToReply = query.get("contactReply") === "1" && isContactReplyToken(hash.slice(1));
     const plan = query.get("plan");
     const program = normalizeJoinCode(query.get("program"));
-    const destination = program ? programJoinPath(program, language) : privatePage ? `${privatePage}?lang=${language}` : returningToReply ? `/contact/reply${hash}` : query.get("inbox") === "1" ? "/app/inbox" : isBillingPlan(plan) ? "/app?plan="+plan : `/app${journalQuery}`;
+    const admin = normalizeAdminInvite(query.get("admin"));
+    const destination = admin ? adminInvitePath(admin, language) : program ? programJoinPath(program, language) : privatePage ? `${privatePage}?lang=${language}` : returningToReply ? `/contact/reply${hash}` : query.get("inbox") === "1" ? "/app/inbox" : isBillingPlan(plan) ? "/app?plan="+plan : `/app${journalQuery}`;
     window.location.assign(destination);
   }
 
@@ -211,7 +214,7 @@ export function RecoverForm() {
         </>
       )}
 
-      <p className="auth-switch">{t("Need an account?", "به حساب نیاز دارید؟")} <a href={programCode ? "/join?program=" + programCode + "&lang=" + language : "/join" + journalQuery}>{t("See both signup options", "مشاهده هر دو روش عضویت")}</a></p>
+      <p className="auth-switch">{t("Need an account?", "به حساب نیاز دارید؟")} <a href={adminInvite ? "/join?admin=" + adminInvite + "&lang=" + language : programCode ? "/join?program=" + programCode + "&lang=" + language : "/join" + journalQuery}>{t("See both signup options", "مشاهده هر دو روش عضویت")}</a></p>
     </div>
   );
 }

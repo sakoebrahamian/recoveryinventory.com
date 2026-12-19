@@ -2800,5 +2800,18 @@
   "Admins: {names}": "Administratoren: {names}",
   "No admins yet": "Noch keine Administratoren",
   "account with no username": "Konto ohne Benutzernamen",
-  "Join your program": "Ihrem Programm beitreten"
+  "Join your program": "Ihrem Programm beitreten",
+  "This invite link has already been used. Ask Recovery Inventory for a new one.": "Dieser Einladungslink wurde bereits verwendet. Bitten Sie Recovery Inventory um einen neuen.",
+  "This invite link has expired. Ask Recovery Inventory for a new one.": "Dieser Einladungslink ist abgelaufen. Bitten Sie Recovery Inventory um einen neuen.",
+  "This invite link is not valid. Ask Recovery Inventory for a new one.": "Dieser Einladungslink ist ungültig. Bitten Sie Recovery Inventory um einen neuen.",
+  "You're now an admin of {program}.": "Sie verwalten jetzt {program}.",
+  "It works once and expires in 14 days. Send it by text, email or any message.": "Er funktioniert einmal und läuft nach 14 Tagen ab. Senden Sie ihn per SMS, E-Mail oder einer anderen Nachricht.",
+  "Admin invite link copied for {program}.": "Admin-Einladungslink für {program} kopiert.",
+  "Copy this admin invite link for {program}.": "Kopieren Sie diesen Admin-Einladungslink für {program}.",
+  "You're invited to manage {program}": "Sie sind eingeladen, {program} zu verwalten",
+  "As an admin, you'll share the join link with your program and see how many seats are in use. You'll never see who joined or what anyone writes.": "Als Admin teilen Sie den Beitrittslink mit Ihrem Programm und sehen, wie viele Plätze belegt sind. Sie sehen nie, wer beigetreten ist oder was jemand schreibt.",
+  "Create a free account or log in first. You'll come right back here.": "Erstellen Sie zuerst ein kostenloses Konto oder melden Sie sich an. Danach kommen Sie direkt hierher zurück.",
+  "Accept invite": "Einladung annehmen",
+  "Copy admin invite link": "Admin-Einladungslink kopieren",
+  "Continue to your program": "Weiter zu Ihrem Programm"
 }
