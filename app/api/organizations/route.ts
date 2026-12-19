@@ -1,7 +1,7 @@
 import { isAnalyticsOwner, jsonError, requireAccount, type Account } from "@/lib/auth";
 import {
-  accessEndFromDate, accountForAdmin, addJoinCode, canManageOrganization, createOrganization,
-  managedOrganizations, revokeJoinCode, updateOrganization, validProgramName, validSeatLimit,
+  accessEndFromDate, accountForAdmin, addJoinCode, canManageOrganization, createAdminInvite, createOrganization,
+  managedOrganizations, removeAdmin, revokeJoinCode, updateOrganization, validProgramName, validSeatLimit,
 } from "@/lib/organizations";
 
 /** Program admin view. It returns seat counts and join codes: never members or entries. Only the site owner also sees each program's admin usernames. */
@@ -40,6 +40,19 @@ export async function POST(request: Request) {
       }
       if (!await revokeJoinCode(organizationId, body.code, now)) return failure("That code was not found.", 404);
       return Response.json(await overview(account));
+    }
+
+    if (body.action === "removeAdmin") {
+      if (!owner) return failure("Only the site owner can remove program admins.", 403);
+      if (!await removeAdmin(body.organizationId, body.userId)) return failure("That admin was not found.", 404);
+      return Response.json(await overview(account));
+    }
+
+    if (body.action === "createAdminInvite") {
+      if (!owner) return failure("Only the site owner can invite program admins.", 403);
+      if (!await canManageOrganization(account.id, owner, body.organizationId)) return failure("That program was not found.", 404);
+      const invite = await createAdminInvite(body.organizationId as string, now);
+      return Response.json({ ...await overview(account), invite });
     }
 
     if (body.action === "createOrganization" || body.action === "updateOrganization") {

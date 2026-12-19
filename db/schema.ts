@@ -202,6 +202,19 @@ export const organizationAdmins = sqliteTable(
   ],
 );
 
+export const organizationAdminInvites = sqliteTable(
+  "organization_admin_invites",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    organizationId: text("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at").notNull(),
+    expiresAt: integer("expires_at").notNull(),
+    usedAt: integer("used_at"),
+    usedBy: text("used_by").references(() => users.id, { onDelete: "set null" }),
+  },
+  (table) => [index("organization_admin_invites_org_idx").on(table.organizationId)],
+);
+
 export const siteAnalyticsCollection = sqliteTable("site_analytics_collection", {
   id: integer("id").primaryKey(),
   recentStartedAt: integer("recent_started_at").notNull(),

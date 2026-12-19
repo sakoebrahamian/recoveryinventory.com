@@ -15,7 +15,7 @@ import { isBillingPlan, pendingDeletionBilling, renewalConsentRequired, renewalC
 import { isReflectionKind, type ReflectionKind } from "@/lib/reflection-journals";
 import { signupAdultRequired, signupTermsRequired, signupTermsVersion } from "@/lib/signup-terms";
 import type { Language } from "@/lib/languages";
-import { normalizeJoinCode, programJoinPath } from "@/lib/program-codes";
+import { adminInvitePath, normalizeAdminInvite, normalizeJoinCode, programJoinPath } from "@/lib/program-codes";
 
 type JoinMethod = "anonymous" | "email";
 
@@ -47,7 +47,8 @@ export function JoinForm() {
   const [journal, setJournal] = React.useState<ReflectionKind | null>(null);
   const journalQuery = journal ? "tool=" + journal + "&lang=" + language : "";
   const [programCode, setProgramCode] = React.useState<string | null>(null);
-  const workspacePath = programCode ? programJoinPath(programCode, language) : journalQuery ? "/app?" + journalQuery : "/app";
+  const [adminInvite, setAdminInvite] = React.useState<string | null>(null);
+  const workspacePath = adminInvite ? adminInvitePath(adminInvite, language) : programCode ? programJoinPath(programCode, language) : journalQuery ? "/app?" + journalQuery : "/app";
   const acceptedTermsVersion = termsAcceptedLanguage === language ? signupTermsVersion : undefined;
   const renewalChoice = language + ":" + billingPlan;
   const acceptedRenewalVersion = renewalConsent === renewalChoice ? renewalConsentVersion : undefined;
@@ -60,6 +61,7 @@ export function JoinForm() {
       if (isBillingPlan(plan)) { setBillingPlan(plan); setSubscribe(true); }
       if (isReflectionKind(tool)) setJournal(tool);
       setProgramCode(normalizeJoinCode(search.get("program")));
+      setAdminInvite(normalizeAdminInvite(search.get("admin")));
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -200,9 +202,9 @@ export function JoinForm() {
   function activationControls(disabled = false) {
     return (
       <>
-        <button className="button button-primary button-full" type="button" disabled={disabled || busy} onClick={() => window.location.assign(workspacePath)}>{programCode ? t("Continue to join your program", "ادامه برای پیوستن به برنامه") : t("Open my free Step 10 journal", "باز کردن دفتر رایگان قدم ۱۰ من")}</button>
+        <button className="button button-primary button-full" type="button" disabled={disabled || busy} onClick={() => window.location.assign(workspacePath)}>{adminInvite ? t("Continue to your program", "ادامه به برنامه شما") : programCode ? t("Continue to join your program", "ادامه برای پیوستن به برنامه") : t("Open my free Step 10 journal", "باز کردن دفتر رایگان قدم ۱۰ من")}</button>
         <p className="fine-print">{t("No card needed. Save up to 30 daily Step 10 entries in your first 30 days, then keep read and export access. Subscribe whenever you choose.", "نیازی به کارت نیست. در ۳۰ روز اول تا ۳۰ ترازنامه روزانه قدم ۱۰ ذخیره کنید و پس از آن دسترسی خواندن و خروجی گرفتن را نگه دارید. هر زمان خواستید اشتراک بگیرید.")}</p>
-        {!programCode && <details className="join-optional-subscription" open={subscribe} onToggle={event=>setSubscribe(event.currentTarget.open)}><DisclosureSummary>{t("Or choose a paid subscription", "یا اشتراک پولی انتخاب کنید")}</DisclosureSummary>
+        {!programCode && !adminInvite && <details className="join-optional-subscription" open={subscribe} onToggle={event=>setSubscribe(event.currentTarget.open)}><DisclosureSummary>{t("Or choose a paid subscription", "یا اشتراک پولی انتخاب کنید")}</DisclosureSummary>
         <SubscriptionPlanPicker value={billingPlan} onChange={(plan) => { setBillingPlan(plan); setRenewalConsent(null); }} disabled={busy} />
         <div className="promotion-code-field join-promotion-code">
           <label htmlFor="join-promotion-code">{t("Promotion code (optional)", "کد تخفیف (اختیاری)")}</label>
@@ -377,7 +379,7 @@ export function JoinForm() {
       )}
 
       {!accountCreated && <p className="fine-print">{trialRule(t)}</p>}
-      {!accountCreated && <p className="auth-switch">{t("Already have an account?", "از قبل حساب دارید؟")} <a href={programCode ? "/recover?program="+programCode+"&lang="+language : subscribe ? "/recover?plan="+billingPlan+"&lang="+language : journalQuery ? "/recover?" + journalQuery : "/recover"}>{t("Log in", "ورود")}</a></p>}
+      {!accountCreated && <p className="auth-switch">{t("Already have an account?", "از قبل حساب دارید؟")} <a href={adminInvite ? "/recover?admin="+adminInvite+"&lang="+language : programCode ? "/recover?program="+programCode+"&lang="+language : subscribe ? "/recover?plan="+billingPlan+"&lang="+language : journalQuery ? "/recover?" + journalQuery : "/recover"}>{t("Log in", "ورود")}</a></p>}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
-import { formatJoinCode, JOIN_CODE_ALPHABET, JOIN_CODE_LENGTH, normalizeJoinCode } from "./program-codes";
+import { formatJoinCode, JOIN_CODE_ALPHABET, JOIN_CODE_LENGTH, normalizeAdminInvite, normalizeJoinCode } from "./program-codes";
+import { randomToken, sha256 } from "./server-crypto";
 
 export { formatJoinCode, JOIN_CODE_ALPHABET, JOIN_CODE_LENGTH, normalizeJoinCode };
 
@@ -18,8 +19,8 @@ export type ManagedOrganization = {
   seatsUsed: number;
   accessEndsAt: number;
   codes: string[];
-  /** Usernames or emails of the program's admins. Only the site owner gets this list. */
-  admins?: string[];
+  /** The program's admins, by username or email. Only the site owner gets this list. */
+  admins?: { id: string; label: string }[];
 };
 
 export function newJoinCode(): string {
@@ -127,11 +128,11 @@ export async function managedOrganizations(userId: string, owner: boolean): Prom
     ).bind(owner ? 1 : 0, userId).all<{ organization_id: string; code: string }>(),
     owner
       ? env.DB.prepare(
-        `SELECT a.organization_id,
+        `SELECT a.organization_id, a.user_id,
            COALESCE((SELECT p.username FROM password_accounts p WHERE p.user_id = a.user_id LIMIT 1),
                     (SELECT e.email FROM email_accounts e WHERE e.user_id = a.user_id LIMIT 1)) AS label
          FROM organization_admins a ORDER BY a.created_at`,
-      ).all<{ organization_id: string; label: string | null }>()
+      ).all<{ organization_id: string; user_id: string; label: string | null }>()
       : Promise.resolve(null),
   ]);
   return programs.results.map((row) => ({
@@ -141,7 +142,7 @@ export async function managedOrganizations(userId: string, owner: boolean): Prom
     seatsUsed: Number(row.seats_used),
     accessEndsAt: Number(row.access_ends_at),
     codes: codes.results.filter((code) => code.organization_id === row.id).map((code) => formatJoinCode(code.code)),
-    ...(admins ? { admins: admins.results.filter((admin) => admin.organization_id === row.id).map((admin) => admin.label ?? "") } : {}),
+    ...(admins ? { admins: admins.results.filter((admin) => admin.organization_id === row.id).map((admin) => ({ id: admin.user_id, label: admin.label ?? "" })) } : {}),
   }));
 }
 
@@ -222,5 +223,67 @@ export async function updateOrganization(
     ).bind(organizationId, changes.adminUserId, now));
   }
   const [result] = await env.DB.batch(statements);
+  return Boolean(result.meta.changes);
+}
+
+export const ADMIN_INVITE_DAYS = 14;
+export type AdminInviteError = "invalid_invite" | "used_invite" | "expired_invite";
+
+/** Makes a one-time admin invite link for a program. Only its hash is stored. */
+export async function createAdminInvite(organizationId: string, now: number): Promise<string> {
+  const token = randomToken(24);
+  await env.DB.prepare(
+    "INSERT INTO organization_admin_invites (token_hash, organization_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+  ).bind(await sha256("admin-invite:" + token), organizationId, now, now + ADMIN_INVITE_DAYS * 86400).run();
+  return token;
+}
+
+async function findAdminInvite(token: unknown) {
+  const valid = normalizeAdminInvite(token);
+  if (!valid) return null;
+  const hash = await sha256("admin-invite:" + valid);
+  const row = await env.DB.prepare(
+    `SELECT i.token_hash, i.organization_id, i.expires_at, i.used_at, o.name
+     FROM organization_admin_invites i JOIN organizations o ON o.id = i.organization_id WHERE i.token_hash = ?`,
+  ).bind(hash).first<{ token_hash: string; organization_id: string; expires_at: number; used_at: number | null; name: string }>();
+  return row ?? null;
+}
+
+/** The program an invite is for, so the page can name it before anyone accepts. */
+export async function adminInviteProgram(token: unknown, now: number): Promise<{ ok: true; name: string } | { ok: false; error: AdminInviteError }> {
+  const invite = await findAdminInvite(token);
+  if (!invite) return { ok: false, error: "invalid_invite" };
+  if (invite.used_at) return { ok: false, error: "used_invite" };
+  if (Number(invite.expires_at) <= now) return { ok: false, error: "expired_invite" };
+  return { ok: true, name: invite.name };
+}
+
+/** Uses an invite once: the account becomes an admin of the program. */
+export async function acceptAdminInvite(token: unknown, userId: string, now: number): Promise<{ ok: true; name: string } | { ok: false; error: AdminInviteError }> {
+  const invite = await findAdminInvite(token);
+  if (!invite) return { ok: false, error: "invalid_invite" };
+  const claimed = await env.DB.prepare(
+    "UPDATE organization_admin_invites SET used_at = ?, used_by = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?",
+  ).bind(now, userId, invite.token_hash, now).run();
+  if (!claimed.meta.changes) return { ok: false, error: invite.used_at ? "used_invite" : "expired_invite" };
+  await env.DB.prepare("INSERT OR IGNORE INTO organization_admins (organization_id, user_id, created_at) VALUES (?, ?, ?)")
+    .bind(invite.organization_id, userId, now).run();
+  return { ok: true, name: invite.name };
+}
+
+/** Whether this account manages at least one program, so the workspace can show a link to it. */
+export async function managesPrograms(userId: string): Promise<boolean> {
+  try {
+    return Boolean(await env.DB.prepare("SELECT 1 AS yes FROM organization_admins WHERE user_id = ? LIMIT 1").bind(userId).first());
+  } catch (error) {
+    if (error instanceof Error && /no such table/i.test(error.message)) return false;
+    throw error;
+  }
+}
+
+/** Removes an admin from a program. Their own account and journal are untouched. */
+export async function removeAdmin(organizationId: unknown, userId: unknown): Promise<boolean> {
+  if (typeof organizationId !== "string" || typeof userId !== "string" || !organizationId || !userId) return false;
+  const result = await env.DB.prepare("DELETE FROM organization_admins WHERE organization_id = ? AND user_id = ?").bind(organizationId, userId).run();
   return Boolean(result.meta.changes);
 }

@@ -38,9 +38,9 @@ const request = (url, cookie, method = "GET", body) => new Request(root + url, {
 const dateAfter = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
 
 try {
-  const [auth, organizations, join, admin, me, step4] = await Promise.all([
+  const [auth, organizations, join, admin, me, step4, adminInvite] = await Promise.all([
     "/lib/auth.ts", "/lib/organizations.ts", "/app/api/organizations/join/route.ts", "/app/api/organizations/route.ts",
-    "/app/api/account/me/route.ts", "/app/api/step4-workbooks/route.ts",
+    "/app/api/account/me/route.ts", "/app/api/step4-workbooks/route.ts", "/app/api/organizations/admin-invite/route.ts",
   ].map((file) => server.ssrLoadModule(file)));
 
   // Codes: readable, case and dash insensitive, never ambiguous characters.
@@ -89,7 +89,7 @@ try {
   assert.deepEqual(adminView.organizations.map((program) => [program.name, program.seatsUsed, program.seatLimit, program.codes]), [["Sunrise House", 0, 2, [firstCode]]]);
   assert.equal(adminView.organizations[0].admins, undefined, "program admins do not see the admin list");
   const ownerAdmins = await (await admin.GET(request("/api/organizations", owner.cookie))).json();
-  assert.deepEqual(ownerAdmins.organizations.map((program) => [program.name, program.admins]), [["Sunrise House", ["sunrisestaff"]]], "the owner sees each program's admins");
+  assert.deepEqual(ownerAdmins.organizations.map((program) => [program.name, program.admins.map((entry) => entry.label)]), [["Sunrise House", ["sunrisestaff"]]], "the owner sees each program's admins");
   assert.deepEqual((await (await admin.GET(request("/api/organizations", first.cookie))).json()).organizations, []);
   assert.equal((await admin.POST(request("/api/organizations", first.cookie, "POST", { action: "createCode", organizationId: programId }))).status, 403);
 
@@ -135,6 +135,40 @@ try {
   const taken = await join.POST(request("/api/organizations/join", third.cookie, "POST", { code: other.code }));
   assert.equal((await taken.json()).code, "other_program");
 
+  // Admin invite links: only the owner makes them, only a hash is stored, each works once, and they expire.
+  const newcomer = await person("New Staff", { username: "NewStaff" });
+  assert.equal((await meOf(newcomer)).managesPrograms, false);
+  assert.equal((await meOf(owner)).managesPrograms, true);
+  const campusId = other.organizations.find((program) => program.name === "Campus Recovery").id;
+  assert.equal((await admin.POST(request("/api/organizations", programAdmin.cookie, "POST", { action: "createAdminInvite", organizationId: campusId }))).status, 403, "program admins cannot invite admins");
+  const invited = await (await admin.POST(request("/api/organizations", owner.cookie, "POST", { action: "createAdminInvite", organizationId: campusId }))).json();
+  assert.match(invited.invite, /^[A-Za-z0-9_-]{32}$/);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS count FROM organization_admin_invites WHERE token_hash = ?").get(invited.invite).count, 0, "the invite itself is never stored");
+  assert.equal(codes.adminInvitePath(invited.invite, "fa"), `/app/organization?invite=${invited.invite}&lang=fa`);
+  const preview = await adminInvite.GET(new Request(`${root}/api/organizations/admin-invite?token=${invited.invite}`));
+  assert.equal((await preview.json()).organizationName, "Campus Recovery", "the invite names its program before anyone signs in");
+  assert.equal((await adminInvite.POST(request("/api/organizations/admin-invite", "", "POST", { token: invited.invite }))).status, 401, "accepting needs an account");
+  const accepted = await adminInvite.POST(request("/api/organizations/admin-invite", newcomer.cookie, "POST", { token: invited.invite }));
+  assert.equal((await accepted.json()).organizationName, "Campus Recovery");
+  assert.deepEqual((await (await admin.GET(request("/api/organizations", newcomer.cookie))).json()).organizations.map((program) => program.name), ["Campus Recovery"]);
+  assert.equal((await meOf(newcomer)).managesPrograms, true, "the workspace can show the new admin a Program seats button");
+  // Only the owner removes admins; removing one takes away their program page and button.
+  const newcomerEntry = (await (await admin.GET(request("/api/organizations", owner.cookie))).json()).organizations.find((program) => program.id === campusId).admins.find((entry) => entry.label === "newstaff");
+  assert.equal(newcomerEntry.id, newcomer.id);
+  assert.equal((await admin.POST(request("/api/organizations", programAdmin.cookie, "POST", { action: "removeAdmin", organizationId: campusId, userId: newcomer.id }))).status, 403, "program admins cannot remove admins");
+  assert.equal((await admin.POST(request("/api/organizations", owner.cookie, "POST", { action: "removeAdmin", organizationId: campusId, userId: newcomer.id }))).status, 200);
+  assert.deepEqual((await (await admin.GET(request("/api/organizations", newcomer.cookie))).json()).organizations, []);
+  assert.equal((await meOf(newcomer)).managesPrograms, false);
+  assert.equal((await admin.POST(request("/api/organizations", owner.cookie, "POST", { action: "removeAdmin", organizationId: campusId, userId: newcomer.id }))).status, 404, "an admin can only be removed once");
+  const reused = await adminInvite.POST(request("/api/organizations/admin-invite", first.cookie, "POST", { token: invited.invite }));
+  assert.equal(reused.status, 410);
+  assert.equal((await reused.json()).code, "used_invite");
+  assert.equal((await meOf(first)).managesPrograms, false);
+  const stale = await (await admin.POST(request("/api/organizations", owner.cookie, "POST", { action: "createAdminInvite", organizationId: campusId }))).json();
+  sqlite.prepare("UPDATE organization_admin_invites SET expires_at = ? WHERE used_at IS NULL").run(now - 1);
+  assert.equal((await (await adminInvite.POST(request("/api/organizations/admin-invite", first.cookie, "POST", { token: stale.invite }))).json()).code, "expired_invite");
+  assert.equal((await (await adminInvite.GET(new Request(`${root}/api/organizations/admin-invite?token=${"x".repeat(32)}`))).json()).code, "invalid_invite");
+
   // When access ends, membership ends and the code stops working.
   assert.equal((await admin.POST(request("/api/organizations", owner.cookie, "POST", { action: "updateOrganization", organizationId: programId, seatLimit: 2, accessThrough: dateAfter(-1) }))).status, 200);
   assert.equal((await meOf(third)).membershipActive, false);
@@ -151,7 +185,7 @@ try {
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS count FROM organization_members WHERE user_id = ?").get(third.id).count, 0);
 
   // Sign-in keeps working if the deploy has not created the program tables yet.
-  for (const table of ["organization_admins", "organization_members", "organization_join_codes", "organizations"]) sqlite.exec(`DROP TABLE ${table}`);
+  for (const table of ["organization_admin_invites", "organization_admins", "organization_members", "organization_join_codes", "organizations"]) sqlite.exec(`DROP TABLE ${table}`);
   const legacy = await me.GET(request("/api/account/me", second.cookie));
   assert.equal(legacy.status, 200);
   assert.equal((await legacy.json()).membershipActive, false);
