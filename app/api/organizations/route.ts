@@ -4,7 +4,7 @@ import {
   managedOrganizations, revokeJoinCode, updateOrganization, validProgramName, validSeatLimit,
 } from "@/lib/organizations";
 
-/** Program admin view. It returns seat counts and join codes only: never members, usernames or entries. */
+/** Program admin view. It returns seat counts and join codes: never members or entries. Only the site owner also sees each program's admin usernames. */
 async function overview(account: Account) {
   const owner = isAnalyticsOwner(account);
   return { owner, organizations: await managedOrganizations(account.id, owner) };

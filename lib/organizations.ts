@@ -18,6 +18,8 @@ export type ManagedOrganization = {
   seatsUsed: number;
   accessEndsAt: number;
   codes: string[];
+  /** Usernames or emails of the program's admins. Only the site owner gets this list. */
+  admins?: string[];
 };
 
 export function newJoinCode(): string {
@@ -112,7 +114,7 @@ export async function leaveOrganization(userId: string): Promise<boolean> {
 /** Programs this account may manage: its own as a program admin, or every program for the site owner. */
 export async function managedOrganizations(userId: string, owner: boolean): Promise<ManagedOrganization[]> {
   const scope = `(?1 = 1 OR EXISTS (SELECT 1 FROM organization_admins a WHERE a.organization_id = o.id AND a.user_id = ?2))`;
-  const [programs, codes] = await Promise.all([
+  const [programs, codes, admins] = await Promise.all([
     env.DB.prepare(
       `SELECT o.id, o.name, o.seat_limit, o.access_ends_at,
          (SELECT COUNT(*) FROM organization_members m WHERE m.organization_id = o.id) AS seats_used
@@ -123,6 +125,14 @@ export async function managedOrganizations(userId: string, owner: boolean): Prom
        FROM organization_join_codes c JOIN organizations o ON o.id = c.organization_id
        WHERE c.revoked_at IS NULL AND ${scope} ORDER BY c.created_at`,
     ).bind(owner ? 1 : 0, userId).all<{ organization_id: string; code: string }>(),
+    owner
+      ? env.DB.prepare(
+        `SELECT a.organization_id,
+           COALESCE((SELECT p.username FROM password_accounts p WHERE p.user_id = a.user_id LIMIT 1),
+                    (SELECT e.email FROM email_accounts e WHERE e.user_id = a.user_id LIMIT 1)) AS label
+         FROM organization_admins a ORDER BY a.created_at`,
+      ).all<{ organization_id: string; label: string | null }>()
+      : Promise.resolve(null),
   ]);
   return programs.results.map((row) => ({
     id: row.id,
@@ -131,6 +141,7 @@ export async function managedOrganizations(userId: string, owner: boolean): Prom
     seatsUsed: Number(row.seats_used),
     accessEndsAt: Number(row.access_ends_at),
     codes: codes.results.filter((code) => code.organization_id === row.id).map((code) => formatJoinCode(code.code)),
+    ...(admins ? { admins: admins.results.filter((admin) => admin.organization_id === row.id).map((admin) => admin.label ?? "") } : {}),
   }));
 }
 

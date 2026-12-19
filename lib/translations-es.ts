@@ -1759,4 +1759,8 @@ export const spanishTranslations: Record<string, string> = {
   "If a treatment program, sober living home, campus, or other organization pays for your membership, you join it by entering its program code. We then store which program your account belongs to and when that program's access ends. The program sees only how many of its seats are in use. It never sees your alias, username, email, inventories, or anything you write. You can leave a program at any time. When you leave, or when the program's access ends, paid features stop unless you have your own website subscription.": "Si un programa de tratamiento, una vivienda de vida sobria, una universidad u otra organización paga tu suscripción, te unes escribiendo el código del programa. Entonces guardamos a qué programa pertenece tu cuenta y cuándo termina el acceso de ese programa. El programa solo ve cuántas de sus plazas están en uso. Nunca ve tu alias, nombre de usuario, correo electrónico, inventarios ni nada de lo que escribes. Puedes salir de un programa en cualquier momento. Cuando sales, o cuando termina el acceso del programa, las funciones de pago se detienen a menos que tengas tu propia suscripción al sitio web.",
   "Continue to join your program": "Continuar para unirte a tu programa",
   "Create a free account or log in first. You'll come right back here to join your program.": "Primero crea una cuenta gratuita o inicia sesión. Volverás directamente aquí para unirte a tu programa.",
+  "Set up another program": "Configurar otro programa",
+  "Admins: {names}": "Administradores: {names}",
+  "No admins yet": "Aún no hay administradores",
+  "account with no username": "cuenta sin nombre de usuario",
 };

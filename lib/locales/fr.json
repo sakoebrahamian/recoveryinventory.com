@@ -2795,5 +2795,9 @@
   "Access through a program": "Accès par un programme",
   "If a treatment program, sober living home, campus, or other organization pays for your membership, you join it by entering its program code. We then store which program your account belongs to and when that program's access ends. The program sees only how many of its seats are in use. It never sees your alias, username, email, inventories, or anything you write. You can leave a program at any time. When you leave, or when the program's access ends, paid features stop unless you have your own website subscription.": "Si un programme de traitement, une maison de vie sobre, un campus ou un autre organisme paie votre abonnement, vous le rejoignez en saisissant son code de programme. Nous enregistrons alors le programme auquel votre compte est rattaché et la date de fin de son accès. Le programme voit seulement combien de ses places sont utilisées. Il ne voit jamais votre pseudonyme, votre nom d’utilisateur, votre e-mail, vos inventaires ni rien de ce que vous écrivez. Vous pouvez quitter un programme à tout moment. Lorsque vous le quittez, ou lorsque l’accès du programme prend fin, les fonctions payantes s’arrêtent, sauf si vous avez votre propre abonnement au site.",
   "Continue to join your program": "Continuer pour rejoindre votre programme",
-  "Create a free account or log in first. You'll come right back here to join your program.": "Créez d’abord un compte gratuit ou connectez-vous. Vous reviendrez directement ici pour rejoindre votre programme."
+  "Create a free account or log in first. You'll come right back here to join your program.": "Créez d’abord un compte gratuit ou connectez-vous. Vous reviendrez directement ici pour rejoindre votre programme.",
+  "Set up another program": "Configurer un autre programme",
+  "Admins: {names}": "Administrateurs : {names}",
+  "No admins yet": "Aucun administrateur pour l’instant",
+  "account with no username": "compte sans nom d’utilisateur"
 }
