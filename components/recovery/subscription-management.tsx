@@ -9,8 +9,9 @@ import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 import { MemberHeader } from "./member-header";
 import { useLanguage } from "./language-provider";
+import { ProgramCode } from "./program-code";
 
-export function SubscriptionManagement({ signedIn, hasBillingProfile }: { signedIn: boolean; hasBillingProfile: boolean }) {
+export function SubscriptionManagement({ signedIn, hasBillingProfile, programCode = "" }: { signedIn: boolean; hasBillingProfile: boolean; programCode?: string }) {
   const { language, t } = useLanguage();
   const renewal = annualRenewalPolicy(language);
   const [busy, setBusy] = useState(false);
@@ -47,6 +48,13 @@ export function SubscriptionManagement({ signedIn, hasBillingProfile }: { signed
             </>
           )}
         </section>
+        {signedIn ? <ProgramCode initialCode={programCode} /> : programCode && (
+          <section className="contact-card form-stack">
+            <h2>{t("Program access", "دسترسی از طریق برنامه")}</h2>
+            <p>{t("To use your program code, create a free account or log in, then open your program's link again.", "برای استفاده از کد برنامه، یک حساب رایگان بسازید یا وارد شوید و سپس پیوند برنامه را دوباره باز کنید.")}</p>
+            <a className="button button-primary" href={`/join?lang=${language}`}>{t("Create a free account", "ساخت حساب رایگان")}</a>
+          </section>
+        )}
       </main>
       <SiteFooter />
     </div>
