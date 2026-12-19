@@ -249,6 +249,7 @@ export function JoinForm() {
           <div className="account-card-header">
             <h2>{t("Choose how to create your account", "روش ایجاد حساب را انتخاب کنید")}</h2>
           </div>
+          <div className="method-picker-frame">
           <div className="account-method-picker" role="tablist" onKeyDown={navigateTabs} aria-label={t("Account type", "نوع حساب")}>
             <button type="button" role="tab" aria-selected={method === "anonymous"} tabIndex={method === "anonymous" ? 0 : -1} className={method === "anonymous" ? "is-active" : ""} onClick={() => chooseMethod("anonymous")}>
               <KeyRound size={20} /><span><strong>{t("Anonymous account", "حساب ناشناس")}</strong><small>{t("Username + password + recovery code", "نام کاربری، رمز عبور و کد بازیابی")}</small></span>
@@ -256,6 +257,7 @@ export function JoinForm() {
             <button type="button" role="tab" aria-selected={method === "email"} tabIndex={method === "email" ? 0 : -1} className={method === "email" ? "is-active" : ""} onClick={() => chooseMethod("email")}>
               <Mail size={20} /><span><strong>{t("Email account", "حساب ایمیلی")}</strong><small>{t("Email verification codes", "کدهای تأیید ایمیلی")}</small></span>
             </button>
+          </div>
           </div>
         </>
       )}
