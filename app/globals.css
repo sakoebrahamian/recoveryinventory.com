@@ -12182,6 +12182,9 @@ html[data-ri-theme]:not([data-ri-theme="sage"]) :is(.workspace-tab:not(.is-activ
 }
 
 .ri-reflection-navigation { margin-block: .75rem 1rem; }
+/* Steps 1–12 in even rows: two across on phones, five across on wider screens. */
+.ri-step-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 700px) { .ri-step-navigation { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .ri-quick-check-in,
 .ri-reflection-fields,
 .ri-learning-journal-body { display: grid; gap: 1rem; }

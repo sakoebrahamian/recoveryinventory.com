@@ -5,6 +5,10 @@ import type { Language } from "./languages";
 export const reflectionKinds = ["step1", "step2", "step3", "step5", "step67", "step89", "step11", "step12"] as const;
 export type ReflectionKind = (typeof reflectionKinds)[number];
 
+/** All twelve steps in order, as members see them in the Steps 1–12 tab. */
+export const stepTools = ["step1", "step2", "step3", "step4", "step5", "step67", "step89", "step10", "step11", "step12"] as const;
+export type StepTool = (typeof stepTools)[number];
+
 /** The first three journals live in reflection_journals; journals added later live in step_journals. */
 const legacyReflectionKinds: readonly ReflectionKind[] = ["step67", "step89", "step11"];
 export function reflectionTable(kind: ReflectionKind) {
@@ -152,6 +156,12 @@ export const reflectionSlugs: Record<ReflectionKind, string> = {
   step89: "preparing-for-amends",
   step11: "morning-reflection-habit",
   step12: "service-log",
+};
+/** Guide pages for every step, in the same order as the Steps 1–12 tab. */
+export const stepToolSlugs: Record<StepTool, string> = {
+  ...reflectionSlugs,
+  step4: "step-4-personal-inventory",
+  step10: "step-10-daily-inventory",
 };
 export const resourceSlug = "fellowship-resources";
 

@@ -1,7 +1,7 @@
 import type { Language } from "@/lib/languages";
 import { localizedText, translateForLanguage } from "@/lib/localization";
 import { findPrinciple } from "@/lib/inventory";
-import { reflectionPatternLabels, type ReflectionChoiceField, type ReflectionKind, type ReflectionPattern } from "@/lib/reflection-journals";
+import { reflectionPatternLabels, type ReflectionChoiceField, type ReflectionKind, type ReflectionPattern, type StepTool } from "@/lib/reflection-journals";
 
 export const reflectionMessages = {
   quick: ["Two-minute check-in", "مرور دو دقیقه‌ای"],
@@ -21,7 +21,7 @@ export const reflectionMessages = {
   secondNote: ["I gave myself a moment to listen before I replied.", "پیش از پاسخ دادن، لحظه‌ای به خودم فرصت دادم تا گوش کنم."],
   previewSponsor: ["Preview a sponsor summary", "پیش‌نمایش خلاصه برای راهنما"],
   chooseSample: ["Choose which sample notes to include. The preview updates as you make your selection.", "یادداشت‌های نمونه‌ای را که می‌خواهید در گزارش باشند انتخاب کنید. پیش‌نمایش با انتخاب شما به‌روز می‌شود."],
-  moreJournals: ["More journals", "دفترهای بیشتر"],
+  allSteps: ["Steps 1–12", "قدم‌های ۱ تا ۱۲"],
   paidJournals: ["Saving these journals is included with membership.", "ذخیره این دفترها در اشتراک گنجانده شده است."],
   openJournal: ["Open this journal", "این دفتر را باز کنید"],
   savedDates: ["Saved dates", "تاریخ‌های ذخیره‌شده"],
@@ -39,6 +39,10 @@ export const reflectionMessages = {
   step3Label: ["Step 3", "قدم ۳"],
   step5Label: ["Step 5", "قدم ۵"],
   step12Label: ["Step 12", "قدم ۱۲"],
+  step4Label: ["Step 4", "قدم ۴"],
+  step4Title: ["Personal Inventory", "ترازنامه شخصی"],
+  step10Label: ["Step 10", "قدم ۱۰"],
+  step10Title: ["Daily Inventory", "ترازنامه روزانه"],
   step1GuideText: ["Write honestly about how drinking, using, or another behavior has affected your life, and what happened when you tried to control it. Talk through what you write with a sponsor or someone experienced in recovery.", "صادقانه بنویسید که نوشیدن، مصرف یا رفتاری دیگر چه اثری بر زندگی‌تان گذاشته و وقتی خواستید کنترلش کنید چه شد. نوشته‌تان را با راهنما یا فردی باتجربه در بهبودی در میان بگذارید."],
   step2GuideText: ["Look at what your thinking was like at its worst and what gives you hope now. Use spiritual language that fits your beliefs, or none at all. Bring your doubts to a sponsor or someone you trust.", "ببینید فکرتان در بدترین حالت چگونه بود و اکنون چه چیزی به شما امید می‌دهد. از زبان معنوی متناسب با باورهایتان استفاده کنید یا اصلاً استفاده نکنید. تردیدهایتان را با راهنما یا فردی مورد اعتماد در میان بگذارید."],
   step3GuideText: ["Notice where you keep trying to run everything alone and what you are willing to let go of today. You can renew this decision each day. Use spiritual language that fits your beliefs.", "ببینید کجا هنوز می‌خواهید همه‌چیز را به‌تنهایی اداره کنید و امروز آماده‌اید چه چیزی را رها کنید. می‌توانید این تصمیم را هر روز تازه کنید. از زبان معنوی متناسب با باورهایتان استفاده کنید."],
@@ -241,3 +245,17 @@ export const reflectionLabels = {
   step11: { label: "step11Label", guide: "step11Guide", intro: "step11GuideText", example: "step11Example", prompt: "intention" },
   step12: { label: "step12Label", guide: "step12", intro: "step12GuideText", example: "step12Example", prompt: "serviceDone" },
 } as const satisfies Record<ReflectionKind, Record<"label" | "guide" | "intro" | "example" | "prompt", ReflectionMessage>>;
+
+/** Short label and title for every step in the Steps 1–12 tab. */
+export const stepToolLabels: Record<StepTool, { label: ReflectionMessage; title: ReflectionMessage }> = {
+  step1: { label: "step1Label", title: "step1" },
+  step2: { label: "step2Label", title: "step2" },
+  step3: { label: "step3Label", title: "step3" },
+  step4: { label: "step4Label", title: "step4Title" },
+  step5: { label: "step5Label", title: "step5" },
+  step67: { label: "step67Label", title: "step67" },
+  step89: { label: "step89Label", title: "step89" },
+  step10: { label: "step10Label", title: "step10Title" },
+  step11: { label: "step11Label", title: "step11" },
+  step12: { label: "step12Label", title: "step12" },
+};
