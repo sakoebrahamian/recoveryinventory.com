@@ -15,15 +15,23 @@
   .device-nav .button,.member-page .member-topbar .device-back,.site-header .device-back{display:inline-flex;align-items:center;min-height:44px!important;height:auto;width:auto;gap:.35rem;padding:.4rem .75rem;flex-shrink:0}
   [dir=rtl] .device-back svg{transform:rotate(180deg)}
   html:is(.native-member,.native-site) .device-nav{display:none}
-  /* Home returns members to Step 10, so it shows in the workspace on every other section.
-     Other member pages have Back instead. */
-  .member-header .member-home{display:none!important}
-  html[data-page="/app"][data-tab]:not([data-tab="step10"]) .member-header .member-home{display:inline-flex!important}
+  /* Home is on every screen. Members return to Step 10; on Step 10 it goes back to the top. */
+  .member-header .member-home{display:inline-flex!important}
+  .site-header .device-home{display:inline-flex;align-items:center;gap:.3rem;min-height:44px!important;height:auto;width:auto;padding:.4rem .7rem;flex-shrink:0}
+  /* With Back and Home in the bar, the logo's words give way on every screen size. */
+  .site-header:has(.device-back) .brand-words{display:none}
   .site-header-inner{gap:.5rem}
   @media(max-width:520px){
     .site-header .device-back{padding-inline:.55rem}
-    .site-header:has(.device-back) .brand-words{display:none}
+    .site-header .brand-words{display:none}
+    .site-header .device-home{padding-inline:.55rem}
     .site-header .header-actions{gap:.35rem}
+  }
+  /* Narrow phones: Back and Home lead the way, so the logo makes room and long labels wrap. */
+  @media(max-width:420px){
+    .site-header:has(.device-back) .site-header-inner>a:has(.brand-lockup){display:none}
+    .site-header :is(.device-back,.device-home,.header-login){font-size:.86rem;white-space:normal;line-height:1.15;overflow-wrap:anywhere;flex-shrink:1;min-width:0;padding-inline:.48rem}
+    .site-header .header-actions{min-width:0;flex-shrink:1}
   }
   html.native-member .member-page{overflow:visible;min-height:calc(100dvh - var(--app-bar-height,0px))}
   .public-learning-languages>div{min-width:0;max-width:100%;flex-wrap:wrap;border-radius:1.4rem}
@@ -59,6 +67,7 @@
   }
   @media(max-width:360px){
     .member-page .member-topbar :is(.member-settings>summary,.device-back,.member-home) svg{display:none}
+    .site-header :is(.device-back,.device-home) svg{display:none}
   }
 }
 @media print {.device-nav,.device-notice{display:none!important}}
