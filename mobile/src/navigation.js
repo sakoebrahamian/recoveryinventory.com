@@ -50,7 +50,9 @@ export function usePanel(tab,switchTo,detail={}){
     route.tab=tab
     if(detail.date)route.date=detail.date
     panel={...detail,switchTo}
-    return ()=>{panel=null}
+    // The top bar shows Home on every section except Step 10.
+    document.documentElement.dataset.tab=tab
+    return ()=>{panel=null;delete document.documentElement.dataset.tab}
   })
 }
 export function notice(text){
@@ -79,12 +81,17 @@ export function reset(path='/'){
 }
 // Signed-in members start in their workspace. Everyone else starts on the welcome screen.
 export function root(){return window.riSignedIn?'/app':'/'}
+// Home, and the logo, lead members back to Step 10 from any section of the workspace.
 export function home(){
-  if(!allowExit())return
   if(route.path===root()){
     closeLayer()
+    // Switching sections asks about unsaved changes itself.
+    if(window.riSignedIn && panel?.switchTo && route.tab && route.tab!=='step10' && panel.switchTo('step10')===false)return
     window.scrollTo({top:0,behavior:'instant'})
-  }else reset(root())
+    return
+  }
+  if(!allowExit())return
+  reset(root())
 }
 export function back(){
   if(closeLayer())return true

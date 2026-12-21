@@ -15,8 +15,10 @@
   .device-nav .button,.member-page .member-topbar .device-back,.site-header .device-back{display:inline-flex;align-items:center;min-height:44px!important;height:auto;width:auto;gap:.35rem;padding:.4rem .75rem;flex-shrink:0}
   [dir=rtl] .device-back svg{transform:rotate(180deg)}
   html:is(.native-member,.native-site) .device-nav{display:none}
-  /* Members move between sections with the tab bar. Home would only lead to the welcome screen. */
+  /* Home returns members to Step 10, so it shows in the workspace on every other section.
+     Other member pages have Back instead. */
   .member-header .member-home{display:none!important}
+  html[data-page="/app"][data-tab]:not([data-tab="step10"]) .member-header .member-home{display:inline-flex!important}
   .site-header-inner{gap:.5rem}
   @media(max-width:520px){
     .site-header .device-back{padding-inline:.55rem}
