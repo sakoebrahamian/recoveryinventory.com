@@ -20,7 +20,7 @@ export function step10ReflectionLabel(field: ReflectionField, t: Translate) {
     attention: t("Where do I still need to work?", "کجا هنوز نیاز به کار دارم؟"),
     patternAction: t("What character pattern, including self-pity, did I notice, and how did I work on it?", "چه الگوی رفتاری، از جمله ترحم به خود، را دیدم و چگونه روی آن کار کردم؟"),
     familyContext: t("If another person's drinking or substance use affected me or my family today, what happened and what could I control?", "اگر مصرف الکل یا موادِ فرد دیگری امروز بر من یا خانواده‌ام اثر گذاشت، چه اتفاقی افتاد و چه چیزی در اختیار من بود؟"),
-    amends: t("Do I owe an apology or amends?", "آیا به کسی عذرخواهی یا جبران بدهکارم؟"),
+    amends: t("Do I owe an apology or amends, or is there something I need to talk over with my sponsor?", "آیا به کسی عذرخواهی یا جبران بدهکارم، یا چیزی هست که باید با راهنمایم در میان بگذارم؟"),
     tomorrow: t("What is one helpful action I can take tomorrow?", "فردا چه اقدام مفیدی می‌توانم انجام دهم؟"),
     gratitude: t("What am I grateful for?", "برای چه چیزی سپاسگزارم؟"),
   };

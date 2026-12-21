@@ -58,6 +58,11 @@ const change=async(p,tool)=>{
     await p.locator('.member-settings summary').first().click()
     return p.locator('.member-settings [data-menu-learn]').click()
   }
+  // Step 4 is in the Steps tab, fourth in the row of steps.
+  if(tool==='step4'){
+    await p.locator('.member-workspace-tabs [data-tool=steps]').click()
+    return p.locator('.ri-step-navigation button').nth(3).click()
+  }
   return p.locator('.member-workspace-tabs [data-tool='+tool+']').click()
 }
 const visibleBack=p=>p.locator('[data-back]:visible').first().click()
@@ -65,7 +70,7 @@ const top=p=>p.locator('a[aria-label="Recovery Inventory home"]:visible').first(
 const where=(p,path)=>p.waitForFunction(path=>document.documentElement.dataset.page===path,path)
 const go=(p,path)=>p.evaluate(path=>window.riGo(path),path)
 // One top bar per screen. Back appears everywhere except the first screen, and the
-// member tab bar shows all five sections. Every control must be fully tappable.
+// member tab bar shows all four sections. Every control must be fully tappable.
 async function check(p,label){
   const result=await p.evaluate(()=>{
     const first=document.documentElement.dataset.page===(window.riSignedIn?'/app':'/')
@@ -80,11 +85,11 @@ async function check(p,label){
     const tabBar=document.querySelector('.member-workspace-tabs')
     const gap=document.documentElement.dataset.page==='/app'&&tabBar&&visible(tabBar)?Math.round(innerHeight-tabBar.getBoundingClientRect().bottom):0
     return {clipped:document.documentElement.scrollWidth-innerWidth,backs:backs.length,first,bars,gap,
-      tabs:document.documentElement.dataset.page==='/app'?tabs.length:5,bad:issue.map(e=>e.innerText),
+      tabs:document.documentElement.dataset.page==='/app'?tabs.length:4,bad:issue.map(e=>e.innerText),
       homes:[...document.querySelectorAll('[data-home],.member-home,.page-jumps')].filter(visible).length,
       failure:document.body.innerText.includes('Could not open this page.')||document.body.innerText.includes('This page is unavailable')}
   })
-  assert.ok(result.clipped<2&&!result.gap&&!result.bad.length&&result.backs===(result.first?0:1)&&result.bars===1&&result.tabs===5&&!result.homes&&!result.failure,label+' '+JSON.stringify(result))
+  assert.ok(result.clipped<2&&!result.gap&&!result.bad.length&&result.backs===(result.first?0:1)&&result.bars===1&&result.tabs===4&&!result.homes&&!result.failure,label+' '+JSON.stringify(result))
 }
 async function rotate(p,label){
   for(const [a,b] of sizes){
@@ -188,7 +193,7 @@ for(const engine of [chromium,webkit]){
     assert.equal(await note.inputValue(),'Test draft')
     await change(p,'step4')
     await p.locator('#step4-title').waitFor()
-    assert.equal(await p.locator('.step4-type-tabs button').count(),6)
+    assert.equal(await p.locator('.step4-type-tabs button').count(),7)
     await p.locator('#step4-intention').fill('Unfinished')
     approve=false
     await p.locator('.member-brand a').click()
@@ -198,10 +203,11 @@ for(const engine of [chromium,webkit]){
     await p.locator('.account-panels').waitFor()
     assert.ok(await p.evaluate(()=>window.riBack()))
     await p.locator('#step4-title').waitFor()
-    await change(p,'journals')
+    // The same row of steps opens every journal.
+    await p.locator('.ri-step-navigation button').nth(0).click()
     await p.locator('.ri-reflection-heading').waitFor()
     for(const i of [1,2]){
-      await p.locator('.ri-reflection-navigation button').nth(i).click()
+      await p.locator('.ri-step-navigation button').nth(i).click()
       await p.locator('.ri-reflection-heading').waitFor()
       await check(p,'other journal '+i)
     }

@@ -31,7 +31,7 @@ public final class Journal extends Activity {
         "account/me","account/password/login","account/create","account/recover","account/logout",
         "account/email/start","account/email/verify","account/deletion","inventories","reflections",
         "account/password","analytics/step10","contact","contact/reply","contact/updates",
-        "contact/inbox","site-analytics/report","site-analytics/usernames",
+        "contact/inbox","site-analytics/report","site-analytics/usernames","site-analytics/stripe",
         "step4-workbooks","inventory-guide"));
     private SharedPreferences prefs;
     private PrivateStore store;

@@ -12,7 +12,9 @@ export const metadata = createPrivatePageMetadata({
   path: subscriptionManagementPath,
 });
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const account = await getAccount(new Request("https://recoveryinventory.com/app/subscription", { headers: await headers() }));
-  return <SubscriptionManagement signedIn={Boolean(account)} hasBillingProfile={Boolean(account?.stripeCustomerId)} />;
+  const { code } = await searchParams;
+  const programCode = typeof code === "string" ? code.slice(0, 20) : "";
+  return <SubscriptionManagement signedIn={Boolean(account)} hasBillingProfile={Boolean(account?.stripeCustomerId)} programCode={programCode} />;
 }

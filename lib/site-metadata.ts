@@ -5,14 +5,14 @@ import { subscriptionPricing } from "./subscription-plans";
 export const SITE_NAME = "Recovery Inventory";
 export const SITE_URL = "https://recoveryinventory.com";
 export const SITE_DESCRIPTION =
-  "Private Step 4 workbooks and Step 10 daily inventories with optional AI journaling guidance for members, charts, and sponsor reports in 10 languages.";
-export const SITE_HOME_TITLE = "Private Step 4 & Step 10 Journal | Recovery Inventory";
+  "Private journals for every step, with Step 4 workbooks, Step 10 daily inventories, optional AI journaling guidance for members, charts, and sponsor reports in 10 languages.";
+export const SITE_HOME_TITLE = "Private Journal for Every Step: Step 4 & Step 10 | Recovery Inventory";
 
 const SHARE_IMAGE = {
   url: "/social-preview.png",
   width: 1200,
   height: 630,
-  alt: "Recovery Inventory wordmark and RI monogram for the private Step 4 and Step 10 journal",
+  alt: "Recovery Inventory wordmark and RI monogram for the private journal for every step",
 };
 
 export const RECOVERY_APP_STRUCTURED_DATA = {

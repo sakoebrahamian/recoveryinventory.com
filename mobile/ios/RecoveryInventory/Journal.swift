@@ -29,7 +29,8 @@ private let allowed: Set<String> = [
     "account/email/start", "account/email/verify", "account/logout", "account/deletion",
     "inventories", "step4-workbooks", "reflections", "inventory-guide",
     "account/password", "analytics/step10", "contact", "contact/inbox", "contact/updates",
-    "contact/reply", "site-analytics/report", "site-analytics/usernames"
+    "contact/reply", "site-analytics/report", "site-analytics/usernames",
+    "site-analytics/stripe"
 ]
 
 private final class NoRedirect: NSObject, URLSessionTaskDelegate {

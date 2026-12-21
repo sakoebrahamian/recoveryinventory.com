@@ -213,6 +213,8 @@ Use an incognito/private browser window and complete these checks:
 - A Step 4 workbook saves independently from the daily calendar, can be reopened and edited, and can be marked complete.
 - A second Step 4 workbook can be created without replacing the first, and previously saved date-based Step 4 data appears as workbooks after deployment.
 - Step 4 warns before leaving or switching workbooks with unsaved changes; Step 10 reminds the member to save before changing dates.
+- Each step journal (Steps 1, 2, 3, 5, 6 and 7, 8 and 9, 11, and 12) saves for a member and reopens by date. Steps 1, 2, 3, 5 and 12 use the `step_journals` table, which the deployment command creates from `cloudflare-d1-step-journals-setup.sql`. If you deploy another way, run that file once in the D1 Console first.
+- Secrets in Step 4 stay out of share, copy, and print unless **Include Secrets** is checked.
 - The learning center explains character defects, related shortcomings, corrective principles, and recovery actions in English, Farsi, and Spanish.
 - Share/copy, print, and Save as PDF work.
 - **Manage or cancel** opens the Stripe billing portal.
@@ -240,6 +242,18 @@ Test-mode and live-mode IDs are different. Do not mix them.
 - Turn on two-factor authentication for GitHub, Cloudflare, and Stripe.
 - Export or back up D1 periodically and learn Cloudflare’s recovery options.
 - Consider Cloudflare Turnstile or rate-limiting rules if automated account creation becomes a problem.
+
+## Program (group) access
+
+Treatment programs, sober living homes and campuses can buy seats for their members. The deployment command creates the program tables from `cloudflare-d1-organizations-setup.sql`. If you deploy another way, run that file once in the D1 Console first.
+
+1. After a program pays, sign in with the site owner's verified email and open `/app/organization`.
+2. Under **Set up a program**, enter the program's name, its number of seats, the last day of access and, optionally, the username or email of the staff member who will manage it. The page shows the program's first join code.
+3. Send the program its join link, which looks like `https://recoveryinventory.com/app/subscription?code=ABCD-EFGH-JKMN`. Members create a free account, open the link and press **Join program**. Their membership works until the program's last day of access.
+4. The program's staff member signs in and opens `/app/organization` to see how many seats are in use, copy the join link, make new codes and turn old ones off. Staff never see who joined or anything a member writes.
+5. To renew or add seats, change **Seats** or **Last day of access** for that program on the same page.
+
+People who use a program seat do not pay in the website, the App Store or Google Play. When the program's access ends, paid features stop and they can choose their own subscription.
 
 ## Expected costs
 

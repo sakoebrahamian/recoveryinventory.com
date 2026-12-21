@@ -91,8 +91,7 @@ export const website = {
         // A bottom tab bar with short labels and icons, like other phone apps.
         const tabs=[
           ['"step10"','{t("Step 10 Daily Inventory", "ترازنامه روزانه قدم دهم")}</span>','<CalendarCheck size={22} aria-hidden="true" /><span>{t("Step 10", "قدم ۱۰")}</span>'],
-          ['"step4"','{t("Step 4 Personal Inventory", "ترازنامه شخصی قدم چهارم")}</span>','<NotebookPen size={22} aria-hidden="true" /><span>{t("Step 4", "قدم ۴")}</span>'],
-          ['"journals"','{reflectionText(language, "moreJournals")}</span>','<BookHeart size={22} aria-hidden="true" /><span>{word("journals", language)}</span>'],
+          ['"steps"','{reflectionText(language, "allSteps")}</span>','<Footprints size={22} aria-hidden="true" /><span>{word("steps", language)}</span>'],
           ['"analytics"','<BarChart3 size={16} /><span>{t("Analytics", "تحلیل")}</span>','<BarChart3 size={22} aria-hidden="true" /><span>{t("Analytics", "تحلیل")}</span>'],
           ['"learning"','<BookOpenText size={16} /><span>{t("Learn", "یادگیری")}</span>','<BookOpenText size={22} aria-hidden="true" /><span>{t("Learn", "یادگیری")}</span>'],
           ['"account"','<UserRound size={16} /><span>{t("Account", "حساب")}</span>','<UserRound size={22} aria-hidden="true" /><span>{t("Account", "حساب")}</span>'],
@@ -101,20 +100,23 @@ export const website = {
           const before=label.startsWith('{')?'<span>'+label:label
           change(before, replacement)
         }
-        for(const tool of ['step10','step4','analytics','learning','account']){
+        for(const tool of ['step10','analytics','learning','account']){
           change('<button className={`workspace-tab${activeType === "'+tool+'"', '<button data-tool="'+tool+'" className={`workspace-tab${activeType === "'+tool+'"')
         }
-        change('<button className={`workspace-tab${isReflectionKind(activeType)', '<button data-tool="journals" className={`workspace-tab${isReflectionKind(activeType)')
+        // Steps 1–12 holds Step 4 and every journal, in order.
+        change('<button className={`workspace-tab${inSteps', '<button data-tool="steps" className={`workspace-tab${inSteps')
         // Attach the tab bar to the top of the page. Inside the workspace it sits in a lower layer
         // than the website footer, which then covers it while scrolling past.
         change('<div className="workspace-tabs member-workspace-tabs"','{createPortal(<div className="workspace-tabs member-workspace-tabs"')
         change('              </div>\n            </div>\n          </div>\n          {activeType === "step10" && <>','              </div>, document.body)}\n            </div>\n          </div>\n          {activeType === "step10" && <>')
-        contents+="\nimport {CalendarCheck,NotebookPen,BookHeart} from 'lucide-react'\nimport {createPortal} from 'react-dom'\nimport {word} from '@/mobile/src/adapters'\n"
+        contents+="\nimport {CalendarCheck,Footprints} from 'lucide-react'\nimport {createPortal} from 'react-dom'\nimport {word} from '@/mobile/src/adapters'\n"
         // There is no billing portal in the app.
         change('<p className="fine-print">{t("View your billing period and next payment in the billing portal.", "دوره پرداخت و پرداخت بعدی خود را در پنل پرداخت ببینید.")}</p>','')
         // No checkouts or billing portal in these test apps.
         change(/<div className="promotion-code-field">[\s\S]*?<\/details>/,'</details>')
         change(/\{account\.membershipActive \|\| account\.hasBillingProfile \? \([\s\S]*?\) : null\}/,'')
+        // Program seats are managed on the website.
+        change(/\{\(account\.analyticsOwner \|\| account\.managesPrograms\) && <FullPageLink [^\n]*?href="\/app\/organization"[\s\S]*?<\/FullPageLink>\}/,'')
         change('window.history.replaceState', 'window.riLocation.replaceState')
         contents=contents.replaceAll('window.history.replaceState','window.riLocation.replaceState')
       }
@@ -164,8 +166,12 @@ export const website = {
         change('const file = summary.pdf;', 'const file = summary.pdf; if(window.riShareReport)return window.riShareReport(file);')
       }
       if(name==='join-form.tsx'){
-        change(/<details className="join-optional-subscription"[\s\S]*?<\/details>/,'')
+        change(/\{!programCode && !adminInvite && <details className="join-optional-subscription"[\s\S]*?<\/details>\}/,'')
         change('function downloadCode() {','function downloadCode() {\n    if (window.riDownloadCode) return window.riDownloadCode(recoveryCode);')
+      }
+      if(name==='subscription-management.tsx'){
+        // Program codes unlock membership, so they are entered on the website, like billing.
+        change(/\{signedIn \? <ProgramCode [\s\S]*?<\/section>\n\s*\)\}/,'')
       }
       if(name==='contact-messages.tsx'){
         change('onClick={() => setThread(null)}','data-thread-back onClick={() => setThread(null)}')

@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers";
 import { randomToken, sha256 } from "./server-crypto";
 import { signupTermsVersion } from "./signup-terms";
 import type { Language } from "./languages";
+import { organizationAccess } from "./organizations";
 
 export const SESSION_COOKIE = "ri_session";
 const SESSION_SECONDS = 60 * 60 * 24 * 365;
@@ -36,6 +37,9 @@ export type Account = {
   currentPeriodEnd: number | null;
   preferredLanguage: string;
   createdAt: number;
+  /** The program that gives this account access, if any. */
+  organizationName?: string | null;
+  organizationAccessEndsAt?: number | null;
 };
 
 type UserRow = {
@@ -99,6 +103,7 @@ export async function getAccount(request: Request): Promise<Account | null> {
      WHERE s.id = ? AND s.expires_at > ? LIMIT 1`,
   ).bind(id, now).first<UserRow>();
   if (!row) return null;
+  const program = await organizationAccess(row.id);
   return {
     id: row.id,
     alias: row.alias,
@@ -111,6 +116,8 @@ export async function getAccount(request: Request): Promise<Account | null> {
     currentPeriodEnd: row.current_period_end,
     preferredLanguage: row.preferred_language,
     createdAt: Number(row.created_at ?? 0),
+    organizationName: program?.name ?? null,
+    organizationAccessEndsAt: program?.accessEndsAt ?? null,
   };
 }
 
@@ -123,8 +130,12 @@ export async function requireAccount(request: Request): Promise<Account> {
   return account;
 }
 
+export function hasProgramAccess(account: Account, now = Math.floor(Date.now() / 1000)): boolean {
+  return typeof account.organizationAccessEndsAt === "number" && account.organizationAccessEndsAt > now;
+}
+
 export function hasActiveMembership(account: Account): boolean {
-  return account.subscriptionStatus === "active" || account.subscriptionStatus === "trialing";
+  return account.subscriptionStatus === "active" || account.subscriptionStatus === "trialing" || hasProgramAccess(account);
 }
 
 export function isAnalyticsOwner(account: Account): boolean {

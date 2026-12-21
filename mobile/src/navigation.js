@@ -1,5 +1,6 @@
 import {useLayoutEffect,useSyncExternalStore} from 'react'
 import {supportedLanguage} from '@/lib/languages'
+import {reflectionKinds} from '@/lib/reflection-journals'
 import {native,packaged} from './session'
 
 const origin='https://recoveryinventory.com'
@@ -12,7 +13,7 @@ function page(url){
   const path='/'+parts.join('/')
   // Direct links start in the requested panel, without an invisible Step 10 visit.
   const allowed=path==='/demo'?['10','4','analytics','learning']:
-    path==='/app'?['step10','step4','step67','step89','step11','analytics','learning','account']:[]
+    path==='/app'?['step10','step4',...reflectionKinds,'analytics','learning','account']:[]
   const requested=url.searchParams.get(path==='/demo'?'step':'tool')
   const tab=allowed.includes(requested)?requested:null
   return {url,path,id:++sequence,tab,date:null,y:0}

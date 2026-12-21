@@ -100,7 +100,11 @@ test('phone signup, tablet login and journal synchronization through the website
   await tablet.locator('#login-password').fill(password)
   await tablet.locator('.recover-shell form button[type=submit]').click()
   assert.equal(await tablet.locator('.ri-quick-check-in textarea').first().inputValue(),'A sample reflection for this test.')
-  const tab=(p,tool)=>p.locator('.member-workspace-tabs [data-tool='+tool+']').click()
+  const tab=async(p,tool)=>{
+    // Step 4 is in the Steps tab, fourth in the row of steps.
+    await p.locator('.member-workspace-tabs [data-tool='+(tool==='step4'?'steps':tool)+']').click()
+    if(tool==='step4')await p.locator('.ri-step-navigation button').nth(3).click()
+  }
   await tab(tablet,'step4')
   await tablet.locator('.journal-preview').waitFor()
   assert.equal(await tablet.locator('#step4-intention:visible').count(),0)
