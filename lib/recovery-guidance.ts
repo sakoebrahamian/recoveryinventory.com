@@ -8,7 +8,7 @@ export function sponsorGuidance(t: Translate) {
 }
 
 export function originalFrameworkGuidance(t: Translate) {
-  return t("The prompts, six workbook sections, and 24 principles are Recovery Inventory’s own reflection framework. Use these tools alongside meetings, sponsorship, and your fellowship’s literature and guidance.", "پرسش‌ها، شش بخش دفتر کار و ۲۴ اصل، چارچوب تأمل اختصاصی Recovery Inventory هستند. از این ابزارها در کنار جلسات، راهنما و منابع و راهنمایی انجمن خود استفاده کنید.");
+  return t("The prompts, seven workbook sections, and 28 principles are Recovery Inventory’s own reflection framework. Use these tools alongside meetings, sponsorship, and your fellowship’s literature and guidance.", "پرسش‌ها، هفت بخش دفتر کار و ۲۸ اصل، چارچوب تأمل اختصاصی Recovery Inventory هستند. از این ابزارها در کنار جلسات، راهنما و منابع و راهنمایی انجمن خود استفاده کنید.");
 }
 
 export function step10PracticeGuidance(t: Translate) {

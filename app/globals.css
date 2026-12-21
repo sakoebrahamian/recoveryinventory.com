@@ -5337,6 +5337,46 @@ html[dir="rtl"] .ri-floating-secure {
   background: #f1eae1;
 }
 
+.ri-practice-journals {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+
+.ri-practice-journals .ri-practice-topline b {
+  width: auto;
+  min-width: 48px;
+  padding-inline: .7rem;
+  border-radius: 999px;
+  font-size: .95rem;
+}
+
+.ri-practice-journals .ri-journal-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .5rem 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.ri-practice-journals .ri-journal-links li { display: block; font-size: 0.9rem; }
+
+.ri-practice-journals .ri-journal-links a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 .5rem;
+  min-height: 44px;
+  padding: .55rem .75rem;
+  border: 1px solid rgb(var(--theme-ink-rgb, 23 63 58) / 0.12);
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.ri-practice-journals .ri-journal-links a small { grid-column: 1; font-weight: 500; opacity: .7; }
+.ri-practice-journals .ri-journal-links a svg { grid-column: 2; grid-row: 1 / span 2; }
+
 .ri-practice-topline {
   display: flex;
   align-items: center;
@@ -12177,6 +12217,38 @@ html[data-ri-theme]:not([data-ri-theme="sage"]) :is(.workspace-tab:not(.is-activ
 .ri-reflection-choices,
 .ri-reflection-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .8rem; }
 .ri-reflection-choices select { width: 100%; }
+.ri-reflection-choices { align-items: start; }
+.ri-journal-step-button { display: inline-flex; flex-direction: column; align-items: center; gap: .1rem; line-height: 1.2; }
+.ri-journal-step-button small { font-size: .75rem; font-weight: 600; opacity: .75; }
+.ri-related-principles { margin-block-start: .5rem !important; font-size: .95rem; }
+.ri-reflection-checkboxes { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.ri-reflection-checkboxes > div,
+.step4-checkboxes > div { display: flex; flex-wrap: wrap; gap: .4rem .9rem; margin-block-start: .4rem; }
+.ri-reflection-checkbox,
+.step4-checkboxes label,
+.step4-include-secrets { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; }
+.step4-checkboxes { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.step4-checkboxes legend { padding: 0; font-size: .82rem; font-weight: 700; color: var(--theme-ink, #24413b); }
+.step4-include-secrets { margin-block: .25rem .5rem; }
+.ri-amends-people {
+  margin-block-start: 1.25rem;
+  border-block-start: 1px solid var(--theme-border, var(--line));
+  padding-block-start: 1.15rem;
+}
+.ri-amends-people h4 { margin-block: 0 .5rem; }
+.ri-amends-people ul { list-style: none; padding: 0; margin: .75rem 0 0; display: grid; gap: .5rem; }
+.ri-amends-people li {
+  display: grid;
+  grid-template-columns: minmax(4rem, auto) minmax(0, 1fr);
+  gap: .15rem .9rem;
+  align-items: center;
+  padding: .55rem .75rem;
+  border: 1px solid var(--theme-border, var(--line));
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.ri-amends-people li small { grid-column: 2; opacity: .8; }
+.ri-amends-people .text-link { min-height: 44px; font-weight: 700; grid-row: span 2; }
 .ri-reflection-analytics {
   scroll-margin-block-start: 5rem;
   margin-block-start: 1.25rem;

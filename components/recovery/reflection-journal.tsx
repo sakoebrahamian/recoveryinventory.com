@@ -2,17 +2,17 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { LockKeyhole, Save } from "lucide-react";
-import { formatDisplayDate } from "@/lib/inventory";
+import { formatDisplayDate, principleName } from "@/lib/inventory";
 import { isIsoCalendarDate } from "@/lib/free-account";
 import { localizedPath } from "@/lib/languages";
 import { reflectionChoiceText, reflectionLabels, reflectionText, type ReflectionMessage } from "@/lib/reflection-copy";
 import {
-  morningPractices, parseReflection, reflectionChoices, reflectionFieldLimit, reflectionFields, reflectionSlugs,
-  type ReflectionEntry, type ReflectionField, type ReflectionKind, type ReflectionPayload,
+  morningPractices, parseReflection, reflectionChoices, reflectionFieldLimit, reflectionFields, reflectionRelatedPrinciples, reflectionSlugs,
+  type ReflectionEntry, type ReflectionField, type ReflectionKind, type ReflectionPayload, type ReflectionTextField,
 } from "@/lib/reflection-journals";
 import { useLanguage } from "./language-provider";
 import { useSerenityJournal } from "./serenity";
-import { ReflectionChoiceAnalytics, ReflectionChoiceInputs } from "./reflection-choices";
+import { AmendsPeopleList, ReflectionChoiceAnalytics, ReflectionChoiceInputs } from "./reflection-choices";
 
 type Props = {
   kind: ReflectionKind;
@@ -34,7 +34,7 @@ export function ReflectionJournal({ kind, initialDate, onDirtyChange }: Props) {
   const [focusFilter, setFocusFilter] = useState("");
   const [status, setStatus] = useState<"saved" | "required" | "failed" | "membership" | null>(null);
   const mounted = useRef(false);
-  useSerenityJournal(kind === "step11" ? null : kind, date);
+  useSerenityJournal(kind === "step67" || kind === "step89" ? kind : null, date);
 
   useEffect(() => {
     mounted.current = true;
@@ -124,6 +124,31 @@ export function ReflectionJournal({ kind, initialDate, onDirtyChange }: Props) {
     }
   }
 
+  function renderField(field: ReflectionTextField) {
+    if (field === "pattern" && draft.patternChoice) return null;
+    const id = fieldId + "-" + field;
+    const value = draft[field] ?? "";
+    return (
+      <div className="form-field" key={field}>
+        <label htmlFor={id}>{text(field)}</label>
+        {field === "willingness" && <small>{t("Willingness", "تمایل")}</small>}
+        {field === "humility" && <small>{t("Humility", "فروتنی")}</small>}
+        {field === "responsibility" && <small>{t("Making things right", "جبران")}</small>}
+        {field === "practice" ? (
+          <select id={id} className="form-input" value={value} onChange={(event) => setField(field, event.target.value)}>
+            <option value="">—</option>
+            {morningPractices.map((practice) => <option key={practice} value={practice}>{text(practice)}</option>)}
+          </select>
+        ) : field === "initials" || field === "pattern" ? (
+          <input id={id} className="form-input" dir="auto" maxLength={reflectionFieldLimit(field)} value={value} onChange={(event) => setField(field, event.target.value)} />
+        ) : (
+          <textarea id={id} className="form-textarea" dir="auto" rows={3} maxLength={reflectionFieldLimit(field)} value={value} onChange={(event) => setField(field, event.target.value)} aria-describedby={field === "humility" ? id + "-help" : undefined} />
+        )}
+        {field === "humility" && <small id={id + "-help"}>{text("higherPower")}</small>}
+      </div>
+    );
+  }
+
   const copy = reflectionLabels[kind];
   const availableDates = kind === "step89" && focusFilter ? entries?.filter(({ payload }) => payload.focus === focusFilter) : entries;
   const analyticsId = fieldId + "-analytics";
@@ -135,6 +160,7 @@ export function ReflectionJournal({ kind, initialDate, onDirtyChange }: Props) {
           <span className="public-learning-eyebrow">{text(copy.label)}</span>
           <h3 id={fieldId + "-title"}>{text(kind)}</h3>
           <p>{text(copy.intro)}</p>
+          <p className="ri-related-principles"><strong>{text("relatedPrinciples")}:</strong> {reflectionRelatedPrinciples[kind].map((id) => principleName(id, language)).join(" · ")}</p>
         </div>
         <nav className="ri-reflection-actions" aria-label={t("Learn", "یادگیری")}>
           <a className="text-link" href={localizedPath(language, "/learn/" + reflectionSlugs[kind])}>{t("Read guide", "مطالعه راهنما")}</a>
@@ -172,32 +198,9 @@ export function ReflectionJournal({ kind, initialDate, onDirtyChange }: Props) {
               </label>}
             </div>
             {focusFilter && availableDates?.length === 0 && <p role="status">{text("noFocusDates")}</p>}
-            {kind !== "step11" && <ReflectionChoiceInputs kind={kind} draft={draft} entries={entries} onChange={updateDraft} />}
-            {reflectionFields[kind].map((field) => {
-              if (field === "pattern" && draft.patternChoice) return null;
-              const id = fieldId + "-" + field;
-              const value = draft[field] ?? "";
-              return (
-                <div className="form-field" key={field}>
-                  <label htmlFor={id}>{text(field)}</label>
-                  {field === "willingness" && <small>{t("Willingness", "تمایل")}</small>}
-                  {field === "humility" && <small>{t("Humility", "فروتنی")}</small>}
-                  {field === "responsibility" && <small>{t("Making things right", "جبران")}</small>}
-                  {field === "intention" && <small>{t("Faith", "ایمان")} · {t("Mindfulness", "ذهن‌آگاهی")}</small>}
-                  {field === "practice" ? (
-                    <select id={id} className="form-input" value={value} onChange={(event) => setField(field, event.target.value)}>
-                      <option value="">—</option>
-                      {morningPractices.map((practice) => <option key={practice} value={practice}>{text(practice)}</option>)}
-                    </select>
-                  ) : field === "initials" || field === "pattern" ? (
-                    <input id={id} className="form-input" dir="auto" maxLength={reflectionFieldLimit(field)} value={value} onChange={(event) => setField(field, event.target.value)} />
-                  ) : (
-                    <textarea id={id} className="form-textarea" dir="auto" rows={3} maxLength={reflectionFieldLimit(field)} value={value} onChange={(event) => setField(field, event.target.value)} aria-describedby={field === "humility" ? id + "-help" : undefined} />
-                  )}
-                  {field === "humility" && <small id={id + "-help"}>{text("higherPower")}</small>}
-                </div>
-              );
-            })}
+            {(reflectionFields[kind] as readonly ReflectionTextField[]).filter((field) => field === "initials").map(renderField)}
+            <ReflectionChoiceInputs kind={kind} draft={draft} entries={entries} onChange={updateDraft} />
+            {(reflectionFields[kind] as readonly ReflectionTextField[]).filter((field) => field !== "initials").map(renderField)}
             <div className="ri-reflection-actions">
               <button className="button button-primary" type="submit"><Save size={17} aria-hidden="true" />{saving ? t("Saving…", "در حال ذخیره…") : t("Save inventory", "ذخیره ترازنامه")}</button>
             </div>
@@ -211,6 +214,7 @@ export function ReflectionJournal({ kind, initialDate, onDirtyChange }: Props) {
         </form>
       )}
       {kind === "step67" && entries && <ReflectionChoiceAnalytics entries={entries} id={analyticsId} />}
+      {kind === "step89" && entries && <AmendsPeopleList entries={entries} onOpen={selectDate} />}
     </section>
   );
 }
@@ -227,10 +231,12 @@ export function MorningIntention({ date, onOpen }: { date: string; onOpen: () =>
       .catch(() => {});
     return () => controller.abort();
   }, [date]);
-  if (entry?.date !== date || !entry.payload.intention) return null;
+  if (entry?.date !== date || (!entry.payload.intention && !entry.payload.principle)) return null;
   return (
     <aside className="ri-morning-intention">
-      <div><strong><LockKeyhole size={15} aria-hidden="true" />{reflectionText(language, "morningIntention")}</strong><p dir="auto">{entry.payload.intention}</p></div>
+      <div><strong><LockKeyhole size={15} aria-hidden="true" />{reflectionText(language, "morningIntention")}</strong>
+        {entry.payload.principle && <p>{principleName(entry.payload.principle, language)}</p>}
+        {entry.payload.intention && <p dir="auto">{entry.payload.intention}</p>}</div>
       <button className="button button-outline" type="button" onClick={onOpen}>{reflectionText(language, "step11")}</button>
     </aside>
   );

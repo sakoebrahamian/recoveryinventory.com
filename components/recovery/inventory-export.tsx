@@ -11,7 +11,7 @@ import { isRtlLanguage, languageLocale } from "@/lib/languages";
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { BarChart3, BookOpen, Check, Copy, FileDown, FileText, LayoutGrid, Lock, RefreshCw, Share2, X } from "lucide-react";
-import { formatDisplayDate, principleCategories, step10QuestionsForPayload, principleQuestion, questionPrincipleName, questionWithPrinciple, reflectionPrincipleNames, step4Types } from "@/lib/inventory";
+import { formatDisplayDate, principleCategories, step10QuestionsForPayload, principleQuestion, questionPrincipleName, questionWithPrinciple, reflectionPrincipleNames, step4Types, step4PrivateType, resentmentAffects, resentmentMyPart } from "@/lib/inventory";
 import { reflectionFields, type PrincipleAnalytics, type Step10AnalyticsData } from "@/lib/step10-analytics";
 import { formatStep10SponsorReport, step10ReflectionLabel } from "@/lib/step10-report";
 import { copyStep10Report, shareStep10Report } from "@/lib/step10-share";
@@ -76,6 +76,13 @@ function lastDayOfYear(year: number) {
 }
 
 function step4Labels(type: string, t: (en: string, fa: string) => string) {
+  if (type === "secrets") return {
+    subject: t("Title", "عنوان"),
+    event: t("What I have kept hidden", "آنچه پنهان نگه داشته‌ام"),
+    effect: t("How keeping it hidden affected me and others", "اثر پنهان نگه داشتن آن بر من و دیگران"),
+    myPart: t("My part", "سهم من"),
+    nextAction: t("Who I could safely share it with", "کسی که می‌توانم با امنیت آن را با او در میان بگذارم"),
+  };
   if (type === "fear") return {
     subject: t("What I am afraid of", "آنچه از آن می‌ترسم"),
     event: t("Story or belief underneath it", "داستان یا باور پشت آن"),
@@ -165,12 +172,16 @@ function Step10Print({ data }: { data: Step10Data }) {
 }
 
 function Step4EntryPrint({ entry, index }: { entry: Step4Entry; index: number }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const labels = step4Labels(entry.type, t);
+  const choiceNames = (options: readonly { id: string; en: string; es: string; fa: string }[], ids?: string[]) =>
+    (ids ?? []).map((id) => options.find((option) => option.id === id)).filter((option) => option !== undefined).map((option) => localizedText(option, language)).join(", ");
   const fields = [
     [labels.event, entry.event],
     [labels.effect, entry.effect],
+    ...(entry.affects?.length ? [[t("What did it hurt or threaten?", "به چه چیزی آسیب زد یا چه چیزی را تهدید کرد؟"), choiceNames(resentmentAffects, entry.affects)] as const] : []),
     [labels.myPart, entry.myPart],
+    ...(entry.myPartTypes?.length ? [[t("My part: was I…", "سهم من: آیا…"), choiceNames(resentmentMyPart, entry.myPartTypes)] as const] : []),
     [labels.nextAction, entry.nextAction],
   ] as const;
 
@@ -193,6 +204,7 @@ function Step4Print({ data }: { data: Step4Data }) {
   return (
     <>
       {step4Types.map((type) => {
+        if (type.id === step4PrivateType && !data.includeSecrets) return null;
         const matching = data.entries.filter((entry) => entry.type === type.id);
         if (!matching.length) return null;
         return (

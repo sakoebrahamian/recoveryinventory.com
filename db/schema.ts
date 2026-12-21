@@ -127,6 +127,23 @@ export const reflectionJournals = sqliteTable(
   ],
 );
 
+/** Journals added after reflection_journals: Steps 1, 2, 3, 5 and 12. */
+export const stepJournals = sqliteTable(
+  "step_journals",
+  {
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    entryDate: text("entry_date").notNull(),
+    encryptedPayload: text("encrypted_payload").notNull(),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.kind, table.entryDate] }),
+    check("step_journals_kind", sql`${table.kind} IN ('step1', 'step2', 'step3', 'step5', 'step12')`),
+  ],
+);
+
 export const billingEvents = sqliteTable("billing_events", {
   id: text("id").primaryKey(),
   eventType: text("event_type").notNull(),

@@ -2,7 +2,7 @@
 
 import { navigateTabs } from "./tab-keys";
 import { FullPageLink } from "@/components/recovery/full-page-link";
-import { isRtlLanguage, localizedPath } from "@/lib/languages";
+import { isRtlLanguage, languageLocale, localizedPath } from "@/lib/languages";
 
 import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import {
@@ -30,7 +30,8 @@ import { MemberTestimonial, MemberTestimonials } from "@/components/recovery/mem
 const PatternHistoryExample = lazy(() => import("./pattern-history-example").then(m => ({ default: m.PatternHistoryExample })));
 import { ExternalMentions } from "@/components/recovery/external-mentions";
 import { step10AppCopy, step10AppRoutes } from "@/lib/step10-app-content";
-import { reflectionText } from "@/lib/reflection-copy";
+import { reflectionLabels, reflectionText } from "@/lib/reflection-copy";
+import { reflectionKinds, reflectionSlugs } from "@/lib/reflection-journals";
 
 type PreviewMode = "step10" | "step4";
 
@@ -56,12 +57,14 @@ export function HomePage() {
   const freeMonthLabel = t("Start my free month", "شروع ماه رایگان من");
   const demoLabel = t("Explore the free demo", "مشاهده نسخه نمایشی رایگان");
   const trialNote = reflectionText(language, "trial");
-  const heroSteps = t("Step 4 and Step 10", "قدم‌های ۴ و ۱۰").replace(/(\S) (?=\p{Number})/gu, "$1\u00a0");
+  const heroSteps = t("every step", "هر قدم");
+  const localNumber = new Intl.NumberFormat(languageLocale(language));
+  const stepRange = `${localNumber.format(1)}–${localNumber.format(12)}`;
 
   const faqs = [
     {
       question: t("Who is this journal for?", "این دفتر برای چه کسانی است؟"),
-      answer: t("Built for members working Step 4 and Step 10 with a sponsor or someone experienced in recovery. If you are new to recovery, start with your home group and a sponsor first. This journal supports your writing and conversations; it is not treatment or emergency support.", "برای اعضایی ساخته شده که قدم‌های ۴ و ۱۰ را با راهنما یا فردی باتجربه در بهبودی کار می‌کنند. اگر تازه وارد بهبودی شده‌اید، ابتدا از گروه خانگی و یک راهنما شروع کنید. این دفتر به نوشتن و گفت‌وگوی شما کمک می‌کند؛ درمان یا پشتیبانی اضطراری نیست."),
+      answer: t("Built for members working the Steps with a sponsor or someone experienced in recovery. Newcomers can start with the Steps 1–3 journals. This journal supports your writing and conversations; it is not treatment or emergency support.", "برای اعضایی ساخته شده که قدم‌ها را با راهنما یا فردی باتجربه در بهبودی کار می‌کنند. تازه‌واردها می‌توانند با دفترهای قدم‌های ۱ تا ۳ شروع کنند. این دفتر به نوشتن و گفت‌وگوی شما کمک می‌کند؛ درمان یا پشتیبانی اضطراری نیست."),
     },
     {
       question: t("What can I try in the free demo?", "در نسخه نمایشی رایگان چه چیزهایی را می‌توانم امتحان کنم؟"),
@@ -93,7 +96,7 @@ export function HomePage() {
     },
     {
       question: t("What happens after the free month?", "بعد از ماه رایگان چه می‌شود؟"),
-      answer: t("You can still read and export your saved Step 10 entries. Upgrade the same account anytime to keep saving entries and use Step 4 and Serenity.", "همچنان می‌توانید نوشته‌های ذخیره‌شده قدم ۱۰ را بخوانید و از آن‌ها خروجی بگیرید. برای ادامه ذخیره نوشته‌ها و استفاده از قدم ۴ و Serenity، هر زمان خواستید همین حساب را ارتقا دهید."),
+      answer: t("You can still read and export your saved Step 10 entries. Upgrade the same account anytime to keep saving entries and use Step 4, the step journals, and Serenity.", "همچنان می‌توانید نوشته‌های ذخیره‌شده قدم ۱۰ را بخوانید و از آن‌ها خروجی بگیرید. برای ادامه ذخیره نوشته‌ها و استفاده از قدم ۴، دفترهای قدم‌ها و Serenity، هر زمان خواستید همین حساب را ارتقا دهید."),
     },
     {
       question: t("Can I cancel at any time?", "آیا هر زمان می‌توانم لغو کنم؟"),
@@ -123,7 +126,7 @@ export function HomePage() {
             {t("A private journal for ", "دفتر خصوصی برای ")}
             <em>{heroSteps}.</em>
           </h1>
-          <p>{t("Work through Step 4 at your own pace. Check in each day with Step 10 and see your patterns in charts. Members can ask Serenity, the optional AI guide, for a reflection prompt.", "قدم ۴ را با سرعت خودتان پیش ببرید. با قدم ۱۰ روزانه وضعیت خود را مرور کنید و الگوهایتان را در نمودارها ببینید. اعضا می‌توانند از سرنیتی، راهنمای اختیاری هوش مصنوعی، برای تأمل کمک بگیرند.")}</p>
+          <p>{t("Work through Step 4 at your own pace. Check in each day with Step 10 and see your patterns in charts. Private journals cover every other step, from admitting the problem to service. Members can ask Serenity, the optional AI guide, for a reflection prompt.", "قدم ۴ را با سرعت خودتان پیش ببرید. با قدم ۱۰ روزانه وضعیت خود را مرور کنید و الگوهایتان را در نمودارها ببینید. دفترهای خصوصی همه قدم‌های دیگر را پوشش می‌دهند، از پذیرفتن مشکل تا خدمت. اعضا می‌توانند از سرنیتی، راهنمای اختیاری هوش مصنوعی، برای تأمل کمک بگیرند.")}</p>
           <div className="ri-hero-actions">
             <a href={signupHref} className="button button-primary button-large">
               {signedIn
@@ -237,7 +240,7 @@ export function HomePage() {
 
       <section className="ri-section ri-practices" id="inventories">
         <div className="ri-section-heading">
-          <span>{t("Two practices, one private place", "دو تمرین، یک فضای خصوصی")}</span>
+          <span>{t("Every step, one private place", "همه قدم‌ها، یک فضای خصوصی")}</span>
           <h2>{t("Start where you are.", "از همین‌جایی که هستید شروع کنید.")}</h2>
           <p>{t("Guided prompts give your reflection structure without telling you what to feel or what to write.", "پرسش‌های هدایت‌شده به تأمل شما ساختار می‌دهند، بدون اینکه بگویند چه احساسی داشته باشید یا چه بنویسید.")}</p>
         </div>
@@ -272,12 +275,24 @@ export function HomePage() {
             <h3>{t("Our workbook for Step 4 reflection", "دفتر ما برای تأمل در قدم چهارم")}</h3>
             <p>{t("Build a detailed workbook over time. Return to edit it, mark the writing complete, or begin a separate workbook when useful. Review the work with your sponsor.", "دفتر کار را به‌مرور بنویسید. برای ویرایش بازگردید، نوشتن را تکمیل‌شده علامت بزنید یا در صورت نیاز دفتر جداگانه‌ای آغاز کنید. نوشته‌ها را با راهنمای خود مرور کنید.")}</p>
             <ul>
-              <li><Check size={16} />{t("Six detailed, editable sections—not a daily entry", "شش بخش کامل و قابل ویرایش؛ نه یک نوشته روزانه")}</li>
+              <li><Check size={16} />{t("Seven detailed, editable sections—not a daily entry", "هفت بخش کامل و قابل ویرایش؛ نه یک نوشته روزانه")}</li>
               <li><Check size={16} />{t("Multiple reusable Step 4 workbooks", "چندین دفتر قابل استفاده قدم چهارم")}</li>
               <li><Check size={16} />{t("A sponsor-ready private summary", "خلاصه خصوصی آماده برای راهنما")}</li>
             </ul>
             <p className="ri-step4-access">{reflectionText(language, "saveStep4")}</p>
             <a href={`/demo?step=4&lang=${language}`}>{reflectionText(language, "freeStep4")}<ArrowRight className={arrowClass} size={17} aria-hidden="true" /></a>
+          </article>
+
+          <article className="ri-practice-card ri-practice-journals">
+            <div className="ri-practice-topline"><span>{t("Step journals", "دفترهای قدم‌ها")}</span><b><bdi>{stepRange}</bdi></b></div>
+            <h3>{t("A journal for every other step", "دفتری برای هر یک از قدم‌های دیگر")}</h3>
+            <p>{t("From admitting the problem to a service log, each journal has its own questions, related principles, and a fictional example. Review what you write with your sponsor.", "از پذیرفتن مشکل تا دفتر خدمت، هر دفتر پرسش‌ها، اصول مرتبط و نمونه‌ای فرضی دارد. نوشته‌هایتان را با راهنمای خود مرور کنید.")}</p>
+            <ul className="ri-journal-links">
+              {reflectionKinds.map((kind) => (
+                <li key={kind}><a href={localizedPath(language, "/learn/" + reflectionSlugs[kind])}><small>{reflectionText(language, reflectionLabels[kind].label)}</small>{reflectionText(language, kind)}<ArrowRight className={arrowClass} size={15} aria-hidden="true" /></a></li>
+              ))}
+            </ul>
+            <p className="ri-step4-access">{reflectionText(language, "paidJournals")}</p>
           </article>
         </div>
       </section>

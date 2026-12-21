@@ -1,17 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { todayIso } from "@/lib/inventory";
+import { useId, useState } from "react";
+import { formatDisplayDate, todayIso } from "@/lib/inventory";
 import type { Language } from "@/lib/languages";
 import { reflectionChoiceText, reflectionText, type ReflectionMessage } from "@/lib/reflection-copy";
 import {
-  entryPattern, reflectionChoiceCounts, reflectionChoices, reflectionEntriesInPeriod, trackedPatterns,
-  type ReflectionChoiceField, type ReflectionEntry, type ReflectionPayload, type ReflectionPeriod,
+  amendsPeople, entryPattern, isMultiChoiceField, multiChoiceValues, reflectionChoiceCounts, reflectionChoiceFields, reflectionChoices,
+  reflectionEntriesInPeriod, reflectionMultiChoices, reflectionRelatedPrinciples, trackedPatterns,
+  type ReflectionChoiceField, type ReflectionEntry, type ReflectionKind, type ReflectionPayload, type ReflectionPeriod,
 } from "@/lib/reflection-journals";
 import { useLanguage } from "./language-provider";
 
 type ChoiceInputsProps = {
-  kind: "step67" | "step89";
+  kind: ReflectionKind;
   draft: ReflectionPayload;
   entries: readonly ReflectionEntry[];
   onChange: (fields: ReflectionPayload) => void;
@@ -19,8 +20,9 @@ type ChoiceInputsProps = {
 
 export function ReflectionChoiceInputs({ kind, draft, entries, onChange }: ChoiceInputsProps) {
   const { language } = useLanguage();
+  const groupId = useId();
   const text = (key: ReflectionMessage) => reflectionText(language, key);
-  const fields: Exclude<ReflectionChoiceField, "patternChoice">[] = kind === "step67" ? ["readiness", "support", "principle"] : ["focus"];
+  const fields = (reflectionChoiceFields[kind] as readonly ReflectionChoiceField[]).filter((field) => field !== "patternChoice");
   const pastPatterns = kind === "step67" ? trackedPatterns(entries).filter(({ preset }) => !preset) : [];
   const currentPattern = entryPattern(draft)?.key ?? "";
   const selectedPattern = draft.patternChoice || (pastPatterns.some(({ key }) => key === currentPattern) ? currentPattern : "");
@@ -45,16 +47,79 @@ export function ReflectionChoiceInputs({ kind, draft, entries, onChange }: Choic
           </select>
         </label>
       )}
-      {fields.map((field) => (
-        <label className="form-field" key={field}>
-          <span>{text(field)}</span>
-          <select className="form-input" value={draft[field] ?? ""} onChange={(event) => onChange({ [field]: event.target.value })}>
-            <option value="">—</option>
-            {reflectionChoices[field].map((id) => <option key={id} value={id}>{reflectionChoiceText(language, field, id)}</option>)}
-          </select>
-        </label>
-      ))}
+      {fields.map((field) => {
+        if (isMultiChoiceField(field)) {
+          const selected = multiChoiceValues(draft[field]);
+          const toggle = (id: string, checked: boolean) => {
+            const next = checked ? [...selected, id] : selected.filter((value) => value !== id);
+            onChange({ [field]: reflectionMultiChoices[field].filter((value) => next.includes(value)).join(",") });
+          };
+          return (
+            <fieldset className="form-field ri-reflection-checkboxes" key={field} aria-labelledby={groupId + field}>
+              <span id={groupId + field}>{text(field)}</span>
+              <div>
+                {reflectionMultiChoices[field].map((id) => (
+                  <label key={id} className="ri-reflection-checkbox">
+                    <input type="checkbox" checked={selected.includes(id)} onChange={(event) => toggle(id, event.target.checked)} />
+                    <span>{reflectionChoiceText(language, field, id)}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          );
+        }
+        return (
+          <label className="form-field" key={field}>
+            <span>{text(field)}</span>
+            <select className="form-input" value={draft[field] ?? ""} onChange={(event) => onChange({ [field]: event.target.value })}>
+              <option value="">—</option>
+              {field === "principle" ? <PrincipleOptions kind={kind} language={language} /> : reflectionChoices[field].map((id) => <option key={id} value={id}>{reflectionChoiceText(language, field, id)}</option>)}
+            </select>
+          </label>
+        );
+      })}
     </div>
+  );
+}
+
+/** Lists the step's related principles first, then every other principle. */
+function PrincipleOptions({ kind, language }: { kind: ReflectionKind; language: Language }) {
+  const related = reflectionRelatedPrinciples[kind] as readonly string[];
+  const others = reflectionChoices.principle.filter((id) => !related.includes(id));
+  return (
+    <>
+      <optgroup label={reflectionText(language, "relatedPrinciples")}>
+        {related.map((id) => <option key={id} value={id}>{reflectionChoiceText(language, "principle", id)}</option>)}
+      </optgroup>
+      <optgroup label={reflectionText(language, "otherPrinciples")}>
+        {others.map((id) => <option key={id} value={id}>{reflectionChoiceText(language, "principle", id)}</option>)}
+      </optgroup>
+    </>
+  );
+}
+
+/** Steps 8 and 9: one row per person, with the newest status and a way to open that entry. */
+export function AmendsPeopleList({ entries, onOpen }: { entries: readonly ReflectionEntry[]; onOpen: (date: string) => void }) {
+  const { language } = useLanguage();
+  const text = (key: ReflectionMessage) => reflectionText(language, key);
+  const people = amendsPeople(entries);
+  const number = new Intl.NumberFormat(language);
+  return (
+    <section className="ri-reflection-patterns ri-amends-people" aria-labelledby="amends-people-title">
+      <h4 id="amends-people-title">{text("peopleList")}</h4>
+      <p>{text(people.length ? "peopleListIntro" : "noPeople")}</p>
+      {people.length > 0 && (
+        <ul>
+          {people.map((person) => (
+            <li key={person.key}>
+              <button type="button" className="text-link" onClick={() => onOpen(person.latestDate)}><bdi>{person.initials}</bdi></button>
+              <span>{person.status ? reflectionChoiceText(language, "amendsStatus", person.status) : text("noStatus")}</span>
+              <small>{formatDisplayDate(person.latestDate, language)} · {text("entryCount").replace("{count}", number.format(person.count))}</small>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
