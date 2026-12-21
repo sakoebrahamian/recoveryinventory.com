@@ -43,11 +43,11 @@ export const website = {
       }
       if(name==='site-header.tsx'){
         // One header per screen: Back lives in the website's own header.
-        change('<div className="site-header-inner">\n        <BrandMark />','<div className="site-header-inner">\n        <MobileBack /><BrandMark /><MobileHome />')
-        // Home leads signed-in members to their workspace, so "My workspace" would repeat it.
+        change('<div className="site-header-inner">\n        <BrandMark />','<div className="site-header-inner">\n        <MobileBack /><BrandMark />')
+        // In the app, the website's Home leads signed-in members to their workspace, so "My workspace" would repeat it.
         change('<a href={loginHref} className="button button-small button-outline header-login">','{!signedIn && <a href={loginHref} className="button button-small button-outline header-login">')
         change('</a>\n        </div>\n      </div>\n    </header>','</a>}\n        </div>\n      </div>\n    </header>')
-        contents+="\nimport {MobileBack,MobileHome} from '@/mobile/src/adapters'\n"
+        contents+="\nimport {MobileBack} from '@/mobile/src/adapters'\n"
       }
       if(name==='home-page.tsx'){
         // The app opens on a short welcome screen. Returning members need Log in right there.

@@ -1,8 +1,8 @@
 import {UnreadCount,useUnreadReplies} from '@/components/recovery/unread-replies'
 import {useEffect,useRef,useState} from 'react'
-import {ChevronLeft, Bell, ScanFace, Fingerprint, LockKeyhole, BookOpenText, Inbox, House} from 'lucide-react'
+import {ChevronLeft, Bell, ScanFace, Fingerprint, LockKeyhole, BookOpenText, Inbox} from 'lucide-react'
 import {useLanguage} from '@/components/recovery/language-provider'
-import {back, home, navigate, notice, route, root, usePage} from './navigation'
+import {back, navigate, notice, route, root, usePage} from './navigation'
 import {packaged,native} from './session'
 
 export default function LocalLink({prefetch,...props}){ return <a {...props}/> }
@@ -49,13 +49,6 @@ export function MobileBack(){
   if(route.path===root())return null
   return <button type="button" className="button button-outline button-small device-back" onClick={back} data-back>
     <ChevronLeft size={17} aria-hidden="true"/><span>{word('back',language)}</span></button>
-}
-
-// Home on every public page too: the welcome screen, or Step 10 for signed-in members.
-export function MobileHome(){
-  const {t}=useLanguage()
-  return <button type="button" className="button button-outline button-small device-home" onClick={home} data-app-home>
-    <House size={17} aria-hidden="true"/><span>{t('Home','خانه')}</span></button>
 }
 
 // Menu entries for sections that are not in the tab bar.

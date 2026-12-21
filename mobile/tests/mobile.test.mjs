@@ -78,7 +78,7 @@ async function check(p,label){
     const backs=[...document.querySelectorAll('[data-back]')].filter(visible)
     const tabs=[...document.querySelectorAll('.member-workspace-tabs .workspace-tab')].filter(visible)
     // Every screen has exactly one Home button in its top bar.
-    const appHomes=[...document.querySelectorAll('.member-header .member-home,.site-header [data-app-home]')].filter(visible)
+    const appHomes=[...document.querySelectorAll('.member-header .member-home,.site-header .header-home,.site-header .nav-home')].filter(visible)
     const issue=[...backs,...tabs,...appHomes].filter(el=>{
       const r=el.getBoundingClientRect(), hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
       return !el.contains(hit)||r.left< -1||r.right>innerWidth+1||r.top< -1||r.bottom>innerHeight+1||r.height<40
