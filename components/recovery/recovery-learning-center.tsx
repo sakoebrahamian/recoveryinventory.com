@@ -7,7 +7,7 @@ import { languageLocale } from "@/lib/languages";
 
 import * as React from "react";
 import { ArrowRight, BookOpenText, Check, ChevronDown, Compass, Search, Sparkles } from "lucide-react";
-import { principleCategories, principles, principleQuestion, principleFollowUpQuestions } from "@/lib/inventory";
+import { allPrinciples, principleCategories, principleFollowUpQuestions, stepPrinciples } from "@/lib/inventory";
 import { characterDefects, localized, principleGuides } from "@/lib/recovery-learning";
 import { originalFrameworkGuidance } from "@/lib/recovery-guidance";
 import { useLanguage } from "./language-provider";
@@ -25,7 +25,7 @@ export function RecoveryLearningCenter({ demo = false, initialView = "defects" }
   const [query, setQuery] = React.useState("");
   const normalizedQuery = query.trim().toLocaleLowerCase(languageLocale(language));
 
-  const principleById = React.useMemo(() => new Map(principles.map((principle) => [principle.id, principle])), []);
+  const principleById = React.useMemo(() => new Map(allPrinciples.map((principle) => [principle.id, principle])), []);
   const guideById = React.useMemo(() => new Map(principleGuides.map((guide) => [guide.id, guide])), []);
 
   const visibleDefects = React.useMemo(() => characterDefects.filter((defect) => {
@@ -42,7 +42,7 @@ export function RecoveryLearningCenter({ demo = false, initialView = "defects" }
     return searchable.includes(normalizedQuery);
   }), [language, normalizedQuery, principleById]);
 
-  const visiblePrinciples = React.useMemo(() => principles.filter((principle) => {
+  const visiblePrinciples = React.useMemo(() => allPrinciples.filter((principle) => {
     if (!normalizedQuery) return true;
     const guide = guideById.get(principle.id);
     const searchable = [
@@ -150,12 +150,14 @@ export function RecoveryLearningCenter({ demo = false, initialView = "defects" }
                     const guide = guideById.get(principle.id);
                     if (!guide) return null;
                     const name = localizedText(principle, language);
-                    const prompt = principleQuestion(principle.id, language);
+                    const prompt = localizedText({ en: principle.promptEn, es: principle.promptEs, fa: principle.promptFa }, language);
+                    const journalOnly = stepPrinciples.includes(principle);
                     return (
                       <details className="learning-principle-card" key={principle.id} open={Boolean(normalizedQuery)}>
                         <summary><span><strong>{name}</strong><small>{prompt}</small></span><ChevronDown size={18} /></summary>
                         <div>
                           <p className="principle-definition">{localized(guide.definition, language)}</p>
+                          {journalOnly && <p className="principle-journal-note">{t("Practiced in the step journals, not in the daily Step 10 questions.", "در دفترهای قدم‌ها تمرین می‌شود، نه در پرسش‌های روزانه قدم ۱۰.")}</p>}
                           {principleFollowUpQuestions(principle.id, language).map((question) => <p key={question}>{question}</p>)}
                           <h4>{t("Ways to practice", "راه‌های تمرین")}</h4>
                           <ul>{guide.practices.map((practice) => <li key={localized(practice, language)}><Check size={15} />{localized(practice, language)}</li>)}</ul>

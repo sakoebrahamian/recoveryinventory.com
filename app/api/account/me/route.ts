@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers";
 import { accountCalendar, getAccount, hasActiveMembership, isAnalyticsOwner, jsonError } from "@/lib/auth";
 import { isIsoCalendarDate, FREE_STEP10_ENTRIES } from "@/lib/free-account";
 import { getAnnualRenewalNotice } from "@/lib/renewal-reminders";
+import { managesPrograms } from "@/lib/organizations";
 
 export async function GET(request: Request) {
   try {
@@ -26,6 +27,8 @@ export async function GET(request: Request) {
       currentPeriodEnd: account.currentPeriodEnd,
       renewalNotice,
       membershipActive: hasActiveMembership(account),
+      organizationName: account.organizationName ?? null,
+      organizationAccessEndsAt: account.organizationAccessEndsAt ?? null,
       step10CanSave: hasActiveMembership(account) || freeWeek.active,
       freeWeekActive: !hasActiveMembership(account) && freeWeek.active,
       freeWeekEndsAt: freeWeek.endsAt,
@@ -40,6 +43,7 @@ export async function GET(request: Request) {
       inventoryGuideAvailable: hasActiveMembership(account) && Boolean(env.OPENAI_API_KEY?.trim()),
       hasBillingProfile: Boolean(account.stripeCustomerId),
       analyticsOwner: isAnalyticsOwner(account),
+      managesPrograms: isAnalyticsOwner(account) || await managesPrograms(account.id),
     }, { headers: { "cache-control": "no-store" } });
   } catch (error) {
     return jsonError(error);

@@ -9,6 +9,7 @@ import { useLanguage } from "./language-provider";
 import { translatePasswordError } from "./password-error";
 import { isReflectionKind, type ReflectionKind } from "@/lib/reflection-journals";
 import { isContactReplyToken } from "@/lib/contact";
+import { adminInvitePath, normalizeAdminInvite, normalizeJoinCode, programJoinPath } from "@/lib/program-codes";
 
 type LoginMethod = "password" | "email" | "recovery";
 
@@ -26,10 +27,14 @@ export function RecoverForm() {
   const { message, success, clearMessage, showError, showSuccess } = useAccountFeedback();
   const [busy, setBusy] = React.useState(false);
   const [journal, setJournal] = React.useState<ReflectionKind | null>(null);
+  const [programCode, setProgramCode] = React.useState<string | null>(null);
+  const [adminInvite, setAdminInvite] = React.useState<string | null>(null);
   React.useEffect(() => {
     const timer = window.setTimeout(() => {
       const tool = new URLSearchParams(window.location.search).get("tool");
       if (isReflectionKind(tool)) setJournal(tool);
+      setProgramCode(normalizeJoinCode(new URLSearchParams(window.location.search).get("program")));
+      setAdminInvite(normalizeAdminInvite(new URLSearchParams(window.location.search).get("admin")));
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -42,7 +47,9 @@ export function RecoverForm() {
       : query.get("subscription") === "1" ? "/app/subscription" : null;
     const returningToReply = query.get("contactReply") === "1" && isContactReplyToken(hash.slice(1));
     const plan = query.get("plan");
-    const destination = privatePage ? `${privatePage}?lang=${language}` : returningToReply ? `/contact/reply${hash}` : query.get("inbox") === "1" ? "/app/inbox" : isBillingPlan(plan) ? "/app?plan="+plan : `/app${journalQuery}`;
+    const program = normalizeJoinCode(query.get("program"));
+    const admin = normalizeAdminInvite(query.get("admin"));
+    const destination = admin ? adminInvitePath(admin, language) : program ? programJoinPath(program, language) : privatePage ? `${privatePage}?lang=${language}` : returningToReply ? `/contact/reply${hash}` : query.get("inbox") === "1" ? "/app/inbox" : isBillingPlan(plan) ? "/app?plan="+plan : `/app${journalQuery}`;
     window.location.assign(destination);
   }
 
@@ -140,10 +147,12 @@ export function RecoverForm() {
         <h2>{t("Log in to your account", "ورود به حساب")}</h2>
         <p>{t("Use your username and password, an emailed code, or your private recovery code.", "از نام کاربری و رمز عبور، کد ایمیلی یا کد بازیابی خصوصی خود استفاده کنید.")}</p>
       </div>
+      <div className="method-picker-frame">
       <div className="account-method-picker login-method-picker" role="tablist" onKeyDown={navigateTabs} aria-label={t("Login method", "روش ورود")}>
         <button type="button" role="tab" aria-selected={method === "password"} tabIndex={method === "password" ? 0 : -1} className={method === "password" ? "is-active" : ""} onClick={() => chooseMethod("password")}><UserRound size={19} /><span><strong>{t("Username", "نام کاربری")}</strong><small>{t("Username and password", "نام کاربری و رمز عبور")}</small></span></button>
         <button type="button" role="tab" aria-selected={method === "email"} tabIndex={method === "email" ? 0 : -1} className={method === "email" ? "is-active" : ""} onClick={() => chooseMethod("email")}><Mail size={19} /><span><strong>{t("Email", "ایمیل")}</strong><small>{t("Receive a code", "دریافت کد")}</small></span></button>
         <button type="button" role="tab" aria-selected={method === "recovery"} tabIndex={method === "recovery" ? 0 : -1} className={method === "recovery" ? "is-active" : ""} onClick={() => chooseMethod("recovery")}><KeyRound size={19} /><span><strong>{t("Recovery code", "کد بازیابی")}</strong><small>{t("Anonymous accounts", "حساب‌های ناشناس")}</small></span></button>
+      </div>
       </div>
 
       {method === "password" && (
@@ -207,7 +216,7 @@ export function RecoverForm() {
         </>
       )}
 
-      <p className="auth-switch">{t("Need an account?", "به حساب نیاز دارید؟")} <a href={"/join" + journalQuery}>{t("See both signup options", "مشاهده هر دو روش عضویت")}</a></p>
+      <p className="auth-switch">{t("Need an account?", "به حساب نیاز دارید؟")} <a href={adminInvite ? "/join?admin=" + adminInvite + "&lang=" + language : programCode ? "/join?program=" + programCode + "&lang=" + language : "/join" + journalQuery}>{t("See both signup options", "مشاهده هر دو روش عضویت")}</a></p>
     </div>
   );
 }

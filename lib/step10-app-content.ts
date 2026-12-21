@@ -18,9 +18,9 @@ export const step10AppCopy = expandLocalizedRecord({
     "eveningTitle": "A short evening review",
     "evening": "For a brief evening review, choose Two-minute check-in. Write what went well, what needs attention, and one helpful action you can take tomorrow. Even when you’re tired, a few honest lines can capture what mattered while the day is still fresh.",
     "freeTitle": "Try a free month with no card",
-    "free": "A real free account lets you save up to 30 daily Step 10 entries during the first 30 days after signup. Your own analytics and exports are included. Afterward, keep reading and exporting your saved Step 10. An optional $4.99/month or $25/year subscription adds ongoing saving, Step 4 workbooks, and AI writing guidance. Upgrade the same account; your existing entries stay with you. No automatic charge or paid conversion. Prices are in USD.",
+    "free": "A real free account lets you save up to 30 daily Step 10 entries during the first 30 days after signup. Your own analytics and exports are included. Afterward, keep reading and exporting your saved Step 10. An optional $4.99/month or $25/year subscription adds ongoing saving, Step 4 workbooks, journals for every other step, and AI writing guidance. Upgrade the same account; your existing entries stay with you. No automatic charge or paid conversion. Prices are in USD.",
     "scopeTitle": "Use the journal alongside your recovery support",
-    "scope": "Built for members working Step 4 and Step 10 with a sponsor or someone experienced in recovery. If you are new to recovery, start with your home group and a sponsor first. The journal and optional AI do not replace sponsorship, meetings, fellowship literature, or professional care.",
+    "scope": "For members working the Steps with a sponsor or someone experienced in recovery. Newcomers can start with the Steps 1–3 journals. The journal and optional AI do not replace sponsorship, meetings, fellowship literature, or professional care.",
     "guide": "Read the daily inventory guide",
     "related": "Step 4 personal inventory guide"
   },
@@ -38,9 +38,9 @@ export const step10AppCopy = expandLocalizedRecord({
     "eveningTitle": "Una revisión breve al final del día",
     "evening": "Para una revisión breve al final del día, elige Revisión de dos minutos. Escribe qué salió bien, qué necesita atención y una acción útil que puedas tomar mañana. Incluso si al final del día te falta energía, unas pocas líneas sinceras bastan para anotar lo importante mientras lo tienes fresco.",
     "freeTitle": "Prueba un mes gratis sin tarjeta",
-    "free": "Una cuenta gratuita real permite guardar hasta 30 inventarios diarios del Paso 10 durante los primeros 30 días desde el registro. Incluye tus propios análisis y exportaciones. Después puedes seguir leyendo y exportando tus inventarios guardados del Paso 10. La suscripción opcional de $4.99 al mes o $25 al año permite seguir guardando y añade cuadernos del Paso 4 y orientación para escribir con IA. Suscríbete desde la misma cuenta; tus entradas existentes se conservan. Sin cobros ni conversión a un plan de pago automáticos. Precios en USD.",
+    "free": "Una cuenta gratuita real permite guardar hasta 30 inventarios diarios del Paso 10 durante los primeros 30 días desde el registro. Incluye tus propios análisis y exportaciones. Después puedes seguir leyendo y exportando tus inventarios guardados del Paso 10. La suscripción opcional de $4.99 al mes o $25 al año permite seguir guardando y añade cuadernos del Paso 4, diarios para cada uno de los demás Pasos y orientación para escribir con IA. Suscríbete desde la misma cuenta; tus entradas existentes se conservan. Sin cobros ni conversión a un plan de pago automáticos. Precios en USD.",
     "scopeTitle": "Usa el diario junto con tu apoyo en recuperación",
-    "scope": "Creado para miembros que trabajan los Pasos 4 y 10 con un padrino, una madrina o alguien con experiencia en recuperación. Si estás empezando, comienza con tu grupo base y un padrino o una madrina. El diario y la IA opcional no sustituyen el apadrinamiento, las reuniones, la literatura de tu comunidad ni la atención profesional.",
+    "scope": "Para miembros que trabajan los Pasos con un padrino, una madrina o alguien con experiencia en recuperación. Si estás empezando, puedes comenzar con los diarios de los Pasos 1 a 3. El diario y la IA opcional no sustituyen el apadrinamiento, las reuniones, la literatura de tu comunidad ni la atención profesional.",
     "guide": "Leer la guía de inventario diario",
     "related": "Guía de inventario personal del Paso 4"
   },
@@ -58,9 +58,9 @@ export const step10AppCopy = expandLocalizedRecord({
     "eveningTitle": "یک مرور کوتاه شبانه",
     "evening": "برای مرور کوتاه شبانه، «مرور دو دقیقه‌ای» را انتخاب کنید. بنویسید چه چیزی خوب پیش رفت، چه چیزی به توجه نیاز دارد و فردا چه کار مفیدی می‌توانید انجام دهید. حتی وقتی خسته‌اید، چند خط صادقانه کافی است تا نکات مهم روز را، وقتی هنوز در ذهنتان تازه‌اند، ثبت کنید.",
     "freeTitle": "یک ماه رایگان بدون کارت امتحان کنید",
-    "free": "حساب رایگان واقعی به شما اجازه می‌دهد در ۳۰ روز اول پس از ثبت‌نام تا ۳۰ ترازنامه روزانه قدم ۱۰ ذخیره کنید. تحلیل شخصی و خروجی گرفتن هم در دسترس است. پس از آن، خواندن و خروجی گرفتن از قدم ۱۰ ذخیره‌شده ادامه دارد. اشتراک اختیاری ماهانه ۴٫۹۹ دلار یا سالانه ۲۵ دلار، ذخیره مداوم، دفترهای قدم ۴ و راهنمای نوشتن با هوش مصنوعی را اضافه می‌کند. همان حساب را ارتقا دهید؛ نوشته‌های موجود حفظ می‌شوند. برداشت خودکار یا تبدیل خودکار به اشتراک پولی وجود ندارد. قیمت‌ها به دلار آمریکا هستند.",
+    "free": "حساب رایگان واقعی به شما اجازه می‌دهد در ۳۰ روز اول پس از ثبت‌نام تا ۳۰ ترازنامه روزانه قدم ۱۰ ذخیره کنید. تحلیل شخصی و خروجی گرفتن هم در دسترس است. پس از آن، خواندن و خروجی گرفتن از قدم ۱۰ ذخیره‌شده ادامه دارد. اشتراک اختیاری ماهانه ۴٫۹۹ دلار یا سالانه ۲۵ دلار، ذخیره مداوم، دفترهای قدم ۴، دفتر برای هر یک از قدم‌های دیگر و راهنمای نوشتن با هوش مصنوعی را اضافه می‌کند. همان حساب را ارتقا دهید؛ نوشته‌های موجود حفظ می‌شوند. برداشت خودکار یا تبدیل خودکار به اشتراک پولی وجود ندارد. قیمت‌ها به دلار آمریکا هستند.",
     "scopeTitle": "دفتر را در کنار حمایت بهبودی خود استفاده کنید",
-    "scope": "برای اعضایی ساخته شده که قدم‌های ۴ و ۱۰ را با راهنما یا فردی باتجربه در بهبودی کار می‌کنند. اگر تازه وارد بهبودی شده‌اید، ابتدا از گروه خانگی و یک راهنما شروع کنید. دفتر و هوش مصنوعی اختیاری جای راهنما، جلسات، نشریات انجمن یا مراقبت حرفه‌ای را نمی‌گیرند.",
+    "scope": "برای اعضایی که قدم‌ها را با راهنما یا فردی باتجربه در بهبودی کار می‌کنند. تازه‌واردها می‌توانند با دفترهای قدم‌های ۱ تا ۳ شروع کنند. دفتر و هوش مصنوعی اختیاری جای راهنما، جلسات، نشریات انجمن یا مراقبت حرفه‌ای را نمی‌گیرند.",
     "guide": "خواندن راهنمای ترازنامه روزانه",
     "related": "راهنمای ترازنامه شخصی قدم ۴"
   }

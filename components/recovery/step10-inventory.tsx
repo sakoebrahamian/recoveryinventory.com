@@ -465,7 +465,7 @@ export function Step10Inventory({ demo = false, startQuick, draftScope, drafts, 
                 <small>{t("Optional. If another person's behavior felt unpredictable, focus on your choices and what was outside your control.", "اختیاری است. اگر رفتار فرد دیگری پیش‌بینی‌ناپذیر بود، به انتخاب‌های خود و آنچه خارج از اختیار شما بود توجه کنید.")}</small>
               </div>
               <div className="form-field">
-                <label htmlFor="step10-amends">{t("Do I owe an apology or amends?", "آیا به کسی عذرخواهی یا جبران بدهکارم؟")}</label>
+                <label htmlFor="step10-amends">{t("Do I owe an apology or amends, or is there something I need to talk over with my sponsor?", "آیا به کسی عذرخواهی یا جبران بدهکارم، یا چیزی هست که باید با راهنمایم در میان بگذارم؟")}</label>
                 <small className="question-principle">{t("Related principles", "اصول مرتبط")}: {reflectionPrincipleNames("amends", language)}</small>
                 <textarea id="step10-amends" className="form-textarea" value={data.amends} onChange={(event) => updateField("amends", event.target.value)} />
               </div>

@@ -35,7 +35,9 @@ import { Step10InventoryTemplate } from "./step10-inventory-template";
 import { ComparisonLinks } from "./product-comparison-pages";
 import { comparisonUi } from "@/lib/product-comparisons";
 import { step10AppCopy, step10AppRoutes } from "@/lib/step10-app-content";
-import { reflectionLabels, reflectionText } from "@/lib/reflection-copy";
+import { reflectionLabels, reflectionText, type ReflectionMessage } from "@/lib/reflection-copy";
+import { reflectionFields, reflectionRelatedPrinciples } from "@/lib/reflection-journals";
+import { principleName } from "@/lib/inventory";
 import { learningPracticeCopy, weeklyReviewArticleHref } from "@/lib/learning-practice";
 import { LearningPracticeSection } from "./learning-practice-section";
 
@@ -300,7 +302,8 @@ const fellowshipLinks = [
 
 function ReflectionLearningPage({ language, topic }: { language: Language; topic: Extract<PublicLearningTopic, { compact: true }> }) {
   const copy = topic.copy[language];
-  const labels = topic.id === "resources" ? null : reflectionLabels[topic.id];
+  const kind = topic.id === "resources" ? null : topic.id;
+  const labels = kind ? reflectionLabels[kind] : null;
   const routes = learningLanguageRoutes(topic.slug);
   const t = (english: string, farsi: string) => translateForLanguage(language, english, farsi);
   return (
@@ -316,8 +319,19 @@ function ReflectionLearningPage({ language, topic }: { language: Language; topic
           <LanguageLinks language={language} slug={topic.slug} />
           <p className="public-learning-sidebar-safety"><ShieldCheck size={15} aria-hidden="true" />{articleUi[language].safety}</p>
         </header>
-        {labels ? (
+        {labels && kind ? (
           <div className="ri-learning-journal-body">
+            <section className="public-learning-context">
+              <h2>{reflectionText(language, "relatedPrinciples")}</h2>
+              <p>{(reflectionRelatedPrinciples[kind] as readonly string[]).map((id) => principleName(id, language)).join(" · ")}</p>
+            </section>
+            <LearningPracticeSection id="journal-questions" language={language} copy={{
+              title: reflectionText(language, "questionsTitle"),
+              intro: [reflectionText(language, "sponsorFormat")],
+              prompts: (reflectionFields[kind] as readonly string[])
+                .filter((field) => field !== "initials" && field !== "practice")
+                .map((field) => reflectionText(language, field as ReflectionMessage)),
+            }} />
             {topic.id === "step89" && (
               <LearningPracticeSection id="amends-list" copy={learningPracticeCopy[language].amends} language={language} />
             )}

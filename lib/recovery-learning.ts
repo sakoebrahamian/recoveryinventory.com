@@ -182,6 +182,30 @@ export const principleGuides: PrincipleGuide[] = [
     practices: [text("Pause for three slow breaths before responding.", "پیش از پاسخ سه نفس آرام بکشید.", "Haz una pausa de tres respiraciones lentas antes de responder."), text("Name what you notice as a thought, feeling, or sensation.", "آنچه می‌بینید را به‌عنوان فکر، احساس یا حس بدنی نام ببرید.", "Nombra lo que observas como pensamiento, emoción o sensación." )],
     reflection: text("What is happening inside me before I choose my next action?", "پیش از انتخاب اقدام بعدی چه چیزی درون من می‌گذرد؟", "¿Qué está ocurriendo dentro de mí antes de elegir mi siguiente acción?"),
   },
+  {
+    id: "love",
+    definition: text("Acting for another person’s good with care and respect, without expecting something in return.", "عمل کردن برای خیر دیگری با دلسوزی و احترام، بدون انتظار دریافت چیزی در عوض.", "Actuar por el bien de otra persona con cuidado y respeto, sin esperar nada a cambio."),
+    practices: [text("Do one kind thing today that no one will thank you for.", "امروز یک کار مهربانانه انجام دهید که کسی بابتش از شما تشکر نمی‌کند.", "Haz hoy algo amable por lo que nadie te dará las gracias."), text("Listen fully before you answer, especially with family.", "پیش از پاسخ دادن، به‌خصوص با خانواده، کامل گوش دهید.", "Escucha por completo antes de responder, sobre todo con tu familia.")],
+    reflection: text("Where can I show love through action today?", "امروز کجا می‌توانم محبت را با عمل نشان دهم؟", "¿Dónde puedo mostrar amor con hechos hoy?"),
+  },
+  {
+    id: "surrender",
+    definition: text("Stopping the fight against what we cannot control and becoming willing to accept help.", "دست کشیدن از جنگیدن با آنچه در اختیار ما نیست و آماده شدن برای پذیرفتن کمک.", "Dejar de luchar contra lo que no podemos controlar y estar dispuestos a aceptar ayuda."),
+    practices: [text("Name one thing you keep trying to control and say it out loud to someone you trust.", "یک چیز را که مدام می‌خواهید کنترلش کنید نام ببرید و آن را با فردی مورد اعتماد در میان بگذارید.", "Nombra algo que sigues intentando controlar y díselo en voz alta a alguien de confianza."), text("Ask for help before you have tried everything on your own.", "پیش از اینکه همه راه‌ها را به‌تنهایی امتحان کنید، کمک بخواهید.", "Pide ayuda antes de haberlo intentado todo por tu cuenta.")],
+    reflection: text("What would change if I stopped fighting this today?", "اگر امروز دست از جنگیدن با این بردارم، چه چیزی تغییر می‌کند؟", "¿Qué cambiaría si hoy dejara de luchar contra esto?"),
+  },
+  {
+    id: "spiritual-awareness",
+    definition: text("Making regular time for prayer, meditation, or quiet reflection, and noticing the guidance and connection it brings.", "اختصاص وقت منظم برای دعا، مراقبه یا تأمل در سکوت و توجه به راهنمایی و پیوندی که به همراه دارد.", "Dedicar tiempo con regularidad a la oración, la meditación o la reflexión en silencio, y notar la guía y la conexión que aportan."),
+    practices: [text("Set aside a few quiet minutes at the same time each day.", "هر روز در زمانی ثابت چند دقیقه سکوت برای خود کنار بگذارید.", "Reserva unos minutos de silencio a la misma hora cada día."), text("When you feel agitated or unsure, pause before you act.", "وقتی آشفته یا مردد هستید، پیش از اقدام مکث کنید.", "Cuando te sientas alterado o inseguro, haz una pausa antes de actuar.")],
+    reflection: text("Where did I notice guidance or peace today?", "امروز کجا راهنمایی یا آرامش را حس کردم؟", "¿Dónde noté guía o paz hoy?"),
+  },
+  {
+    id: "anonymity",
+    definition: text("Keeping what others share private and treating everyone as equals, whatever their status or reputation.", "خصوصی نگه داشتن آنچه دیگران در میان می‌گذارند و برابر دانستن همه، فارغ از جایگاه یا شهرتشان.", "Mantener en privado lo que otros comparten y tratar a todos como iguales, sin importar su posición o reputación."),
+    practices: [text("Leave names and stories you heard at meetings out of your conversations.", "نام‌ها و داستان‌هایی را که در جلسات شنیده‌اید وارد گفت‌وگوهایتان نکنید.", "No menciones en tus conversaciones los nombres ni las historias que escuchaste en las reuniones."), text("Notice when you judge someone by their status, and focus on what they say.", "ببینید چه زمانی کسی را بر اساس جایگاهش قضاوت می‌کنید و به حرفش توجه کنید.", "Fíjate cuándo juzgas a alguien por su posición y céntrate en lo que dice.")],
+    reflection: text("Whose privacy can I protect today?", "امروز از حریم خصوصی چه کسی می‌توانم محافظت کنم؟", "¿De quién puedo proteger la privacidad hoy?"),
+  },
 ];
 
 export const characterDefects: CharacterDefectGuide[] = [
@@ -367,5 +391,65 @@ export const characterDefects: CharacterDefectGuide[] = [
     ],
     principleIds: ["honesty", "boundaries", "courage", "respect"],
     recoveryPath: [text("Pause before agreeing and check your honest capacity.", "پیش از موافقت مکث کنید و توان واقعی خود را بسنجید.", "Haz una pausa antes de aceptar y revisa tu capacidad real."), text("Use a clear, respectful yes or no without excessive explanation.", "یک بله یا نه روشن و محترمانه بدون توضیح بیش از حد به کار ببرید.", "Usa un sí o no claro y respetuoso sin explicaciones excesivas."), text("Allow others to have feelings without making those feelings your responsibility.", "اجازه دهید دیگران احساسات خود را داشته باشند بدون اینکه آن را مسئولیت خود بدانید.", "Permite que otros tengan sentimientos sin convertirlos en tu responsabilidad.")],
+  },
+  {
+    id: "self-pity",
+    name: text("Self-pity", "ترحم به خود", "Autocompasión"),
+    definition: text("Dwelling on how hard things are for me until it blocks gratitude, action, and connection with others.", "غرق شدن در اینکه همه‌چیز برایم چقدر سخت است، تا جایی که جلوی قدردانی، اقدام و ارتباط با دیگران را می‌گیرد.", "Quedarme pensando en lo difícil que es todo para mí hasta que eso bloquea la gratitud, la acción y la conexión con los demás."),
+    shortcomings: [
+      shortcoming(text("Replaying hardships", "مرور مداوم سختی‌ها", "Repasar las dificultades"), text("Going over the same disappointments again instead of looking for a next step.", "مرور دوباره همان ناامیدی‌ها به جای جست‌وجوی قدم بعدی.", "Volver una y otra vez a las mismas decepciones en lugar de buscar el siguiente paso.")),
+      shortcoming(text("Comparing", "مقایسه کردن", "Compararme"), text("Measuring my life against other people’s and concluding I got the worst of it.", "سنجیدن زندگی‌ام با زندگی دیگران و نتیجه گرفتن اینکه سهم من بدترین بوده است.", "Medir mi vida con la de los demás y concluir que me tocó lo peor.")),
+      shortcoming(text("Withdrawing for sympathy", "کناره‌گیری برای جلب دلسوزی", "Retirarme para buscar compasión"), text("Pulling away or sulking so others will notice how I feel.", "کناره گرفتن یا قهر کردن تا دیگران متوجه حالم شوند.", "Alejarme o enfurruñarme para que los demás noten cómo me siento.")),
+    ],
+    principleIds: ["gratitude", "acceptance", "service", "hope"],
+    recoveryPath: [text("Name the self-pity when it starts, without judging yourself.", "ترحم به خود را همان لحظه که شروع می‌شود نام ببرید، بدون سرزنش خود.", "Nombra la autocompasión cuando empiece, sin juzgarte."), text("Write down three specific things you are grateful for.", "سه چیز مشخص را که برایشان سپاسگزارید بنویسید.", "Escribe tres cosas concretas por las que estás agradecido."), text("Do one useful thing for someone else today.", "امروز یک کار مفید برای دیگری انجام دهید.", "Haz hoy algo útil por otra persona.")],
+  },
+  {
+    id: "greed",
+    name: text("Greed", "طمع", "Codicia"),
+    definition: text("Wanting more money, possessions, or attention than I need, often at someone else’s expense.", "خواستن پول، دارایی یا توجه بیش از نیاز، اغلب به ضرر دیگران.", "Querer más dinero, bienes o atención de los que necesito, a menudo a costa de otros."),
+    shortcomings: [
+      shortcoming(text("Hoarding", "انباشتن", "Acaparar"), text("Holding on to money, time, or things out of fear there won’t be enough.", "نگه داشتن پول، وقت یا وسایل از ترس اینکه کافی نباشد.", "Aferrarme al dinero, al tiempo o a las cosas por miedo a que no alcance.")),
+      shortcoming(text("Taking more than my share", "برداشتن بیش از سهم خود", "Tomar más de lo que me corresponde"), text("Using shared resources or other people’s generosity without giving back.", "استفاده از منابع مشترک یا سخاوت دیگران بدون جبران.", "Usar recursos compartidos o la generosidad ajena sin corresponder.")),
+      shortcoming(text("Cutting corners", "میان‌بُر زدن", "Saltarme las reglas"), text("Bending rules or shading the truth to get ahead.", "دور زدن قوانین یا تحریف حقیقت برای جلو افتادن.", "Saltarme reglas o maquillar la verdad para salir ganando.")),
+    ],
+    principleIds: ["service", "gratitude", "integrity", "love"],
+    recoveryPath: [text("List what you already have that is enough.", "آنچه را دارید و کافی است فهرست کنید.", "Haz una lista de lo que ya tienes y es suficiente."), text("Give something away, such as time, attention, or a possession.", "چیزی ببخشید؛ مثل وقت، توجه یا یک وسیله.", "Regala algo, como tiempo, atención o un objeto."), text("Check money decisions with someone you trust.", "تصمیم‌های مالی را با فردی مورد اعتماد بررسی کنید.", "Revisa tus decisiones de dinero con alguien de confianza.")],
+  },
+  {
+    id: "lust",
+    name: text("Lust", "شهوت‌رانی", "Lujuria"),
+    definition: text("Letting sexual desire override honesty, consent, commitments, or another person’s dignity.", "اجازه دادن به میل جنسی که بر صداقت، رضایت، تعهدها یا کرامت دیگری غلبه کند.", "Dejar que el deseo sexual pase por encima de la honestidad, el consentimiento, los compromisos o la dignidad de otra persona."),
+    shortcomings: [
+      shortcoming(text("Using people", "استفاده ابزاری از دیگران", "Usar a las personas"), text("Treating someone as a means to an end rather than as a whole person.", "رفتار با دیگری به‌عنوان وسیله‌ای برای رسیدن به هدف، نه یک انسان کامل.", "Tratar a alguien como un medio para un fin y no como una persona completa.")),
+      shortcoming(text("Secrecy", "پنهان‌کاری", "Secretismo"), text("Hiding sexual behavior that breaks commitments or would hurt others.", "پنهان کردن رفتار جنسی‌ای که تعهدها را می‌شکند یا به دیگران آسیب می‌زند.", "Ocultar conductas sexuales que rompen compromisos o harían daño a otros.")),
+      shortcoming(text("Ignoring boundaries", "نادیده گرفتن مرزها", "Ignorar los límites"), text("Pressuring, pursuing, or not taking no for an answer.", "فشار آوردن، دنبال کردن یا نپذیرفتن پاسخ منفی.", "Presionar, insistir o no aceptar un no por respuesta.")),
+    ],
+    principleIds: ["honesty", "respect", "boundaries", "love"],
+    recoveryPath: [text("Write honestly about your sexual conduct in the Relationships & conduct section of Step 4.", "درباره رفتار جنسی خود در بخش «روابط و رفتار» قدم ۴ صادقانه بنویسید.", "Escribe con honestidad sobre tu conducta sexual en la sección Relaciones y conducta del Paso 4."), text("Ask yourself whether it is honest, consensual, and respectful to everyone involved.", "از خود بپرسید آیا این کار برای همه افراد درگیر صادقانه، با رضایت و محترمانه است.", "Pregúntate si es honesto, consentido y respetuoso para todas las personas involucradas."), text("Talk through a healthier sexual ideal with your sponsor or a qualified professional.", "درباره الگوی سالم‌تر رابطه جنسی با راهنما یا یک متخصص واجد صلاحیت گفت‌وگو کنید.", "Habla de un ideal sexual más sano con tu padrino o madrina o con un profesional cualificado.")],
+  },
+  {
+    id: "gluttony",
+    name: text("Gluttony and excess", "زیاده‌روی", "Gula y exceso"),
+    definition: text("Using food, spending, screens, or other comforts past the point of need to escape feelings.", "استفاده از غذا، خرید، صفحه‌نمایش یا دیگر سرگرمی‌ها فراتر از نیاز، برای فرار از احساسات.", "Usar la comida, las compras, las pantallas u otras comodidades más allá de lo necesario para escapar de lo que siento."),
+    shortcomings: [
+      shortcoming(text("Numbing out", "بی‌حس کردن خود", "Anestesiarme"), text("Reaching for more of something to avoid a hard feeling.", "رو آوردن به مقدار بیشتری از چیزی برای دوری از یک احساس سخت.", "Buscar más de algo para evitar un sentimiento difícil.")),
+      shortcoming(text("Switching", "جایگزین کردن", "Cambiar una cosa por otra"), text("Replacing one compulsion with another and calling it progress.", "جایگزین کردن یک رفتار وسواسی با رفتاری دیگر و پیشرفت نامیدن آن.", "Reemplazar una compulsión por otra y llamarlo progreso.")),
+      shortcoming(text("Ignoring limits", "نادیده گرفتن حد و مرز", "Pasar por alto los límites"), text("Overriding the signals from my body or budget that enough is enough.", "نادیده گرفتن نشانه‌های بدن یا بودجه که می‌گویند کافی است.", "Pasar por alto las señales de mi cuerpo o de mi presupuesto de que ya es suficiente.")),
+    ],
+    principleIds: ["self-discipline", "mindfulness", "honesty", "acceptance"],
+    recoveryPath: [text("Pause and name the feeling before reaching for more.", "پیش از رو آوردن به بیشتر، مکث کنید و احساس را نام ببرید.", "Haz una pausa y nombra lo que sientes antes de buscar más."), text("Set one simple, realistic limit and tell someone about it.", "یک حد ساده و واقع‌بینانه تعیین کنید و آن را با کسی در میان بگذارید.", "Pon un límite sencillo y realista y cuéntaselo a alguien."), text("If food, money, or another behavior feels out of control, talk with a qualified professional.", "اگر غذا، پول یا رفتاری دیگر از کنترل خارج شده است، با یک متخصص واجد صلاحیت صحبت کنید.", "Si la comida, el dinero u otra conducta parecen fuera de control, habla con un profesional cualificado.")],
+  },
+  {
+    id: "sloth",
+    name: text("Sloth and procrastination", "تنبلی و اهمال‌کاری", "Pereza y postergación"),
+    definition: text("Putting off what matters, especially recovery work and responsibilities, until it causes harm.", "به تعویق انداختن کارهای مهم، به‌ویژه کار بهبودی و مسئولیت‌ها، تا جایی که آسیب بزند.", "Postergar lo importante, sobre todo el trabajo de recuperación y las responsabilidades, hasta que causa daño."),
+    shortcomings: [
+      shortcoming(text("Waiting to feel ready", "منتظر ماندن برای احساس آمادگی", "Esperar a sentirme listo"), text("Delaying a task until motivation shows up on its own.", "به تعویق انداختن کار تا وقتی انگیزه خودش پیدا شود.", "Aplazar una tarea hasta que la motivación aparezca sola.")),
+      shortcoming(text("Half-finishing", "نیمه‌کاره گذاشتن", "Dejar las cosas a medias"), text("Starting commitments and quietly dropping them.", "شروع کردن تعهدها و بی‌صدا رها کردنشان.", "Empezar compromisos y abandonarlos en silencio.")),
+      shortcoming(text("Avoiding step work", "دوری از کار روی قدم‌ها", "Evitar el trabajo de los Pasos"), text("Finding reasons not to write, call, or meet with a sponsor.", "بهانه آوردن برای ننوشتن، تماس نگرفتن یا ندیدن راهنما.", "Buscar razones para no escribir, no llamar o no reunirme con mi padrino o madrina.")),
+    ],
+    principleIds: ["willingness", "self-discipline", "perseverance", "responsibility"],
+    recoveryPath: [text("Choose the smallest next step and do it now.", "کوچک‌ترین قدم بعدی را انتخاب کنید و همین حالا انجامش دهید.", "Elige el paso más pequeño y hazlo ahora."), text("Tell someone what you will finish and by when.", "به کسی بگویید چه کاری را تا چه زمانی تمام می‌کنید.", "Dile a alguien qué vas a terminar y para cuándo."), text("Notice how finishing feels, and write it down.", "ببینید تمام کردن کار چه حسی دارد و آن را بنویسید.", "Fíjate en cómo te sientes al terminar y anótalo.")],
   },
 ];

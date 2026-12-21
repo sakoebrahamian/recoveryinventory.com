@@ -88,7 +88,7 @@ export const learningHubCopy: Record<Language, {
   en: {
     eyebrow: "Public learning center",
     title: "Understand the pattern. Practice the principle.",
-    description: "Original guides to daily reflection, our Step 4 workbook, and patterns, behaviors, and principles to practice.",
+    description: "Original guides for every step, from admitting the problem to service, plus patterns, behaviors, and principles to practice.",
     libraryLabel: "Reflection guides",
     sectionTitle: "Start with one guide",
     sectionIntro: "Read at your own pace. These guides explain the ideas; the private member tools help you put them into practice.",
@@ -103,7 +103,7 @@ export const learningHubCopy: Record<Language, {
   es: {
     eyebrow: "Centro público de aprendizaje",
     title: "Comprende el patrón. Practica el principio.",
-    description: "Guías originales sobre reflexión diaria, nuestro cuaderno del Paso 4, patrones, conductas y principios para practicar.",
+    description: "Guías originales para cada Paso, desde admitir el problema hasta el servicio, además de patrones, conductas y principios para practicar.",
     libraryLabel: "Guías de reflexión",
     sectionTitle: "Comienza con una guía",
     sectionIntro: "Lee a tu propio ritmo. Estas guías explican las ideas; las herramientas privadas para miembros te ayudan a ponerlas en práctica.",
@@ -118,7 +118,7 @@ export const learningHubCopy: Record<Language, {
   fa: {
     eyebrow: "مرکز آموزش عمومی",
     title: "الگو را بشناسید. اصل را تمرین کنید.",
-    description: "راهنماهای اصلی درباره تأمل روزانه، دفتر قدم چهارم ما، الگوها، رفتارها و اصول قابل تمرین.",
+    description: "راهنماهای اصلی برای هر قدم، از پذیرفتن مشکل تا خدمت، همراه با الگوها، رفتارها و اصول قابل تمرین.",
     libraryLabel: "راهنماهای تأمل",
     sectionTitle: "با یک راهنما آغاز کنید",
     sectionIntro: "با سرعت مناسب خود مطالعه کنید. این راهنماها مفاهیم را توضیح می‌دهند و ابزارهای خصوصی اعضا به شما کمک می‌کنند آنها را تمرین کنید.",

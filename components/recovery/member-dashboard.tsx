@@ -8,7 +8,7 @@ import { JournalToday } from "./journal-today";
 import { languageLocale, localizedPath } from "@/lib/languages";
 
 import * as React from "react";
-import { BarChart3, BookOpenText, CircleDollarSign, LockKeyhole, RefreshCw, ShieldCheck, UserRound, X } from "lucide-react";
+import { BarChart3, BookOpenText, Building2, CircleDollarSign, LockKeyhole, RefreshCw, ShieldCheck, UserRound, X } from "lucide-react";
 import { AddEmailAccess } from "./add-email-access";
 import { AnnualRenewalNoticeCard } from "./annual-renewal-notice";
 import { PasswordAccess } from "./password-access";
@@ -66,6 +66,8 @@ type AccountView = {
   freeEntriesLimit: number;
   hasBillingProfile: boolean;
   analyticsOwner: boolean;
+  managesPrograms?: boolean;
+  organizationName?: string | null;
 };
 
 type MemberTool = "step10" | "step4" | "analytics" | "learning" | "account" | ReflectionKind;
@@ -435,9 +437,13 @@ export function MemberDashboard() {
           <div className="dashboard-heading-actions">
             <FullPageLink className="button button-small button-outline" href="/app/inbox">{t("Member inbox", "صندوق پیام اعضا")}<UnreadCount count={unreadReplies} /></FullPageLink>
             {account.analyticsOwner && <FullPageLink className="button button-small button-outline" href="/app/site-analytics"><BarChart3 size={15} />{t("Website audience report", "گزارش مخاطبان وب‌سایت")}</FullPageLink>}
+            {(account.analyticsOwner || account.managesPrograms) && <FullPageLink className="button button-small button-outline" href="/app/organization"><Building2 size={15} />{t("Program seats", "جایگاه‌های برنامه")}</FullPageLink>}
             <div className={`membership-status${account.membershipActive ? "" : " inactive"}`}>
               {account.membershipActive ? <ShieldCheck size={16} /> : <CircleDollarSign size={16} />}
-              {account.membershipActive ? t("Website subscription active", "اشتراک وب‌سایت فعال") : t("Free account", "حساب رایگان")}
+              {!account.membershipActive ? t("Free account", "حساب رایگان")
+                : account.organizationName && account.subscriptionStatus !== "active" && account.subscriptionStatus !== "trialing"
+                  ? t("Membership through {program}", "اشتراک از طریق {program}").replace("{program}", account.organizationName)
+                  : t("Website subscription active", "اشتراک وب‌سایت فعال")}
             </div>
           </div>
         </div>
@@ -451,7 +457,7 @@ export function MemberDashboard() {
               <div className="workspace-tabs member-workspace-tabs" role="tablist" onKeyDown={navigateTabs} aria-label={t("Choose a member tool", "انتخاب ابزار اعضا")}>
                 <button className={`workspace-tab${activeType === "step10" ? " is-active" : ""}`} type="button" onClick={() => switchTool("step10")} role="tab" aria-selected={activeType === "step10"} tabIndex={activeType === "step10" ? 0 : -1}><span>{t("Step 10 Daily Inventory", "ترازنامه روزانه قدم دهم")}</span></button>
                 <button className={`workspace-tab${activeType === "step4" ? " is-active" : ""}`} type="button" onClick={() => switchTool("step4")} role="tab" aria-selected={activeType === "step4"} tabIndex={activeType === "step4" ? 0 : -1}><span>{t("Step 4 Personal Inventory", "ترازنامه شخصی قدم چهارم")}</span></button>
-                <button className={`workspace-tab${isReflectionKind(activeType) ? " is-active" : ""}`} type="button" onClick={() => { if (!isReflectionKind(activeType)) switchTool("step67"); }} role="tab" aria-selected={isReflectionKind(activeType)} tabIndex={isReflectionKind(activeType) ? 0 : -1}><span>{reflectionText(language, "moreJournals")}</span></button>
+                <button className={`workspace-tab${isReflectionKind(activeType) ? " is-active" : ""}`} type="button" onClick={() => { if (!isReflectionKind(activeType)) switchTool(reflectionKinds[0]); }} role="tab" aria-selected={isReflectionKind(activeType)} tabIndex={isReflectionKind(activeType) ? 0 : -1}><span>{reflectionText(language, "moreJournals")}</span></button>
                 <button className={`workspace-tab${activeType === "analytics" ? " is-active" : ""}`} type="button" onClick={() => switchTool("analytics")} role="tab" aria-selected={activeType === "analytics"} tabIndex={activeType === "analytics" ? 0 : -1}><BarChart3 size={16} /><span>{t("Analytics", "تحلیل")}</span></button>
                 <button className={`workspace-tab${activeType === "learning" ? " is-active" : ""}`} type="button" onClick={() => switchTool("learning")} role="tab" aria-selected={activeType === "learning"} tabIndex={activeType === "learning" ? 0 : -1}><BookOpenText size={16} /><span>{t("Learn", "یادگیری")}</span></button>
                 <button className={`workspace-tab${activeType === "account" ? " is-active" : ""}`} type="button" onClick={() => switchTool("account")} role="tab" aria-selected={activeType === "account"} tabIndex={activeType === "account" ? 0 : -1}><UserRound size={16} /><span>{t("Account", "حساب")}</span></button>
@@ -525,7 +531,7 @@ export function MemberDashboard() {
           ) : isReflectionKind(activeType) ? (
             <>
               <nav className="ri-inventory-mode ri-reflection-navigation" aria-label={reflectionText(language, "moreJournals")}>
-                {reflectionKinds.map((kind) => <button type="button" className="button button-outline" key={kind} aria-pressed={activeType === kind} onClick={() => switchTool(kind, reflectionDate)}>{reflectionText(language, kind)}</button>)}
+                {reflectionKinds.map((kind) => <button type="button" className="button button-outline ri-journal-step-button" key={kind} aria-pressed={activeType === kind} onClick={() => switchTool(kind, reflectionDate)}><small>{reflectionText(language, reflectionLabels[kind].label)}</small>{reflectionText(language, kind)}</button>)}
               </nav>
               {account.membershipActive ? <ReflectionJournal key={activeType} kind={activeType} initialDate={reflectionDate} onDirtyChange={setReflectionDirty} /> : (
                 <section className="dashboard-card">
@@ -551,7 +557,7 @@ export function MemberDashboard() {
               <p>{account.membershipActive ? t("Your inventories can be saved privately.", "ترازنامه‌های شما به‌صورت خصوصی ذخیره می‌شوند.") : t("Your free account and saved Step 10 entries stay with you. Upgrade in this same account whenever you choose.", "حساب رایگان و نوشته‌های قدم ۱۰ ذخیره‌شده با شما می‌مانند. هر زمان خواستید، در همین حساب ارتقا دهید.")}</p>
               {!account.membershipActive && <details id="upgrade-options" open={upgradeOpen} onToggle={event => setUpgradeOpen(event.currentTarget.open)}>
                 <DisclosureSummary icon={CircleDollarSign} expandedLabel={t("Hide paid plans", "پنهان کردن طرح‌های پولی")}>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</DisclosureSummary>
-                <p>{t("Both paid plans add ongoing Step 10 saving, Step 4 workbooks, and the optional AI guide. Existing entries stay in this account.", "هر دو طرح پولی، ذخیره مداوم قدم ۱۰، دفترهای قدم ۴ و راهنمای اختیاری هوش مصنوعی را اضافه می‌کنند. نوشته‌های موجود در همین حساب می‌مانند.")}</p>
+                <p>{t("Both paid plans add ongoing Step 10 saving, Step 4 workbooks, journals for every other step, and the optional AI guide. Existing entries stay in this account.", "هر دو طرح پولی، ذخیره مداوم قدم ۱۰، دفترهای قدم ۴، دفتر برای هر یک از قدم‌های دیگر و راهنمای اختیاری هوش مصنوعی را اضافه می‌کنند. نوشته‌های موجود در همین حساب می‌مانند.")}</p>
                 <SubscriptionPlanPicker value={billingPlan} onChange={(plan) => { setBillingPlan(plan); setRenewalConsent(null); }} disabled={billingBusy} />
                 <div className="promotion-code-field">
                   <label htmlFor="membership-promotion-code">{t("Promotion code (optional)", "کد تخفیف (اختیاری)")}</label>
@@ -597,7 +603,7 @@ export function MemberDashboard() {
           ) : (
             <>
               <nav className="ri-reflection-actions ri-reflection-navigation" aria-label={reflectionText(language, "moreJournals")}>
-                {reflectionKinds.map((kind) => <a className="button button-outline" key={kind} href={localizedPath(language, "/learn/" + reflectionSlugs[kind])}>{reflectionText(language, reflectionLabels[kind].guide)}</a>)}
+                {reflectionKinds.map((kind) => <a className="button button-outline ri-journal-step-button" key={kind} href={localizedPath(language, "/learn/" + reflectionSlugs[kind])}><small>{reflectionText(language, reflectionLabels[kind].label)}</small>{reflectionText(language, reflectionLabels[kind].guide)}</a>)}
               </nav>
               <RecoveryLearningCenter />
             </>

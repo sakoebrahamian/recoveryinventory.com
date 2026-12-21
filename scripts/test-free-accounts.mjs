@@ -9,6 +9,7 @@ const sqlite = new DatabaseSync(":memory:");
 sqlite.exec(readFileSync("cloudflare-d1-setup.sql", "utf8"));
 sqlite.exec(readFileSync("cloudflare-d1-step4-setup.sql", "utf8"));
 sqlite.exec(readFileSync("cloudflare-d1-reflections-setup.sql", "utf8"));
+sqlite.exec(readFileSync("cloudflare-d1-step-journals-setup.sql", "utf8"));
 sqlite.exec(readFileSync("cloudflare-d1-terms-setup.sql", "utf8"));
 sqlite.exec(readFileSync("cloudflare-d1-trial-setup.sql", "utf8"));
 sqlite.exec(readFileSync("cloudflare-d1-privacy-setup.sql", "utf8"));
@@ -298,6 +299,11 @@ try {
     step67: { pattern: "Defensiveness", willingness: "Pause before replying", humility: "Ask someone for help" },
     step89: { initials: "J.", responsibility: "Listen more carefully", boundaries: "Give space", sponsor: "Ask about the next step" },
     step11: { practice: "quiet", intention: "Listen before replying" },
+    step1: { attempts: "I tried weekend-only rules", lifeAreas: "health,work", principle: "surrender" },
+    step2: { hopeSeen: "Someone with a story like mine", principle: "hope" },
+    step3: { turnOver: "Fixing my sister's problems", willing: "becoming" },
+    step5: { listener: "My sponsor on Saturday", shareStatus: "scheduled", afraidToSay: "Money I never repaid" },
+    step12: { serviceDone: "Made coffee before the meeting", serviceType: "meeting", healthyLimits: "Said no to a third commitment" },
   };
   for (const [kind, body] of Object.entries(journalPayloads)) {
     const saved = await reflections.POST(post("/api/reflections", { kind, date: date(0), payload: body }, first.cookie));
@@ -305,9 +311,29 @@ try {
     assert.deepEqual((await saved.json()).entry, { date: date(0), payload: body });
     const read = await reflections.GET(get(`/api/reflections?kind=${kind}&date=${date(0)}`, first.cookie));
     assert.deepEqual((await read.json()).entries, [{ date: date(0), payload: body }]);
-    const stored = sqlite.prepare("SELECT encrypted_payload FROM reflection_journals WHERE user_id = ? AND kind = ?").get(first.id, kind);
+    const table = reflectionModel.reflectionTable(kind);
+    assert.equal(table, ["step67", "step89", "step11"].includes(kind) ? "reflection_journals" : "step_journals");
+    const stored = sqlite.prepare(`SELECT encrypted_payload FROM ${table} WHERE user_id = ? AND kind = ?`).get(first.id, kind);
     assert.ok(!stored.encrypted_payload.includes(Object.values(body).at(-1)));
   }
+  // Checkbox answers keep their listed order; unknown ids and unknown kinds are rejected.
+  assert.deepEqual(reflectionModel.parseReflection("step1", { lifeAreas: "work,health,work" }), { lifeAreas: "health,work" });
+  assert.equal(reflectionModel.parseReflection("step1", { lifeAreas: "health,unknown" }), null);
+  assert.equal(reflectionModel.parseReflection("step3", { willing: "maybe" }), null);
+  assert.equal(reflectionModel.parseReflection("step12", { principle: "unknown" }), null);
+  assert.deepEqual(reflectionModel.parseReflection("step11", { principle: "spiritual-awareness" }), { principle: "spiritual-awareness" });
+  assert.equal((await reflections.POST(post("/api/reflections", { kind: "step4", date: date(0), payload: { note: "Not a journal" } }, first.cookie))).status, 400);
+  // Steps 8 and 9: a person's newest entry decides the status shown on the list.
+  const amendsEntries = [
+    { date: "2026-11-01", payload: { initials: "J.", amendsStatus: "listed" } },
+    { date: "2026-11-09", payload: { initials: "j", amendsStatus: "made", harmTypes: "trust" } },
+    { date: "2026-11-05", payload: { initials: "R. K." } },
+    { date: "2026-11-06", payload: { responsibility: "No initials" } },
+  ];
+  assert.deepEqual(reflectionModel.amendsPeople(amendsEntries), [
+    { key: "J", initials: "j", latestDate: "2026-11-09", status: "made", count: 2 },
+    { key: "RK", initials: "R. K.", latestDate: "2026-11-05", status: undefined, count: 1 },
+  ]);
   assert.equal((await reflections.POST(post("/api/reflections", { kind: "step11", date: date(0), payload: { practice: "unknown", intention: "Rejected" } }, first.cookie))).status, 400);
   const edited = await reflections.POST(post("/api/reflections", { kind: "step11", date: date(0), payload: { intention: "Listen again" } }, first.cookie));
   assert.equal(edited.status, 200);
