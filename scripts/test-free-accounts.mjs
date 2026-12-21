@@ -331,9 +331,45 @@ try {
     { date: "2026-11-06", payload: { responsibility: "No initials" } },
   ];
   assert.deepEqual(reflectionModel.amendsPeople(amendsEntries), [
-    { key: "J", initials: "j", latestDate: "2026-11-09", status: "made", count: 2 },
-    { key: "RK", initials: "R. K.", latestDate: "2026-11-05", status: undefined, count: 1 },
+    { key: "J", initials: "j", latestDate: "2026-11-09", status: "made", firstStatus: "listed", count: 2 },
+    { key: "RK", initials: "R. K.", latestDate: "2026-11-05", status: undefined, firstStatus: undefined, count: 1 },
   ]);
+  // Then and now: built only from choices and dates, first against latest.
+  const thenNow = await server.ssrLoadModule("/lib/then-and-now.ts");
+  const amendsSummary = thenNow.thenAndNow("step89", amendsEntries, "2026-11-10");
+  assert.deepEqual([amendsSummary.count, amendsSummary.first, amendsSummary.latest], [4, "2026-11-01", "2026-11-09"]);
+  assert.deepEqual(amendsSummary.people, { total: 2, rows: [{ id: "", then: 1, now: 1 }, { id: "listed", then: 1, now: 0 }, { id: "made", then: 0, now: 1 }] });
+  const step1Summary = thenNow.thenAndNow("step1", [
+    { date: "2026-10-01", payload: { lifeAreas: "health", principle: "honesty", consequences: "Never summarized" } },
+    { date: "2026-10-03", payload: { story: "No choices" } },
+    { date: "2026-10-09", payload: { lifeAreas: "health,work" } },
+  ], "2026-10-10");
+  assert.deepEqual(step1Summary.changes, [
+    { field: "lifeAreas", then: ["health"], now: ["health", "work"] },
+    { field: "principle", then: ["honesty"], now: ["honesty"] },
+  ]);
+  assert.ok(!JSON.stringify(step1Summary).includes("Never summarized"));
+  const patternSummary = thenNow.thenAndNow("step67", [
+    { date: "2026-10-01", payload: { patternChoice: "impatience", readiness: "noticing" } },
+    { date: "2026-10-05", payload: { pattern: "Impatience", readiness: "ready" } },
+    { date: "2026-10-06", payload: { pattern: "Running late" } },
+  ], "2026-10-10");
+  assert.deepEqual(patternSummary.patterns.map(({ key, count, then, now }) => [key, count, then, now]), [["impatience", 2, "noticing", "ready"], ["custom:running late", 1, undefined, undefined]]);
+  const serviceSummary = thenNow.thenAndNow("step12", [
+    { date: "2026-08-01", payload: { serviceType: "meeting" } },
+    { date: "2026-10-05", payload: { serviceType: "meeting" } },
+    { date: "2026-10-06", payload: { serviceType: "helping" } },
+  ], "2026-10-10");
+  assert.deepEqual(serviceSummary.service, [{ id: "meeting", then: 2, now: 1 }, { id: "helping", then: 1, now: 1 }]);
+  assert.deepEqual(thenNow.thenAndNow("step11", [{ date: "2026-10-01", payload: { principle: "patience" } }, { date: "2026-10-02", payload: { principle: "patience" } }, { date: "2026-10-03", payload: { principle: "honesty" } }], "2026-10-10").mostChosen, [["patience", 2], ["honesty", 1]]);
+  assert.equal(thenNow.thenAndNow("step2", [], "2026-10-10"), null);
+  assert.deepEqual(thenNow.step4WorkbookCounts({ entries: [
+    { type: "resentment", affects: ["self-esteem", "security"], myPartTypes: ["afraid"] },
+    { type: "resentment", affects: ["self-esteem"] },
+    { type: "fear" },
+  ] }), { total: 3, sections: { resentment: 2, fear: 1 }, affects: { "self-esteem": 2, security: 1 }, myPart: { afraid: 1 } });
+  assert.equal(thenNow.daysBetween("2026-10-01", "2026-10-15"), 14);
+  assert.equal(thenNow.daysBetween("2026-10-15", "2026-10-01"), 0);
   assert.equal((await reflections.POST(post("/api/reflections", { kind: "step11", date: date(0), payload: { practice: "unknown", intention: "Rejected" } }, first.cookie))).status, 400);
   const edited = await reflections.POST(post("/api/reflections", { kind: "step11", date: date(0), payload: { intention: "Listen again" } }, first.cookie));
   assert.equal(edited.status, 200);

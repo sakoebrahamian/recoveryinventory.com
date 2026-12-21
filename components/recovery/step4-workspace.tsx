@@ -14,6 +14,7 @@ import { openPrintPreview } from "@/lib/print-preview";
 import { Step4Inventory, type Step4Data, type Step4Entry } from "./step4-inventory";
 import { originalFrameworkGuidance, step4WorkbookGuidance } from "@/lib/recovery-guidance";
 import { useLanguage } from "./language-provider";
+import { Step4ThenAndNow } from "./then-and-now";
 
 type Step4WorkbookRecord = {
   id: string;
@@ -148,6 +149,9 @@ export function Step4Workspace({ onOpenLearning, onDirtyChange }: Step4Workspace
 
   const selected = workbooks.find((record) => record.id === selectedId);
   const activeData = selected?.payload ?? newDraft;
+  // The workbook started just before this one, for a side-by-side view.
+  const earlier = workbooks.filter((record) => record.id !== selectedId && (!selected || record.createdAt < selected.createdAt))
+    .sort((left, right) => right.createdAt - left.createdAt)[0];
 
   function confirmLeaveDraft() {
     return !dirty || window.confirm(t("You have unsaved Step 4 changes. Continue without saving them?", "تغییرات ذخیره‌نشده قدم چهارم دارید. بدون ذخیره ادامه می‌دهید؟"));
@@ -220,6 +224,7 @@ export function Step4Workspace({ onOpenLearning, onDirtyChange }: Step4Workspace
         </div>
       </section>
 
+      <Step4ThenAndNow current={activeData} updatedAt={selected?.updatedAt} earlier={earlier?.payload} />
       <Step4Inventory key={`${selectedId}-${draftVersion}`} initialData={activeData} onSave={saveWorkbook} onExport={printWorkbook} onOpenLearning={onOpenLearning} onDirtyChange={setDirty} />
       {canUseDom && printData ? createPortal(<Step4PrintDocument data={printData} />, document.body) : null}
     </>

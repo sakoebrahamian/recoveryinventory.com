@@ -12182,6 +12182,26 @@ html[data-ri-theme]:not([data-ri-theme="sage"]) :is(.workspace-tab:not(.is-activ
 }
 
 .ri-reflection-navigation { margin-block: .75rem 1rem; }
+/* Then and now: where a member started in a step and where they are now. */
+.ri-then-now { margin-block: 0 1rem; padding: .5rem 1rem .25rem; border: 1px solid var(--theme-border, #d9e2dc); border-radius: 14px; background: var(--theme-soft, #f2f6ee); overflow-wrap: anywhere; }
+.ri-then-now > summary { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .75rem; min-height: 44px; cursor: pointer; font-weight: 700; }
+.ri-then-now > summary small { font-weight: 500; }
+.ri-then-now-intro { margin: 0 0 .4rem; font-size: .9rem; color: var(--theme-muted, #526a65); }
+.ri-then-now-dates { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; margin: .25rem 0 .75rem; font-size: .95rem; }
+.ri-then-now-changes { display: grid; gap: .6rem; margin: 0 0 .9rem; }
+.ri-then-now-changes dt { font-size: .9rem; font-weight: 600; }
+.ri-then-now-changes dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .5rem; margin: .15rem 0 0; }
+.ri-then-now small { font-weight: 600; color: var(--theme-muted, #526a65); }
+.ri-then-now-table { width: 100%; margin-block: .25rem .9rem; border-collapse: collapse; font-size: .95rem; }
+.ri-then-now-table caption { padding-block-end: .35rem; font-weight: 600; text-align: start; }
+.ri-then-now-table :is(th, td) { padding: .4rem .5rem; border-block-end: 1px solid var(--theme-border, #d9e2dc); text-align: start; vertical-align: top; }
+.ri-then-now-table thead th { font-size: .85rem; color: var(--theme-muted, #526a65); }
+.ri-then-now-table tbody th { font-weight: 500; }
+.ri-then-now-table :is(th, td) { overflow-wrap: normal; hyphens: auto; }
+.ri-then-now-table td { width: 9rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .ri-then-now-table td { width: 30%; } }
+.ri-then-now-empty { color: var(--theme-muted, #526a65); font-style: italic; }
+.step4-then-now { margin-block: 1rem; }
 /* Steps 1–12 in even rows: two across on phones, five across on wider screens. */
 .ri-step-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 700px) { .ri-step-navigation { grid-template-columns: repeat(5, minmax(0, 1fr)); } }

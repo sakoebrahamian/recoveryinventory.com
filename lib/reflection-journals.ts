@@ -246,9 +246,9 @@ export function trackedPatterns(entries: readonly ReflectionEntry[]) {
   return [...tracked.values()].sort((a, b) => b.count - a.count);
 }
 
-export type AmendsPerson = { key: string; initials: string; latestDate: string; status?: string; count: number };
+export type AmendsPerson = { key: string; initials: string; latestDate: string; status?: string; firstStatus?: string; count: number };
 
-/** Groups Steps 8 and 9 entries by initials. Each person shows the newest status and entry date. */
+/** Groups Steps 8 and 9 entries by initials. Each person shows the newest and first status and the newest entry date. */
 export function amendsPeople(entries: readonly ReflectionEntry[]): AmendsPerson[] {
   const people = new Map<string, AmendsPerson>();
   for (const { date, payload } of [...entries].sort((a, b) => b.date.localeCompare(a.date))) {
@@ -259,8 +259,10 @@ export function amendsPeople(entries: readonly ReflectionEntry[]): AmendsPerson[
     if (existing) {
       existing.count += 1;
       existing.status ??= payload.amendsStatus;
+      // Entries are read newest first, so the last status seen is the first one recorded.
+      if (payload.amendsStatus) existing.firstStatus = payload.amendsStatus;
     } else {
-      people.set(key, { key, initials, latestDate: date, status: payload.amendsStatus, count: 1 });
+      people.set(key, { key, initials, latestDate: date, status: payload.amendsStatus, firstStatus: payload.amendsStatus, count: 1 });
     }
   }
   return [...people.values()].sort((a, b) => a.initials.localeCompare(b.initials));
