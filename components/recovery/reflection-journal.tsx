@@ -13,6 +13,7 @@ import {
 import { useLanguage } from "./language-provider";
 import { useSerenityJournal } from "./serenity";
 import { AmendsPeopleList, ReflectionChoiceAnalytics, ReflectionChoiceInputs } from "./reflection-choices";
+import { JournalThenAndNow } from "./then-and-now";
 
 type Props = {
   kind: ReflectionKind;
@@ -175,6 +176,8 @@ export function ReflectionJournal({ kind, initialDate, onDirtyChange }: Props) {
       ) : entries === null ? (
         <p role="status">{t("Loading inventories…", "در حال بارگذاری ترازنامه‌ها…")}</p>
       ) : (
+        <>
+        <JournalThenAndNow kind={kind} entries={entries} />
         <form onSubmit={save}>
           <fieldset className="ri-reflection-fields" disabled={saving}>
             <div className="ri-reflection-dates">
@@ -212,6 +215,7 @@ export function ReflectionJournal({ kind, initialDate, onDirtyChange }: Props) {
               : t("Could not save. Please try again.", "ذخیره انجام نشد. دوباره تلاش کنید.")}
           </p>}
         </form>
+        </>
       )}
       {kind === "step67" && entries && <ReflectionChoiceAnalytics entries={entries} id={analyticsId} />}
       {kind === "step89" && entries && <AmendsPeopleList entries={entries} onOpen={selectDate} />}
