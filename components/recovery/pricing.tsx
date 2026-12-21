@@ -19,7 +19,7 @@ export function PlanComparison() {
   const rows = [
     [t("Step 10 Daily Inventory","ترازنامه روزانه قدم ۱۰"), t("30 days","۳۰ روز"), t("Unlimited","نامحدود")],
     [t("Step 4 Personal Inventory","ترازنامه شخصی قدم ۴"), <a key="demo" href={"/demo?step=4&lang="+language}>{t("Demo","نسخه نمایشی")}</a>, t("Saved workbooks","دفترهای ذخیره‌شده")],
-    ...(["step67Label","step89Label","step11Label"] as const).map(key=>[reflectionText(language,key),sample,included]),
+    [t("Journals for Steps 1–3, 5, 6–7, 8–9, 11, and 12","دفترهای قدم‌های ۱ تا ۳، ۵، ۶ و ۷، ۸ و ۹، ۱۱ و ۱۲"),sample,included],
     [t("Serenity AI guide","راهنمای هوش مصنوعی سرنیتی"),sample,t("Live chat","گفت‌وگوی زنده")],
     [t("Step 10 analytics","تحلیل قدم ۱۰"),included,included],
     [t("Share and export","اشتراک و خروجی"),included,included],

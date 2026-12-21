@@ -213,6 +213,8 @@ Use an incognito/private browser window and complete these checks:
 - A Step 4 workbook saves independently from the daily calendar, can be reopened and edited, and can be marked complete.
 - A second Step 4 workbook can be created without replacing the first, and previously saved date-based Step 4 data appears as workbooks after deployment.
 - Step 4 warns before leaving or switching workbooks with unsaved changes; Step 10 reminds the member to save before changing dates.
+- Each step journal (Steps 1, 2, 3, 5, 6 and 7, 8 and 9, 11, and 12) saves for a member and reopens by date. Steps 1, 2, 3, 5 and 12 use the `step_journals` table, which the deployment command creates from `cloudflare-d1-step-journals-setup.sql`. If you deploy another way, run that file once in the D1 Console first.
+- Secrets in Step 4 stay out of share, copy, and print unless **Include Secrets** is checked.
 - The learning center explains character defects, related shortcomings, corrective principles, and recovery actions in English, Farsi, and Spanish.
 - Share/copy, print, and Save as PDF work.
 - **Manage or cancel** opens the Stripe billing portal.

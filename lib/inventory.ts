@@ -26,14 +26,14 @@ export const principles: Principle[] = [
   { id: "responsibility", category: "inner", en: "Responsibility", fa: "مسئولیت‌پذیری", es: "Responsabilidad", promptEn: "Did I acknowledge my mistakes and take responsibility for my actions?", promptFa: "آیا اشتباهاتم را پذیرفتم و مسئولیت رفتارم را به عهده گرفتم؟", promptEs: "¿Reconocí mis errores y asumí la responsabilidad de mis acciones?", followUpQuestions: [{ id: "responsibility-my-part", en: "Did I focus on my part without taking responsibility for someone else's choices?", fa: "آیا بر سهم خودم تمرکز کردم، بدون اینکه مسئولیت انتخاب‌های دیگران را به عهده بگیرم؟", es: "¿Me centré en mi parte sin asumir la responsabilidad de las decisiones de otra persona?" }] },
   { id: "acceptance", category: "inner", en: "Acceptance", fa: "پذیرش", es: "Aceptación", promptEn: "Did I accept what I could not control?", promptFa: "آیا آنچه را در کنترلم نبود پذیرفتم؟", promptEs: "¿Acepté lo que no podía controlar?", followUpQuestions: [{ id: "acceptance-taking-action", en: "Did I act on what was within my control?", fa: "آیا برای آنچه در اختیارم بود اقدام کردم؟", es: "¿Actué sobre lo que estaba bajo mi control?" }] },
   { id: "patience", category: "inner", en: "Patience", fa: "صبر", es: "Paciencia", promptEn: "Did I allow things to take time without trying to rush them?", promptFa: "آیا به کارها فرصت دادم در زمان خودشان پیش بروند، بدون اینکه عجله کنم؟", promptEs: "¿Permití que las cosas tomaran su tiempo sin intentar apresurarlas?", followUpQuestions: [{ id: "patience-pausing", en: "Did I pause before reacting when I felt frustrated?", fa: "آیا وقتی کلافه شدم، پیش از واکنش مکث کردم؟", es: "¿Hice una pausa antes de reaccionar cuando me sentí frustrado?" }] },
-  { id: "courage", category: "inner", en: "Courage", fa: "شجاعت", es: "Valor", promptEn: "Did I face something difficult with care?", promptFa: "آیا با دقت و ملاحظه با موضوعی دشوار روبه‌رو شدم؟", promptEs: "¿Afronté algo difícil con cuidado?" },
+  { id: "courage", category: "inner", en: "Courage", fa: "شجاعت", es: "Valor", promptEn: "Did I face a fear instead of letting it decide for me?", promptFa: "آیا به جای اینکه بگذارم ترس برایم تصمیم بگیرد، با آن روبه‌رو شدم؟", promptEs: "¿Enfrenté un miedo en lugar de dejar que decidiera por mí?" },
   { id: "tolerance", category: "relationships", en: "Tolerance", fa: "بردباری", es: "Tolerancia", promptEn: "Did I make room for differences without trying to change others?", promptFa: "آیا تفاوت‌ها را پذیرفتم، بدون اینکه بخواهم دیگران را تغییر دهم؟", promptEs: "¿Acepté las diferencias sin intentar cambiar a los demás?" },
   { id: "kindness", category: "relationships", en: "Kindness", fa: "مهربانی", es: "Amabilidad", promptEn: "Did I treat others with kindness and respect?", promptFa: "آیا با دیگران با مهربانی و احترام رفتار کردم؟", promptEs: "¿Traté a los demás con amabilidad y respeto?", followUpQuestions: [{ id: "kindness-fairness", en: "Did I avoid putting people down or criticizing them unfairly?", fa: "آیا از تحقیر دیگران یا انتقاد ناعادلانه از آن‌ها خودداری کردم؟", es: "¿Evité menospreciar a las personas o criticarlas injustamente?" }] },
   { id: "compassion", category: "relationships", en: "Compassion", fa: "شفقت", es: "Compasión", promptEn: "Did I respond to pain with understanding?", promptFa: "آیا با درک و شفقت به درد پاسخ دادم؟", promptEs: "¿Respondí al dolor con comprensión?", followUpQuestions: [{ id: "compassion-self-care", en: "Did I show myself the care I would offer someone else?", fa: "آیا همان مراقبتی را که به دیگری نشان می‌دهم، به خودم نیز نشان دادم؟", es: "¿Me traté con el cuidado que ofrecería a otra persona?" }] },
   { id: "forgiveness", category: "relationships", en: "Forgiveness", fa: "بخشش", es: "Perdón", promptEn: "Did I take a step toward letting go of resentment?", promptFa: "آیا قدمی برای رها کردن رنجش برداشتم؟", promptEs: "¿Di un paso para soltar el resentimiento?" },
   { id: "respect", category: "relationships", en: "Respect", fa: "احترام", es: "Respeto", promptEn: "Did I speak respectfully, even when I disagreed?", promptFa: "آیا حتی هنگام مخالفت با احترام صحبت کردم؟", promptEs: "¿Hablé con respeto, incluso cuando no estuve de acuerdo?" },
   { id: "boundaries", category: "relationships", en: "Healthy boundaries", fa: "مرزهای سالم", es: "Límites saludables", promptEn: "Did I communicate my limits and respect other people's limits?", promptFa: "آیا مرزهایم را بیان کردم و به مرزهای دیگران احترام گذاشتم؟", promptEs: "¿Comuniqué mis límites y respeté los límites de los demás?", followUpQuestions: [{ id: "boundaries-saying-no", en: "Did I say yes or no clearly and with care?", fa: "آیا با روشنی و ملاحظه بله یا نه گفتم؟", es: "¿Dije sí o no con claridad y consideración?" }] },
-  { id: "accountability", category: "relationships", en: "Accountability", fa: "پاسخ‌گویی", es: "Rendición de cuentas", promptEn: "Did I promptly admit when I was wrong?", promptFa: "آیا وقتی اشتباه کردم، زود آن را پذیرفتم؟", promptEs: "¿Admití enseguida cuando me equivoqué?", followUpQuestions: [{ id: "accountability-listening", en: "Did I listen to how my actions affected someone else?", fa: "آیا شنیدم که رفتارم چگونه بر دیگری اثر گذاشت؟", es: "¿Escuché cómo mis acciones afectaron a otra persona?" }] },
+  { id: "accountability", category: "relationships", en: "Accountability", fa: "پاسخ‌گویی", es: "Rendición de cuentas", promptEn: "When I made a mistake, did I own it quickly?", promptFa: "وقتی اشتباه کردم، آیا زود آن را پذیرفتم؟", promptEs: "Cuando cometí un error, ¿lo reconocí enseguida?", followUpQuestions: [{ id: "accountability-listening", en: "Did I listen to how my actions affected someone else?", fa: "آیا شنیدم که رفتارم چگونه بر دیگری اثر گذاشت؟", es: "¿Escuché cómo mis acciones afectaron a otra persona?" }] },
   { id: "amends", category: "relationships", en: "Making things right", fa: "جبران", es: "Reparar el daño", promptEn: "Did I take an appropriate step to repair harm I caused?", promptFa: "آیا قدم مناسبی برای جبران آسیبی که ایجاد کردم برداشتم؟", promptEs: "¿Di un paso apropiado para reparar el daño que causé?", followUpQuestions: [{ id: "amends-seeking-guidance", en: "Did I seek guidance if I was unsure how to make things right?", fa: "آیا وقتی درباره شیوه جبران مطمئن نبودم، راهنمایی خواستم؟", es: "¿Busqué orientación cuando no sabía cómo reparar el daño?" }] },
   { id: "integrity", category: "recovery", en: "Integrity", fa: "درستکاری", es: "Integridad", promptEn: "Did my actions match my values?", promptFa: "آیا رفتارم با ارزش‌هایم هماهنگ بود؟", promptEs: "¿Mis acciones estuvieron de acuerdo con mis valores?" },
   { id: "self-discipline", category: "recovery", en: "Self-discipline", fa: "خودانضباطی", es: "Autodisciplina", promptEn: "Did I follow through on a healthy commitment?", promptFa: "آیا به یک تعهد سالم عمل کردم؟", promptEs: "¿Cumplí un compromiso saludable?" },
@@ -44,6 +44,29 @@ export const principles: Principle[] = [
   { id: "perseverance", category: "recovery", en: "Perseverance", fa: "پشتکار", es: "Perseverancia", promptEn: "Did I keep going without demanding perfection?", promptFa: "آیا بدون انتظار کمال به راه ادامه دادم؟", promptEs: "¿Seguí adelante sin exigirme perfección?" },
   { id: "mindfulness", category: "recovery", en: "Mindfulness", fa: "ذهن‌آگاهی", es: "Atención plena", promptEn: "Did I pause and notice what was happening inside me?", promptFa: "آیا مکث کردم و متوجه شدم در درونم چه می‌گذرد؟", promptEs: "¿Hice una pausa y observé lo que ocurría dentro de mí?", followUpQuestions: [{ id: "mindfulness-feelings", en: "Did I notice my feelings before acting on them?", fa: "آیا پیش از اینکه بر اساس احساساتم عمل کنم، متوجه آن‌ها شدم؟", es: "¿Reconocí mis sentimientos antes de actuar según ellos?" }] },
 ];
+
+/**
+ * Principles practiced in the step journals. They are not daily Step 10 questions,
+ * so the daily inventory keeps its 39 questions across 24 principles.
+ */
+export const stepPrinciples: Principle[] = [
+  { id: "love", category: "relationships", en: "Love", fa: "محبت", es: "Amor", promptEn: "Did I act for another person’s good, even when it cost me something?", promptFa: "آیا برای خیر دیگری کاری کردم، حتی وقتی برایم هزینه داشت؟", promptEs: "¿Actué por el bien de otra persona, aunque me costara algo?" },
+  { id: "surrender", category: "inner", en: "Surrender", fa: "تسلیم", es: "Rendición", promptEn: "Did I stop fighting what I cannot control and ask for help?", promptFa: "آیا دست از جنگیدن با آنچه در اختیارم نیست برداشتم و کمک خواستم؟", promptEs: "¿Dejé de luchar contra lo que no puedo controlar y pedí ayuda?" },
+  { id: "spiritual-awareness", category: "recovery", en: "Spiritual awareness", fa: "آگاهی معنوی", es: "Conciencia espiritual", promptEn: "Did I make time for my spiritual practice and notice where it guided me?", promptFa: "آیا برای تمرین معنوی‌ام وقت گذاشتم و دیدم مرا به کجا راهنمایی کرد؟", promptEs: "¿Dediqué tiempo a mi práctica espiritual y noté hacia dónde me guió?" },
+  { id: "anonymity", category: "recovery", en: "Anonymity", fa: "گمنامی", es: "Anonimato", promptEn: "Did I keep what others shared private and treat everyone the same, whatever their status?", promptFa: "آیا آنچه دیگران گفتند را خصوصی نگه داشتم و با همه، فارغ از جایگاهشان، یکسان رفتار کردم؟", promptEs: "¿Mantuve en privado lo que otros compartieron y traté a todos por igual, sin importar su posición?" },
+];
+
+/** Every principle the site teaches: the 24 daily Step 10 principles, then the step-journal principles. */
+export const allPrinciples: Principle[] = [...principles, ...stepPrinciples];
+
+export function findPrinciple(id: string) {
+  return allPrinciples.find((principle) => principle.id === id);
+}
+
+export function principleName(id: string, language: Language) {
+  const principle = findPrinciple(id);
+  return principle ? localizedText(principle, language) : id;
+}
 
 export type Step10Question = {
   id: string;
@@ -175,7 +198,39 @@ export const step4Types = [
     descriptionFa: "ویژگی‌ها و انتخاب‌هایی را که از بهبودی شما حمایت می‌کنند ثبت کنید.",
     descriptionEs: "Incluye las cualidades y decisiones que apoyan tu recuperación.",
   },
+  {
+    id: "secrets",
+    en: "Secrets",
+    fa: "رازها",
+    es: "Secretos",
+    descriptionEn: "Things you have never told anyone. This section stays out of shared, copied, and printed summaries unless you choose to include it.",
+    descriptionFa: "چیزهایی که هرگز به کسی نگفته‌اید. این بخش در خلاصه‌های اشتراکی، کپی‌شده و چاپی نمی‌آید، مگر اینکه خودتان بخواهید.",
+    descriptionEs: "Cosas que nunca le has contado a nadie. Esta sección no aparece en los resúmenes compartidos, copiados ni impresos, a menos que elijas incluirla.",
+  },
 ] as const;
+
+/** The private Step 4 section that sharing, copying, and printing leave out by default. */
+export const step4PrivateType = "secrets";
+
+/** What a resentment hurt or threatened, as checkboxes on the Resentment section. */
+export const resentmentAffects = [
+  { id: "self-esteem", en: "Self-esteem", fa: "عزت نفس", es: "Autoestima" },
+  { id: "security", en: "Security (money, home, or emotional)", fa: "امنیت (مالی، خانه یا عاطفی)", es: "Seguridad (dinero, hogar o emocional)" },
+  { id: "ambitions", en: "Ambitions and plans", fa: "آرزوها و برنامه‌ها", es: "Ambiciones y planes" },
+  { id: "relationships", en: "Personal relationships", fa: "روابط شخصی", es: "Relaciones personales" },
+  { id: "sex-relations", en: "Sexual relationships", fa: "روابط جنسی", es: "Relaciones sexuales" },
+] as const;
+
+/** My part in a resentment, as checkboxes on the Resentment section. */
+export const resentmentMyPart = [
+  { id: "selfish", en: "Selfish", fa: "خودخواه", es: "Egoísta" },
+  { id: "dishonest", en: "Dishonest", fa: "ناصادق", es: "Deshonesto" },
+  { id: "self-seeking", en: "Self-seeking", fa: "منفعت‌طلب", es: "Interesado" },
+  { id: "afraid", en: "Afraid", fa: "ترسیده", es: "Con miedo" },
+] as const;
+
+/** Principles most often tied to Step 4. */
+export const step4RelatedPrinciples = ["courage", "honesty"] as const;
 
 export function localDateIso(value = new Date()) {
   const year = value.getFullYear();

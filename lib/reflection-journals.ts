@@ -1,8 +1,15 @@
-import { principles } from "./inventory";
+import { allPrinciples } from "./inventory";
 import type { Language } from "./languages";
 
-export const reflectionKinds = ["step67", "step89", "step11"] as const;
+/** Journals in step order. Step 4 and Step 10 have their own workspaces. */
+export const reflectionKinds = ["step1", "step2", "step3", "step5", "step67", "step89", "step11", "step12"] as const;
 export type ReflectionKind = (typeof reflectionKinds)[number];
+
+/** The first three journals live in reflection_journals; journals added later live in step_journals. */
+const legacyReflectionKinds: readonly ReflectionKind[] = ["step67", "step89", "step11"];
+export function reflectionTable(kind: ReflectionKind) {
+  return legacyReflectionKinds.includes(kind) ? "reflection_journals" : "step_journals";
+}
 
 export const morningPractices = ["prayer", "meditation", "quiet"] as const;
 
@@ -22,38 +29,129 @@ export const reflectionPatternLabels = {
     "pt-BR": "Evitar uma conversa", ar: "تجنّب محادثة", de: "Einem Gespräch ausweichen",
     hy: "Զրույցից խուսափելը", it: "Evitare una conversazione", el: "Αποφυγή μιας συζήτησης",
   },
+  "self-pity": {
+    en: "Self-pity", es: "Autocompasión", fa: "ترحم به خود", fr: "M’apitoyer sur mon sort",
+    "pt-BR": "Autopiedade", ar: "الشفقة على الذات", de: "Selbstmitleid",
+    hy: "Ինքնախղճահարություն", it: "Autocommiserazione", el: "Αυτολύπηση",
+  },
+  resentment: {
+    en: "Holding on to resentment", es: "Aferrarme al resentimiento", fa: "نگه داشتن رنجش", fr: "Garder de la rancune",
+    "pt-BR": "Guardar ressentimento", ar: "التمسك بالاستياء", de: "An Groll festhalten",
+    hy: "Վիրավորանք պահելը", it: "Serbare rancore", el: "Κρατάω κακία",
+  },
+  dishonesty: {
+    en: "Dishonesty", es: "Deshonestidad", fa: "عدم صداقت", fr: "Malhonnêteté",
+    "pt-BR": "Desonestidade", ar: "عدم الأمانة", de: "Unehrlichkeit",
+    hy: "Անազնվություն", it: "Disonestà", el: "Ανειλικρίνεια",
+  },
+  "people-pleasing": {
+    en: "People-pleasing", es: "Complacer a los demás", fa: "راضی نگه داشتن دیگران", fr: "Vouloir plaire à tout le monde",
+    "pt-BR": "Agradar a todos", ar: "إرضاء الآخرين", de: "Es allen recht machen wollen",
+    hy: "Բոլորին հաճոյանալը", it: "Compiacere gli altri", el: "Ανάγκη να ευχαριστώ τους άλλους",
+  },
+  jealousy: {
+    en: "Jealousy", es: "Celos", fa: "حسادت در رابطه", fr: "Jalousie",
+    "pt-BR": "Ciúme", ar: "الغيرة", de: "Eifersucht",
+    hy: "Խանդ", it: "Gelosia", el: "Ζήλια",
+  },
+  pride: {
+    en: "Pride", es: "Orgullo", fa: "غرور", fr: "Orgueil",
+    "pt-BR": "Orgulho", ar: "الكبرياء", de: "Stolz",
+    hy: "Գոռոզություն", it: "Orgoglio", el: "Υπερηφάνεια",
+  },
+  control: {
+    en: "Trying to control", es: "Querer controlar", fa: "تلاش برای کنترل", fr: "Vouloir tout contrôler",
+    "pt-BR": "Querer controlar", ar: "محاولة السيطرة", de: "Kontrollieren wollen",
+    hy: "Վերահսկելու ձգտում", it: "Voler controllare", el: "Ανάγκη για έλεγχο",
+  },
+  procrastination: {
+    en: "Procrastination", es: "Postergar", fa: "اهمال‌کاری", fr: "Procrastination",
+    "pt-BR": "Procrastinação", ar: "التسويف", de: "Aufschieben",
+    hy: "Հետաձգելը", it: "Procrastinazione", el: "Αναβλητικότητα",
+  },
+  isolation: {
+    en: "Isolating", es: "Aislarme", fa: "کناره‌گیری از دیگران", fr: "M’isoler",
+    "pt-BR": "Isolar-me", ar: "الانعزال", de: "Mich zurückziehen",
+    hy: "Մեկուսանալը", it: "Isolarmi", el: "Απομόνωση",
+  },
 } as const satisfies Record<string, Record<Language, string>>;
 export type ReflectionPattern = keyof typeof reflectionPatternLabels;
 
+/** Single-choice fields. Each saved value must be one of the listed ids. */
 export const reflectionChoices = {
   patternChoice: Object.keys(reflectionPatternLabels) as ReflectionPattern[],
-  readiness: ["noticing", "open", "ready"],
+  readiness: ["not-yet", "noticing", "open", "ready"],
   support: ["higher-power", "sponsor", "trusted-person"],
-  principle: principles.map(({ id }) => id),
+  principle: allPrinciples.map(({ id }) => id),
   focus: ["responsibility", "boundaries", "sponsor-conversation", "changing-behavior"],
+  willing: ["not-yet", "becoming", "willing"],
+  amendsStatus: ["listed", "discussed", "made", "living", "not-advised"],
+  amendsType: ["direct", "letter", "restitution", "living"],
+  shareStatus: ["preparing", "scheduled", "shared"],
+  serviceType: ["meeting", "helping", "sharing", "everyday", "other"],
 } as const;
-export type ReflectionChoiceField = keyof typeof reflectionChoices;
+export type ReflectionSingleChoiceField = keyof typeof reflectionChoices;
 
-const reflectionChoiceFields = {
+/** Checkbox fields. Saved as comma-separated ids so every payload value stays a string. */
+export const reflectionMultiChoices = {
+  lifeAreas: ["health", "relationships", "work", "money", "legal", "self-respect"],
+  harmTypes: ["emotional", "financial", "physical", "trust", "neglect"],
+} as const;
+export type ReflectionMultiChoiceField = keyof typeof reflectionMultiChoices;
+export type ReflectionChoiceField = ReflectionSingleChoiceField | ReflectionMultiChoiceField;
+
+export function isMultiChoiceField(field: string): field is ReflectionMultiChoiceField {
+  return Object.hasOwn(reflectionMultiChoices, field);
+}
+
+export const reflectionChoiceFields = {
+  step1: ["lifeAreas", "principle"],
+  step2: ["principle"],
+  step3: ["willing", "principle"],
+  step5: ["shareStatus", "principle"],
   step67: ["patternChoice", "readiness", "support", "principle"],
-  step89: ["focus"],
-  step11: [],
+  step89: ["focus", "amendsStatus", "willing", "amendsType", "harmTypes", "principle"],
+  step11: ["principle"],
+  step12: ["serviceType", "principle"],
 } as const satisfies Record<ReflectionKind, readonly ReflectionChoiceField[]>;
 
 export const reflectionFields = {
-  step67: ["pattern", "willingness", "humility"],
-  step89: ["initials", "responsibility", "boundaries", "sponsor"],
-  step11: ["practice", "intention"],
+  step1: ["attempts", "consequences", "story", "acceptance"],
+  step2: ["worst", "hopeSeen", "belief", "doubts"],
+  step3: ["selfWill", "turnOver", "holdingBack", "decisionAction"],
+  step5: ["listener", "afraidToSay", "dontLeaveOut", "afterSharing", "listenerNoticed"],
+  step67: ["pattern", "willingness", "payoff", "humility", "instead"],
+  step89: ["initials", "whatIDid", "responsibility", "resentmentFirst", "boundaries", "sponsor", "afterAmends"],
+  step11: ["practice", "intention", "ahead", "quietTime"],
+  step12: ["serviceDone", "sharedExperience", "practicedPrinciples", "healthyLimits"],
 } as const satisfies Record<ReflectionKind, readonly string[]>;
 
-export type ReflectionField = (typeof reflectionFields)[ReflectionKind][number] | ReflectionChoiceField;
+/** Principles commonly tied to each step. The journal shows them under its title. */
+export const reflectionRelatedPrinciples = {
+  step1: ["honesty", "acceptance", "surrender"],
+  step2: ["hope", "open-mindedness"],
+  step3: ["faith", "willingness", "surrender"],
+  step5: ["integrity", "honesty", "courage"],
+  step67: ["willingness", "humility"],
+  step89: ["love", "forgiveness", "willingness", "amends", "courage"],
+  step11: ["spiritual-awareness", "faith", "mindfulness"],
+  step12: ["service", "love", "gratitude", "anonymity"],
+} as const satisfies Record<ReflectionKind, readonly string[]>;
+
+export type ReflectionTextField = (typeof reflectionFields)[ReflectionKind][number];
+export type ReflectionField = ReflectionTextField | ReflectionChoiceField;
 export type ReflectionPayload = Partial<Record<ReflectionField, string>>;
 export type ReflectionEntry = { date: string; payload: ReflectionPayload };
 
 export const reflectionSlugs: Record<ReflectionKind, string> = {
+  step1: "admitting-the-problem",
+  step2: "finding-hope",
+  step3: "making-a-decision",
+  step5: "preparing-to-share",
   step67: "working-with-recurring-patterns",
   step89: "preparing-for-amends",
   step11: "morning-reflection-habit",
+  step12: "service-log",
 };
 export const resourceSlug = "fellowship-resources";
 
@@ -67,11 +165,23 @@ export function reflectionFieldLimit(field: ReflectionField) {
   return 3000;
 }
 
+export function multiChoiceValues(value: string | undefined): string[] {
+  return value ? value.split(",").filter(Boolean) : [];
+}
+
+function parseMultiChoice(field: ReflectionMultiChoiceField, value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const allowed = reflectionMultiChoices[field] as readonly string[];
+  const ids = multiChoiceValues(value);
+  if (!ids.every((id) => allowed.includes(id))) return null;
+  return allowed.filter((id) => ids.includes(id)).join(",");
+}
+
 export function parseReflection(kind: ReflectionKind, input: unknown): ReflectionPayload | null {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const values = input as Record<string, unknown>;
   const payload: ReflectionPayload = {};
-  for (const field of reflectionFields[kind]) {
+  for (const field of reflectionFields[kind] as readonly ReflectionTextField[]) {
     const value = values[field];
     if (value === undefined) continue;
     if (typeof value !== "string" || value.length > reflectionFieldLimit(field)) return null;
@@ -79,15 +189,21 @@ export function parseReflection(kind: ReflectionKind, input: unknown): Reflectio
     if (field === "practice" && trimmed && !(morningPractices as readonly string[]).includes(trimmed)) return null;
     if (trimmed) payload[field] = trimmed;
   }
-  for (const field of reflectionChoiceFields[kind]) {
+  for (const field of reflectionChoiceFields[kind] as readonly ReflectionChoiceField[]) {
     const value = values[field];
     if (value === undefined || value === "") continue;
+    if (isMultiChoiceField(field)) {
+      const parsed = parseMultiChoice(field, value);
+      if (parsed === null) return null;
+      if (parsed) payload[field] = parsed;
+      continue;
+    }
     if (typeof value !== "string" || !(reflectionChoices[field] as readonly string[]).includes(value)) return null;
     payload[field] = value;
   }
   if (kind === "step67" && !payload.pattern && !payload.patternChoice) return null;
   if (payload.patternChoice) delete payload.pattern;
-  if (kind === "step11" && !payload.intention) return null;
+  if (kind === "step11" && !payload.intention && !payload.principle) return null;
   return Object.keys(payload).length ? payload : null;
 }
 
@@ -118,6 +234,26 @@ export function trackedPatterns(entries: readonly ReflectionEntry[]) {
     else tracked.set(pattern.key, { ...pattern, count: 1 });
   }
   return [...tracked.values()].sort((a, b) => b.count - a.count);
+}
+
+export type AmendsPerson = { key: string; initials: string; latestDate: string; status?: string; count: number };
+
+/** Groups Steps 8 and 9 entries by initials. Each person shows the newest status and entry date. */
+export function amendsPeople(entries: readonly ReflectionEntry[]): AmendsPerson[] {
+  const people = new Map<string, AmendsPerson>();
+  for (const { date, payload } of [...entries].sort((a, b) => b.date.localeCompare(a.date))) {
+    const initials = payload.initials?.trim();
+    if (!initials) continue;
+    const key = initials.normalize("NFKC").toLocaleUpperCase().replace(/[\s.]+/gu, "");
+    const existing = people.get(key);
+    if (existing) {
+      existing.count += 1;
+      existing.status ??= payload.amendsStatus;
+    } else {
+      people.set(key, { key, initials, latestDate: date, status: payload.amendsStatus, count: 1 });
+    }
+  }
+  return [...people.values()].sort((a, b) => a.initials.localeCompare(b.initials));
 }
 
 export type ReflectionPeriod = "all" | "30" | "90";

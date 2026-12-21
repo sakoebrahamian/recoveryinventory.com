@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { hasActiveMembership, jsonError, requireAccount } from "@/lib/auth";
 import { isIsoCalendarDate } from "@/lib/free-account";
-import { isReflectionKind, parseReflection, type ReflectionPayload } from "@/lib/reflection-journals";
+import { isReflectionKind, parseReflection, reflectionTable, type ReflectionPayload } from "@/lib/reflection-journals";
 import { decryptJson, encryptJson } from "@/lib/server-crypto";
 
 const noStore = { headers: { "cache-control": "no-store" } };
@@ -21,9 +21,11 @@ export async function GET(request: Request) {
     if (!isReflectionKind(kind) || (date !== null && !isIsoCalendarDate(date))) {
       return Response.json({ code: "invalid_reflection" }, { ...noStore, status: 400 });
     }
+    // The table name comes from a fixed list keyed by a validated kind, never from the request.
+    const table = reflectionTable(kind);
     const query = date
-      ? env.DB.prepare("SELECT entry_date, encrypted_payload FROM reflection_journals WHERE user_id = ? AND kind = ? AND entry_date = ?").bind(account.id, kind, date)
-      : env.DB.prepare("SELECT entry_date, encrypted_payload FROM reflection_journals WHERE user_id = ? AND kind = ? ORDER BY entry_date DESC").bind(account.id, kind);
+      ? env.DB.prepare(`SELECT entry_date, encrypted_payload FROM ${table} WHERE user_id = ? AND kind = ? AND entry_date = ?`).bind(account.id, kind, date)
+      : env.DB.prepare(`SELECT entry_date, encrypted_payload FROM ${table} WHERE user_id = ? AND kind = ? ORDER BY entry_date DESC`).bind(account.id, kind);
     const result = await query.all<ReflectionRow>();
     const entries = await Promise.all((result.results ?? []).map(async (row) => ({
       date: row.entry_date,
@@ -48,8 +50,9 @@ export async function POST(request: Request) {
 
     const encrypted = await encryptJson(payload);
     const now = Math.floor(Date.now() / 1000);
+    const table = reflectionTable(body.kind);
     await env.DB.prepare(
-      "INSERT INTO reflection_journals (user_id, kind, entry_date, encrypted_payload, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?) " +
+      `INSERT INTO ${table} (user_id, kind, entry_date, encrypted_payload, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?) ` +
       "ON CONFLICT(user_id, kind, entry_date) DO UPDATE SET encrypted_payload = excluded.encrypted_payload, updated_at = excluded.updated_at",
     ).bind(account.id, body.kind, body.date, encrypted, now, now).run();
     return Response.json({ entry: { date: body.date, payload } }, noStore);

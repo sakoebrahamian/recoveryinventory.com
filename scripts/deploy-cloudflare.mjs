@@ -50,6 +50,7 @@ try {
     "cloudflare-d1-analytics-setup.sql",
     "cloudflare-d1-inventory-guide-setup.sql",
     "cloudflare-d1-reflections-setup.sql",
+    "cloudflare-d1-step-journals-setup.sql",
     "cloudflare-d1-contact-setup.sql",
     "cloudflare-d1-renewal-reminders-setup.sql",
     "cloudflare-d1-organizations-setup.sql",

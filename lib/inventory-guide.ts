@@ -1,5 +1,5 @@
 import { localizedText } from "./localization";
-import { step10Questions, step4Types, type Language } from "./inventory";
+import { step10Questions, step4PrivateType, step4Types, type Language } from "./inventory";
 import { reflectionChoiceText, reflectionText } from "./reflection-copy";
 import { reflectionChoices } from "./reflection-journals";
 
@@ -40,6 +40,7 @@ export function inventoryGuideTopics(step: InventoryGuideStep, language: Languag
   if (step === "step89") {
     return [start, ...reflectionChoices.focus.map((id) => ({ id, label: reflectionChoiceText(language, "focus", id) }))];
   }
-  const topics = step === "step4" ? [step4Start, ...step4Types] : [step10Start, ...step10Questions];
+  // Secrets are never offered as an AI topic: that writing stays private to the member.
+  const topics = step === "step4" ? [step4Start, ...step4Types.filter((type) => type.id !== step4PrivateType)] : [step10Start, ...step10Questions];
   return topics.map((topic) => ({ id: topic.id, label: localizedText(topic, language) }));
 }

@@ -9,7 +9,7 @@ import { isRtlLanguage, languageLocale } from "@/lib/languages";
 import * as React from "react";
 import { createPortal, flushSync } from "react-dom";
 import { BookOpenText, CheckCircle2, Clock3, Plus } from "lucide-react";
-import { formatDisplayDate, step4Types, todayIso } from "@/lib/inventory";
+import { formatDisplayDate, resentmentAffects, resentmentMyPart, step4PrivateType, step4Types, todayIso } from "@/lib/inventory";
 import { openPrintPreview } from "@/lib/print-preview";
 import { Step4Inventory, type Step4Data, type Step4Entry } from "./step4-inventory";
 import { originalFrameworkGuidance, step4WorkbookGuidance } from "@/lib/recovery-guidance";
@@ -48,6 +48,8 @@ function Step4PrintDocument({ data }: { data: Step4Data | null }) {
     [t("Additional private notes", "یادداشت‌های خصوصی بیشتر"), data.notes],
   ] as const;
 
+  const choiceNames = (options: readonly { id: string; en: string; es: string; fa: string }[], ids?: string[]) =>
+    (ids ?? []).map((id) => options.find((option) => option.id === id)).filter((option) => option !== undefined).map((option) => localizedText(option, language)).join(", ");
   const entryFields = (entry: Step4Entry) => [
     [t("What happened or what pattern appeared", "آنچه اتفاق افتاد یا الگویی که ظاهر شد"), entry.event],
     [t("Effect or consequences", "تأثیر یا پیامدها"), entry.effect],
@@ -57,6 +59,8 @@ function Step4PrintDocument({ data }: { data: Step4Data | null }) {
     [t("Behavioral examples", "نمونه‌های رفتاری"), entry.shortcomings],
     [t("Principles to practice", "اصول قابل تمرین"), entry.principles],
     [t("Recovery action", "اقدام بهبودی"), entry.nextAction],
+    [t("What did it hurt or threaten?", "به چه چیزی آسیب زد یا چه چیزی را تهدید کرد؟"), choiceNames(resentmentAffects, entry.affects)],
+    [t("My part: was I…", "سهم من: آیا…"), choiceNames(resentmentMyPart, entry.myPartTypes)],
   ] as const;
 
   return (
@@ -72,6 +76,7 @@ function Step4PrintDocument({ data }: { data: Step4Data | null }) {
         <p className="inventory-print-description">{originalFrameworkGuidance(t)}</p>
         <p className="inventory-print-description">{step4WorkbookGuidance(t)}</p>
         {step4Types.map((type) => {
+          if (type.id === step4PrivateType && !data.includeSecrets) return null;
           const matching = data.entries.filter((entry) => entry.type === type.id);
           if (!matching.length) return null;
           return (
