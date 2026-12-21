@@ -15,7 +15,7 @@ export async function requestBilling(){throw Error('Checkout is unavailable in t
 // Phone-only wording. The website's own dictionaries cover everything else.
 const words={
   back:{en:'Back',es:'Atrás',fa:'بازگشت',fr:'Retour','pt-BR':'Voltar',ar:'رجوع',de:'Zurück',hy:'Հետ',it:'Indietro',el:'Πίσω'},
-  journals:{en:'Journals',es:'Diarios',fa:'دفترها',fr:'Journaux','pt-BR':'Diários',ar:'اليوميات',de:'Tagebücher',hy:'Օրագրեր',it:'Diari',el:'Ημερολόγια'},
+  steps:{en:'Steps',es:'Pasos',fa:'قدم‌ها',fr:'Étapes','pt-BR':'Passos',ar:'الخطوات',de:'Schritte',hy:'Քայլեր',it:'Passi',el:'Βήματα'},
   face:{en:'Unlock with Face ID',es:'Desbloquear con Face ID',fa:'باز کردن قفل با Face ID',fr:'Déverrouiller avec Face ID','pt-BR':'Desbloquear com o Face ID',ar:'فتح القفل باستخدام Face ID',de:'Mit Face ID entsperren',hy:'Ապակողպել Face ID-ով',it:'Sblocca con Face ID',el:'Ξεκλείδωμα με Face ID'},
   touch:{en:'Unlock with Touch ID',es:'Desbloquear con Touch ID',fa:'باز کردن قفل با Touch ID',fr:'Déverrouiller avec Touch ID','pt-BR':'Desbloquear com o Touch ID',ar:'فتح القفل باستخدام Touch ID',de:'Mit Touch ID entsperren',hy:'Ապակողպել Touch ID-ով',it:'Sblocca con Touch ID',el:'Ξεκλείδωμα με Touch ID'},
   biometric:{en:'Unlock with fingerprint or face',es:'Desbloquear con huella o rostro',fa:'باز کردن قفل با اثر انگشت یا چهره',fr:'Déverrouiller avec l’empreinte ou le visage','pt-BR':'Desbloquear com digital ou rosto',ar:'فتح القفل بالبصمة أو الوجه',de:'Mit Fingerabdruck oder Gesicht entsperren',hy:'Ապակողպել մատնահետքով կամ դեմքով',it:'Sblocca con impronta o volto',el:'Ξεκλείδωμα με δακτυλικό αποτύπωμα ή πρόσωπο'},

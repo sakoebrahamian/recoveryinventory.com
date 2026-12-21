@@ -82,7 +82,7 @@
     for(let attempt=0;attempt<25;attempt++){
       issue=''
       // The menu stays at the top and every section stays in the tab bar at the bottom.
-      for(const selector of ['.member-settings > summary','[data-tool=step10]','[data-tool=step4]','[data-tool=journals]','[data-tool=analytics]','[data-tool=account]']){
+      for(const selector of ['.member-settings > summary','[data-tool=step10]','[data-tool=steps]','[data-tool=analytics]','[data-tool=account]']){
         const button=await find(selector)
         const r=button.getBoundingClientRect()
         const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)
