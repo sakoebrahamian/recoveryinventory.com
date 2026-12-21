@@ -10,7 +10,7 @@ The app opens on a short welcome screen with **Start my free month**, **Log in**
 
 After logging in, the app offers once to turn on Face ID, Touch ID or fingerprint and face unlock. The same switch is at the top of Account. When it is on, the app asks right away each time it opens, and again after one minute or more away. A shorter trip to save a PDF, share or open a link does not lock it again. The lock screen also offers **Sign out and log in with password**.
 
-Signing in or creating an account in the packaged app uses the real Recovery Inventory service. Existing accounts keep their current access. The server controls the 30-day Step 10 trial and member features. Signing up creates a real account. The app has no checkout, store purchases or billing credentials.
+Signing in or creating an account in the packaged app uses the real Recovery Inventory service. Existing accounts keep their current access. The server controls the 30-day Step 10 trial and member features. Signing up creates a real account. The app has no checkout, store purchases or billing credentials. Program join codes and program seats are also handled on the website; a member who joined a program sees that membership in the app.
 
 ## Features
 
@@ -19,7 +19,7 @@ Signing in or creating an account in the packaged app uses the real Recovery Inv
 - Tap the date above Step 10 to see saved days. A shaded day with a dot has a saved entry. An outline shows the selected day. The calendar checks for newly saved dates when opened, when the app resumes with the calendar open and when a connection returns. The dot appears only after a save is confirmed.
 - Swipe horizontally within the Pattern map to change the dates in view. Category and principle names stay visible.
 - Tap a one-page summary or Pattern map image to enlarge it. Zoom in, scroll the enlarged sheet or use Fit to screen. Close returns to the same report. Android Back does the same. Share opens the system chooser for the report PDF. Android provides temporary read access to the selected summary for up to five minutes.
-- Step 4 workbooks, Steps 6 and 7, Steps 8 and 9, and morning reflection for Step 11.
+- Step 4 workbooks, including Secrets, which stay out of shared summaries and prints unless included. Journals for Steps 1, 2, 3, 5, 6 and 7, 8 and 9, 11 and 12, with the principles related to each step.
 - Optional Chat with Serenity when the account service enables it. Only the typed message, language, step and recent conversation are sent after consent.
 - The site’s ten language choices and fifteen color themes. A few device prompts and status messages remain in English.
 - Optional face, fingerprint or passcode unlock and a daily local reminder. Android accepts any fingerprint or face unlock the phone offers, with the screen lock as a fallback. The notification text contains no journal entries. The operating system can still display the app name. Android may delay delivery to save power.

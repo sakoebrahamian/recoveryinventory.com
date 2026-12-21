@@ -188,7 +188,7 @@ for(const engine of [chromium,webkit]){
     assert.equal(await note.inputValue(),'Test draft')
     await change(p,'step4')
     await p.locator('#step4-title').waitFor()
-    assert.equal(await p.locator('.step4-type-tabs button').count(),6)
+    assert.equal(await p.locator('.step4-type-tabs button').count(),7)
     await p.locator('#step4-intention').fill('Unfinished')
     approve=false
     await p.locator('.member-brand a').click()

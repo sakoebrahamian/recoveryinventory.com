@@ -115,6 +115,8 @@ export const website = {
         // No checkouts or billing portal in these test apps.
         change(/<div className="promotion-code-field">[\s\S]*?<\/details>/,'</details>')
         change(/\{account\.membershipActive \|\| account\.hasBillingProfile \? \([\s\S]*?\) : null\}/,'')
+        // Program seats are managed on the website.
+        change(/\{\(account\.analyticsOwner \|\| account\.managesPrograms\) && <FullPageLink [^\n]*?href="\/app\/organization"[\s\S]*?<\/FullPageLink>\}/,'')
         change('window.history.replaceState', 'window.riLocation.replaceState')
         contents=contents.replaceAll('window.history.replaceState','window.riLocation.replaceState')
       }
@@ -164,8 +166,12 @@ export const website = {
         change('const file = summary.pdf;', 'const file = summary.pdf; if(window.riShareReport)return window.riShareReport(file);')
       }
       if(name==='join-form.tsx'){
-        change(/<details className="join-optional-subscription"[\s\S]*?<\/details>/,'')
+        change(/\{!programCode && !adminInvite && <details className="join-optional-subscription"[\s\S]*?<\/details>\}/,'')
         change('function downloadCode() {','function downloadCode() {\n    if (window.riDownloadCode) return window.riDownloadCode(recoveryCode);')
+      }
+      if(name==='subscription-management.tsx'){
+        // Program codes unlock membership, so they are entered on the website, like billing.
+        change(/\{signedIn \? <ProgramCode [\s\S]*?<\/section>\n\s*\)\}/,'')
       }
       if(name==='contact-messages.tsx'){
         change('onClick={() => setThread(null)}','data-thread-back onClick={() => setThread(null)}')
