@@ -140,7 +140,7 @@
       ?{alias:'Demo',draftScope:'test',membershipActive:true,step10CanSave:true}
       :path.startsWith('/api/account/navigation')?{signedIn:true,showSubscribe:false}
       :path.includes('dates=1')?{dates}
-      :{inventories:[],workbooks:[]}),{status:200})
+      :{inventories:[],workbooks:[],entries:[]}),{status:200})
     window.riSignedIn=true
     window.riGo('/app')
     const date=await find('.journal-date summary')
@@ -153,7 +153,9 @@
     if(!dot.offsetWidth || getComputedStyle(today).backgroundColor===getComputedStyle(today).color)
       throw Error('Hidden calendar marker')
     date.click()
-    ;(await find('[data-tool=step4]')).click()
+    // Step 4 is in the Steps tab, fourth in the row of steps.
+    ;(await find('[data-tool=steps]')).click()
+    ;(await find('.ri-step-navigation button:nth-child(4)')).click()
     await find('[data-inventory=step4]')
     ;(await find('[data-tool=account]')).click()
     await checkAccountNavigation()
