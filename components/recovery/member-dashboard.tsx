@@ -36,8 +36,8 @@ import { RenewalConsent, SubscriptionPlanPicker } from "./subscription-plans";
 import { isBillingPlan, pendingDeletionBilling, renewalConsentRequired, renewalConsentVersion, type BillingPlan } from "@/lib/subscription-plans";
 import { useSerenityJournal } from "./serenity";
 const ReflectionJournal = React.lazy(() => import("./reflection-journal").then(m => ({default: m.ReflectionJournal})));
-import { reflectionLabels, reflectionText } from "@/lib/reflection-copy";
-import { isReflectionKind, reflectionKinds, reflectionSlugs, type ReflectionKind } from "@/lib/reflection-journals";
+import { reflectionLabels, reflectionText, stepToolLabels } from "@/lib/reflection-copy";
+import { isReflectionKind, stepToolSlugs, stepTools, type ReflectionKind, type StepTool } from "@/lib/reflection-journals";
 
 const Step4Preview = React.lazy(() => import("./step4-inventory").then(m => ({default:m.Step4Inventory})));
 const InventoryExport = React.lazy(() => import("./inventory-export").then(m => ({default:m.InventoryExport})));
@@ -92,6 +92,9 @@ export function MemberDashboard() {
   const [activeType, setActiveType] = React.useState<MemberTool>("step10");
   const [step4Dirty, setStep4Dirty] = React.useState(false);
   const [reflectionDirty, setReflectionDirty] = React.useState(false);
+  const lastStep = React.useRef<Exclude<StepTool, "step10">>("step1");
+  const inSteps = activeType === "step4" || isReflectionKind(activeType);
+  React.useEffect(() => { if (activeType === "step4" || isReflectionKind(activeType)) lastStep.current = activeType; }, [activeType]);
   const [step10Dirty, setStep10Dirty] = React.useState(false);
   const [reflectionDate, setReflectionDate] = React.useState(todayIso);
   const [analyticsVersion, setAnalyticsVersion] = React.useState(0);
@@ -131,7 +134,7 @@ export function MemberDashboard() {
     const timer = window.setTimeout(() => {
       if (isBillingPlan(plan)) { setBillingPlan(plan); setActiveType("account"); setUpgradeOpen(true); }
       if (tool === "account") setActiveType("account");
-      if (isReflectionKind(tool)) setActiveType(tool);
+      if (isReflectionKind(tool) || tool === "step4") setActiveType(tool);
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -427,6 +430,11 @@ export function MemberDashboard() {
     {trialProgress && <p>{trialProgress}</p>}
   </section>;
 
+  // Every step in order. Step 10 opens its own daily tab; the others open here.
+  const stepNavigation = <nav className="ri-inventory-mode ri-reflection-navigation ri-step-navigation" aria-label={reflectionText(language, "allSteps")}>
+    {stepTools.map((step) => <button type="button" className="button button-outline ri-journal-step-button" key={step} aria-pressed={activeType === step} onClick={() => switchTool(step, reflectionDate)}><small>{reflectionText(language, stepToolLabels[step].label)}</small>{reflectionText(language, stepToolLabels[step].title)}</button>)}
+  </nav>;
+
   return (
     <JournalToday.Provider value={today}>
     <main className="member-page">
@@ -456,8 +464,7 @@ export function MemberDashboard() {
             <div className="member-inventory-tools">
               <div className="workspace-tabs member-workspace-tabs" role="tablist" onKeyDown={navigateTabs} aria-label={t("Choose a member tool", "انتخاب ابزار اعضا")}>
                 <button className={`workspace-tab${activeType === "step10" ? " is-active" : ""}`} type="button" onClick={() => switchTool("step10")} role="tab" aria-selected={activeType === "step10"} tabIndex={activeType === "step10" ? 0 : -1}><span>{t("Step 10 Daily Inventory", "ترازنامه روزانه قدم دهم")}</span></button>
-                <button className={`workspace-tab${activeType === "step4" ? " is-active" : ""}`} type="button" onClick={() => switchTool("step4")} role="tab" aria-selected={activeType === "step4"} tabIndex={activeType === "step4" ? 0 : -1}><span>{t("Step 4 Personal Inventory", "ترازنامه شخصی قدم چهارم")}</span></button>
-                <button className={`workspace-tab${isReflectionKind(activeType) ? " is-active" : ""}`} type="button" onClick={() => { if (!isReflectionKind(activeType)) switchTool(reflectionKinds[0]); }} role="tab" aria-selected={isReflectionKind(activeType)} tabIndex={isReflectionKind(activeType) ? 0 : -1}><span>{reflectionText(language, "moreJournals")}</span></button>
+                <button className={`workspace-tab${inSteps ? " is-active" : ""}`} type="button" onClick={() => { if (!inSteps) switchTool(lastStep.current); }} role="tab" aria-selected={inSteps} tabIndex={inSteps ? 0 : -1}><span>{reflectionText(language, "allSteps")}</span></button>
                 <button className={`workspace-tab${activeType === "analytics" ? " is-active" : ""}`} type="button" onClick={() => switchTool("analytics")} role="tab" aria-selected={activeType === "analytics"} tabIndex={activeType === "analytics" ? 0 : -1}><BarChart3 size={16} /><span>{t("Analytics", "تحلیل")}</span></button>
                 <button className={`workspace-tab${activeType === "learning" ? " is-active" : ""}`} type="button" onClick={() => switchTool("learning")} role="tab" aria-selected={activeType === "learning"} tabIndex={activeType === "learning" ? 0 : -1}><BookOpenText size={16} /><span>{t("Learn", "یادگیری")}</span></button>
                 <button className={`workspace-tab${activeType === "account" ? " is-active" : ""}`} type="button" onClick={() => switchTool("account")} role="tab" aria-selected={activeType === "account"} tabIndex={activeType === "account" ? 0 : -1}><UserRound size={16} /><span>{t("Account", "حساب")}</span></button>
@@ -527,12 +534,10 @@ export function MemberDashboard() {
               refreshKey={analyticsVersion}
             />
           ) : activeType === "step4" ? (
-            account.membershipActive ? <Step4Workspace onOpenLearning={() => switchTool("learning")} onDirtyChange={setStep4Dirty} /> : <section className="dashboard-card"><LockKeyhole size={24} /><h3>{t("Step 4 is included with a paid subscription", "قدم ۴ همراه با اشتراک پولی است")}</h3><p>{t("Your free account includes 30 free days of Step 10. Choose a paid plan to save Step 4 workbooks and use the AI guide.", "حساب رایگان شامل ۳۰ روز رایگان قدم ۱۰ است. برای ذخیره دفترهای قدم ۴ و استفاده از راهنمای هوش مصنوعی، طرح پولی انتخاب کنید.")}</p><a href="#upgrade-options" className="button button-outline" onClick={openUpgrade}>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</a><details className="journal-preview"><DisclosureSummary icon={BookOpenText} expandedLabel={t("Hide Step 4 preview", "پنهان کردن پیش‌نمایش قدم ۴")}>{t("Try Step 4", "قدم چهارم را امتحان کنید")}</DisclosureSummary><p>{t("Demo mode: your changes stay on this page and disappear when it closes.", "حالت نمایشی: تغییرها فقط در این صفحه هستند و با بستن آن پاک می‌شوند.")}</p><Step4Preview demo /></details></section>
+            <>{stepNavigation}{account.membershipActive ? <Step4Workspace onOpenLearning={() => switchTool("learning")} onDirtyChange={setStep4Dirty} /> : <section className="dashboard-card"><LockKeyhole size={24} /><h3>{t("Step 4 is included with a paid subscription", "قدم ۴ همراه با اشتراک پولی است")}</h3><p>{t("Your free account includes 30 free days of Step 10. Choose a paid plan to save Step 4 workbooks and use the AI guide.", "حساب رایگان شامل ۳۰ روز رایگان قدم ۱۰ است. برای ذخیره دفترهای قدم ۴ و استفاده از راهنمای هوش مصنوعی، طرح پولی انتخاب کنید.")}</p><a href="#upgrade-options" className="button button-outline" onClick={openUpgrade}>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</a><details className="journal-preview"><DisclosureSummary icon={BookOpenText} expandedLabel={t("Hide Step 4 preview", "پنهان کردن پیش‌نمایش قدم ۴")}>{t("Try Step 4", "قدم چهارم را امتحان کنید")}</DisclosureSummary><p>{t("Demo mode: your changes stay on this page and disappear when it closes.", "حالت نمایشی: تغییرها فقط در این صفحه هستند و با بستن آن پاک می‌شوند.")}</p><Step4Preview demo /></details></section>}</>
           ) : isReflectionKind(activeType) ? (
             <>
-              <nav className="ri-inventory-mode ri-reflection-navigation" aria-label={reflectionText(language, "moreJournals")}>
-                {reflectionKinds.map((kind) => <button type="button" className="button button-outline ri-journal-step-button" key={kind} aria-pressed={activeType === kind} onClick={() => switchTool(kind, reflectionDate)}><small>{reflectionText(language, reflectionLabels[kind].label)}</small>{reflectionText(language, kind)}</button>)}
-              </nav>
+              {stepNavigation}
               {account.membershipActive ? <ReflectionJournal key={activeType} kind={activeType} initialDate={reflectionDate} onDirtyChange={setReflectionDirty} /> : (
                 <section className="dashboard-card">
                   <LockKeyhole size={24} aria-hidden="true" />
@@ -544,7 +549,7 @@ export function MemberDashboard() {
                   <p>{reflectionText(language, "paidJournals")}</p>
                   <div className="ri-reflection-actions">
                     <a href="#upgrade-options" className="button button-outline" onClick={openUpgrade}>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</a>
-                    <a href={localizedPath(language, "/learn/" + reflectionSlugs[activeType])} className="text-link">{t("Read guide", "مطالعه راهنما")}</a>
+                    <a href={localizedPath(language, "/learn/" + stepToolSlugs[activeType])} className="text-link">{t("Read guide", "مطالعه راهنما")}</a>
                   </div>
                 </section>
               )}
@@ -602,8 +607,8 @@ export function MemberDashboard() {
             />
           ) : (
             <>
-              <nav className="ri-reflection-actions ri-reflection-navigation" aria-label={reflectionText(language, "moreJournals")}>
-                {reflectionKinds.map((kind) => <a className="button button-outline ri-journal-step-button" key={kind} href={localizedPath(language, "/learn/" + reflectionSlugs[kind])}><small>{reflectionText(language, reflectionLabels[kind].label)}</small>{reflectionText(language, reflectionLabels[kind].guide)}</a>)}
+              <nav className="ri-reflection-actions ri-reflection-navigation" aria-label={reflectionText(language, "allSteps")}>
+                {stepTools.map((step) => <a className="button button-outline ri-journal-step-button" key={step} href={localizedPath(language, "/learn/" + stepToolSlugs[step])}><small>{reflectionText(language, stepToolLabels[step].label)}</small>{reflectionText(language, isReflectionKind(step) ? reflectionLabels[step].guide : stepToolLabels[step].title)}</a>)}
               </nav>
               <RecoveryLearningCenter />
             </>

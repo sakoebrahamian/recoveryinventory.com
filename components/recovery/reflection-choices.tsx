@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { formatDisplayDate, todayIso } from "@/lib/inventory";
-import type { Language } from "@/lib/languages";
+import { isRtlLanguage, type Language } from "@/lib/languages";
 import { reflectionChoiceText, reflectionText, type ReflectionMessage } from "@/lib/reflection-copy";
 import {
   amendsPeople, entryPattern, isMultiChoiceField, multiChoiceValues, reflectionChoiceCounts, reflectionChoiceFields, reflectionChoices,
@@ -113,7 +113,7 @@ export function AmendsPeopleList({ entries, onOpen }: { entries: readonly Reflec
           {people.map((person) => (
             <li key={person.key}>
               <button type="button" className="text-link" onClick={() => onOpen(person.latestDate)}><bdi>{person.initials}</bdi></button>
-              <span>{person.status ? reflectionChoiceText(language, "amendsStatus", person.status) : text("noStatus")}</span>
+              <span>{person.firstStatus && person.firstStatus !== person.status && <>{reflectionChoiceText(language, "amendsStatus", person.firstStatus)} {isRtlLanguage(language) ? "←" : "→"} </>}{person.status ? reflectionChoiceText(language, "amendsStatus", person.status) : text("noStatus")}</span>
               <small>{formatDisplayDate(person.latestDate, language)} · {text("entryCount").replace("{count}", number.format(person.count))}</small>
             </li>
           ))}

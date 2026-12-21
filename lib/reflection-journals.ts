@@ -5,6 +5,10 @@ import type { Language } from "./languages";
 export const reflectionKinds = ["step1", "step2", "step3", "step5", "step67", "step89", "step11", "step12"] as const;
 export type ReflectionKind = (typeof reflectionKinds)[number];
 
+/** All twelve steps in order, as members see them in the Steps 1–12 tab. */
+export const stepTools = ["step1", "step2", "step3", "step4", "step5", "step67", "step89", "step10", "step11", "step12"] as const;
+export type StepTool = (typeof stepTools)[number];
+
 /** The first three journals live in reflection_journals; journals added later live in step_journals. */
 const legacyReflectionKinds: readonly ReflectionKind[] = ["step67", "step89", "step11"];
 export function reflectionTable(kind: ReflectionKind) {
@@ -153,6 +157,12 @@ export const reflectionSlugs: Record<ReflectionKind, string> = {
   step11: "morning-reflection-habit",
   step12: "service-log",
 };
+/** Guide pages for every step, in the same order as the Steps 1–12 tab. */
+export const stepToolSlugs: Record<StepTool, string> = {
+  ...reflectionSlugs,
+  step4: "step-4-personal-inventory",
+  step10: "step-10-daily-inventory",
+};
 export const resourceSlug = "fellowship-resources";
 
 export function isReflectionKind(value: unknown): value is ReflectionKind {
@@ -236,9 +246,9 @@ export function trackedPatterns(entries: readonly ReflectionEntry[]) {
   return [...tracked.values()].sort((a, b) => b.count - a.count);
 }
 
-export type AmendsPerson = { key: string; initials: string; latestDate: string; status?: string; count: number };
+export type AmendsPerson = { key: string; initials: string; latestDate: string; status?: string; firstStatus?: string; count: number };
 
-/** Groups Steps 8 and 9 entries by initials. Each person shows the newest status and entry date. */
+/** Groups Steps 8 and 9 entries by initials. Each person shows the newest and first status and the newest entry date. */
 export function amendsPeople(entries: readonly ReflectionEntry[]): AmendsPerson[] {
   const people = new Map<string, AmendsPerson>();
   for (const { date, payload } of [...entries].sort((a, b) => b.date.localeCompare(a.date))) {
@@ -249,8 +259,10 @@ export function amendsPeople(entries: readonly ReflectionEntry[]): AmendsPerson[
     if (existing) {
       existing.count += 1;
       existing.status ??= payload.amendsStatus;
+      // Entries are read newest first, so the last status seen is the first one recorded.
+      if (payload.amendsStatus) existing.firstStatus = payload.amendsStatus;
     } else {
-      people.set(key, { key, initials, latestDate: date, status: payload.amendsStatus, count: 1 });
+      people.set(key, { key, initials, latestDate: date, status: payload.amendsStatus, firstStatus: payload.amendsStatus, count: 1 });
     }
   }
   return [...people.values()].sort((a, b) => a.initials.localeCompare(b.initials));
