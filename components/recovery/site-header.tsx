@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { House, Menu } from "lucide-react";
 import { localizedPath } from "@/lib/languages";
 
 /* eslint-disable @next/next/no-html-link-for-pages -- Native navigation avoids a production client-router interception issue. */
@@ -34,6 +34,7 @@ export function SiteHeader({
     ? (english: string, farsi: string) => translateForLanguage(language, english, farsi)
     : contextTranslate;
   const learnHref = localizedPath(language, "/learn");
+  const homeHref: `/${string}` = language === "en" ? "/" : `/?lang=${language}`;
   const { signedIn, loginHref } = usePublicNavigation(language);
 
   React.useEffect(() => {
@@ -45,6 +46,7 @@ export function SiteHeader({
       <div className="site-header-inner">
         <BrandMark />
         <nav className="desktop-nav" aria-label={t("Primary navigation", "ناوبری اصلی")}>
+          <a href={homeHref} className="nav-home">{t("Home", "خانه")}</a>
           <a href="/demo">{t("Demo", "نسخه نمایشی")}</a>
           <a href={learnHref}>{t("Learn", "یادگیری")}</a>
           <a href={"/pricing?lang=" + language}>{t("Pricing", "قیمت‌ها")}</a>
@@ -52,6 +54,8 @@ export function SiteHeader({
           <a href={localizedPath(language, "/contact")}>{t("Contact Us", "تماس با ما")}</a>
         </nav>
         <div className="header-actions">
+          {/* The same Home button as member pages, for screens where the navigation links are in the menu. */}
+          <a href={homeHref} className="button button-small button-outline header-home"><House size={16} aria-hidden="true" />{t("Home", "خانه")}</a>
           <LanguageToggle languageOverride={languageOverride} languageRoutes={languageRoutes} />
           <div className="desktop-theme"><ThemePicker language={language} /></div>
           <HeaderMenu className="public-menu">

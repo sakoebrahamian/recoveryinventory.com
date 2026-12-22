@@ -77,11 +77,9 @@ async function check(p,label){
     const visible=el=>el.offsetWidth>0&&getComputedStyle(el).visibility!=='hidden'
     const backs=[...document.querySelectorAll('[data-back]')].filter(visible)
     const tabs=[...document.querySelectorAll('.member-workspace-tabs .workspace-tab')].filter(visible)
-    // Home shows in the workspace on every section except Step 10.
-    const memberHomes=[...document.querySelectorAll('.member-header .member-home')].filter(visible)
-    const tab=document.documentElement.dataset.tab
-    const homeExpected=document.documentElement.dataset.page==='/app'&&!!tab&&tab!=='step10'?1:0
-    const issue=[...backs,...tabs,...memberHomes].filter(el=>{
+    // Every screen has exactly one Home button in its top bar.
+    const appHomes=[...document.querySelectorAll('.member-header .member-home,.site-header .header-home,.site-header .nav-home')].filter(visible)
+    const issue=[...backs,...tabs,...appHomes].filter(el=>{
       const r=el.getBoundingClientRect(), hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
       return !el.contains(hit)||r.left< -1||r.right>innerWidth+1||r.top< -1||r.bottom>innerHeight+1||r.height<40
     })
@@ -90,10 +88,10 @@ async function check(p,label){
     const gap=document.documentElement.dataset.page==='/app'&&tabBar&&visible(tabBar)?Math.round(innerHeight-tabBar.getBoundingClientRect().bottom):0
     return {clipped:document.documentElement.scrollWidth-innerWidth,backs:backs.length,first,bars,gap,
       tabs:document.documentElement.dataset.page==='/app'?tabs.length:4,bad:issue.map(e=>e.innerText),
-      homes:[...document.querySelectorAll('[data-home],.page-jumps')].filter(visible).length,memberHomes:memberHomes.length,homeExpected,
+      homes:[...document.querySelectorAll('[data-home],.page-jumps')].filter(visible).length,appHomes:appHomes.length,
       failure:document.body.innerText.includes('Could not open this page.')||document.body.innerText.includes('This page is unavailable')}
   })
-  assert.ok(result.clipped<2&&!result.gap&&!result.bad.length&&result.backs===(result.first?0:1)&&result.bars===1&&result.tabs===4&&!result.homes&&result.memberHomes===result.homeExpected&&!result.failure,label+' '+JSON.stringify(result))
+  assert.ok(result.clipped<2&&!result.gap&&!result.bad.length&&result.backs===(result.first?0:1)&&result.bars===1&&result.tabs===4&&!result.homes&&result.appHomes===1&&!result.failure,label+' '+JSON.stringify(result))
 }
 async function rotate(p,label){
   for(const [a,b] of sizes){
@@ -215,10 +213,14 @@ for(const engine of [chromium,webkit]){
       await p.locator('.ri-reflection-heading').waitFor()
       await check(p,'other journal '+i)
     }
-    // Home returns to Step 10 and is not shown there.
+    // Home returns to Step 10. On Step 10 it stays there and goes back to the top.
     await p.locator('.member-header .member-home:visible').click()
     await p.locator('.member-workspace-tabs [data-tool=step10].is-active').waitFor()
-    assert.equal(await p.locator('.member-header .member-home:visible').count(),0)
+    await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight))
+    await p.locator('.member-header .member-home:visible').click()
+    await p.locator('.member-workspace-tabs [data-tool=step10].is-active').waitFor()
+    await where(p,'/app')
+    assert.equal(await p.evaluate(()=>Math.round(scrollY)),0)
     await change(p,'analytics')
     await p.locator('.analytics-header').waitFor()
     await change(p,'learning')

@@ -267,6 +267,8 @@
   .site-floating-tools .serenity-launcher:not([hidden]) {position:fixed;inset-block-end:1rem;inset-inline-end:1rem;z-index:46}
   .site-floating-tools:has(.serenity-panel:not([hidden])) .marketing-analytics-notice {display:none}
   .site-header .header-actions .header-login {display:inline-flex;width:auto;min-height:44px;white-space:nowrap}
+  /* Home is a navigation link on wide screens and a button once the links move into the menu. */
+  .site-header .header-actions .header-home {display:none;align-items:center;gap:.35rem;width:auto;min-height:44px;white-space:nowrap}
   .landing-v2 .ri-hero-copy,.landing-v2 .ri-membership>* {min-width:0}
   html[dir=rtl] .landing-v2 .ri-hero-copy h1,html[dir=rtl] .landing-v2 .ri-section :is(h2,h1) {letter-spacing:normal;line-height:1.3}
 }
@@ -278,6 +280,7 @@
   .site-header .header-actions > * {width:auto;flex:none}
   .site-header .header-actions .language-toggle {width:10rem}
   .site-header .header-actions .public-menu {width:44px}
+  .site-header .header-actions .header-home {display:inline-flex}
   .member-page .member-inventory-heading .member-workspace-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media screen and (max-width:940px) {
@@ -302,7 +305,7 @@
   .site-header .header-actions {gap:.2rem;min-width:0;flex:1 1 auto}
   .site-header .header-actions .language-toggle {flex:0 1 8rem;min-width:4.5rem;max-width:8rem;padding-inline:.3rem}
   .site-header .header-actions select {font-size:.9rem;min-height:42px;padding-inline:.4rem;max-width:100%}
-  .site-header .header-actions .header-login {font-size:.9rem;padding-inline:.65rem}
+  .site-header .header-actions :is(.header-login,.header-home) {font-size:.9rem;padding-inline:.65rem}
   .site-header .brand-words {display:none}
   .member-page .member-topbar :is(.member-home,.member-settings>summary.button) {padding-inline:.6rem;gap:.35rem;font-size:.9rem;white-space:nowrap}
   .site-header .brand-logo-icon,.member-header .brand-logo-icon {width:40px;height:40px}
@@ -382,6 +385,12 @@
   .subscription-plan-price small, .account-card-header p, .login-method-picker button :is(strong,small),
   .form-stack .form-field label, .form-stack .fine-print {font-size:.9rem;line-height:1.5}
   .site-footer .footer-links a {display:inline-flex;align-items:center;min-height:2rem}
+  /* Long translated footer links wrap inside their column instead of widening the page. */
+  .site-footer .footer-links {grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
+  .site-footer .footer-links a {min-width:0;overflow-wrap:break-word}
+}
+@media screen and (max-width:420px) {
+  .site-footer .footer-links {column-gap:1rem}
 }
 @media screen and (max-width:900px) {
   .site-footer .footer-links a {min-height:44px}
@@ -392,6 +401,12 @@
 /* Give translated Home and Menu labels room before showing the full wordmark. */
 @container member-brand (max-width:11rem) {
   .member-brand .brand-words {display:none}
+}
+/* Narrow phones: long translated labels wrap instead of overlapping. */
+@media screen and (max-width:420px) {
+  .site-header .header-actions :is(.header-login,.header-home) {flex:0 1 auto;min-width:0;white-space:normal;overflow-wrap:normal;word-break:normal;line-height:1.15;padding-inline:.45rem;font-size:.86rem}
+  .site-header .header-actions .header-home svg {display:none}
+  .site-header .header-actions .language-toggle {flex:0 1 6.5rem;min-width:4rem}
 }
 @media screen and (max-width:365px) {
   .site-header .header-actions .language-toggle {padding-inline:0}
