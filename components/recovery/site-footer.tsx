@@ -31,6 +31,8 @@ export function SiteFooter({ language: languageOverride, hideGuidance }: { hideG
         </div>
         <div className="footer-links">
           <FullPageLink href="/demo">{t("Demo", "نسخه نمایشی")}</FullPageLink>
+          {/* Flip Side is an English-only game. */}
+          {language === "en" && <FullPageLink href="/flip-side">Flip Side</FullPageLink>}
           <a href={learnHref}>{t("Learn", "یادگیری")}</a>
           <a href={localizedPath(language, "/blog")}>{blogCopy[language].title}</a>
           <a href={"/demo?step=analytics&lang=" + language}>{t("Analytics demo", "نسخه نمایشی تحلیل")}</a>

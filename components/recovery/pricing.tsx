@@ -9,6 +9,7 @@ import { trialRule } from "@/lib/trial-copy";
 import type { BillingPlan } from "@/lib/subscription-plans";
 import { MemberTestimonial } from "./member-testimonials";
 import { SubscriptionPlanPicker } from "./subscription-plans";
+import { FullPageLink } from "./full-page-link";
 import { useLanguage } from "./language-provider";
 import { usePublicNavigation } from "./use-public-navigation";
 
@@ -23,6 +24,8 @@ export function PlanComparison() {
     [t("Serenity AI guide","راهنمای هوش مصنوعی سرنیتی"),sample,t("Live chat","گفت‌وگوی زنده")],
     [t("Step 10 analytics","تحلیل قدم ۱۰"),included,included],
     [t("Share and export","اشتراک و خروجی"),included,included],
+    // Flip Side is an English-only game, so only the English table lists it.
+    ...(language === "en" ? [["Flip Side practice game", <FullPageLink key="flip-side" href="/flip-side">Sample</FullPageLink>, included]] : []),
   ];
   return <div className="plan-comparison">
     <table>

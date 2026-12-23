@@ -3040,5 +3040,6 @@
   "This workbook": "Questo quaderno",
   "Earlier workbook": "Quaderno precedente",
   "Last edited": "Ultima modifica",
-  "{count} days from start to last edit": "{count} giorni dall’inizio all’ultima modifica"
+  "{count} days from start to last edit": "{count} giorni dall’inizio all’ultima modifica",
+  "Then and now summaries let you compare where you started with where you are now.": "I riepiloghi “Prima e adesso” ti permettono di confrontare il punto di partenza con dove sei ora."
 }
