@@ -6,7 +6,7 @@
  */
 import type { StepTool } from "./reflection-journals";
 
-export const flipSideTagline = "Practice and learn while you play Flip Side.";
+export { flipSideMotto, flipSideMottoMore, flipSideTagline } from "./flip-side-brand";
 
 export type Mood = "calm" | "troubled" | "relieved";
 export type Cast = "maya" | "leo" | "ruth" | "andre" | "dana" | "sam";

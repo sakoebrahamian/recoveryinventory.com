@@ -1615,6 +1615,7 @@ export const spanishTranslations: Record<string, string> = {
   "AI use and limits": "Uso de la IA y límites",
   "Serenity AI reflection guide": "Serenity, guía de reflexión con IA",
   "Explore Step 10, Step 4, sample charts, and the learning tools without an account. Demo entries are temporary. Open Serenity to try a sample conversation.": "Explora el Paso 10, el Paso 4, las gráficas de ejemplo y las herramientas de aprendizaje sin una cuenta. Las entradas de demostración son temporales. Abre Serenity para probar una conversación de ejemplo.",
+  "Explore Step 10, Step 4, the step journals, sample charts, and the learning tools without an account. Demo entries are temporary. Open Serenity to try a sample conversation.": "Explora el Paso 10, el Paso 4, los diarios de los Pasos, las gráficas de ejemplo y las herramientas de aprendizaje sin una cuenta. Las entradas de demostración son temporales. Abre Serenity para probar una conversación de ejemplo.",
   "Share pattern map": "Compartir mapa de patrones",
   "Export pattern map": "Exportar mapa de patrones",
   "Preview pattern map": "Ver mapa de patrones",
