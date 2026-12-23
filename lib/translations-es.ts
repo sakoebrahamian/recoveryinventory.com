@@ -1920,4 +1920,5 @@ export const spanishTranslations: Record<string, string> = {
   "My part": "Mi parte",
   "Something went wrong. Please try again.": "Algo salió mal. Inténtalo de nuevo.",
   "Create a free account": "Crear una cuenta gratuita",
+  "Then and now summaries let you compare where you started with where you are now.": "Los resúmenes «Antes y ahora» te permiten comparar dónde empezaste con dónde estás ahora.",
 };
