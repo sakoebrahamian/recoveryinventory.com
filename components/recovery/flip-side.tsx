@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- the game's art is small, pre-sized WebP in /public/flip-side */
 
 import * as React from "react";
-import { ArrowLeft, BookOpen, Check, Copy, Grid3x3, Layers, MapPin, Search, Users } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, Copy, Grid3x3, Layers, LockKeyhole, MapPin, Search, Users } from "lucide-react";
 import { allPrinciples } from "@/lib/inventory";
 import type { StepTool } from "@/lib/reflection-journals";
 import {
@@ -15,6 +15,9 @@ import { useLanguage } from "./language-provider";
  * Flip Side, the practice game. English only; every word comes from lib/flip-side-content.ts.
  * It has no timer and no score, saves nothing to the account, and ends every stop at the journal.
  * "Visited" marks are a per-device convenience kept in this browser.
+ *
+ * The free sample ("demo") is Step 1 only, with a shorter visit to each stop: three cards, the
+ * Step's story and passage, two fixed everyday moments, a five-word puzzle and three table cards.
  */
 
 type StopKey = "cards" | "story" | "spot" | "scenes" | "words" | "table";
@@ -63,13 +66,20 @@ function drawScenes(): Draw[] {
   const picks = shuffle(flipSituations).filter(item => !seen.has(item.scene) && Boolean(seen.add(item.scene))).slice(0, 3);
   return picks.map(item => ({ title: item.text, scene: item.scene, defect: item.defect, principle: item.principle, why: item.why, options: optionsFor(item.principle, []) }));
 }
+/** The free sample's everyday moments: always the same two, from two different places. */
+function sampleScenes(): Draw[] {
+  const first = flipSituations[0];
+  const picks = [first, flipSituations.find(item => item.scene !== first.scene) ?? first];
+  return picks.map(item => ({ title: item.text, scene: item.scene, defect: item.defect, principle: item.principle, why: item.why, options: optionsFor(item.principle, []) }));
+}
 function drawTable(step: FlipStep) {
   return [...shuffle(step.table), ...shuffle(flipSteps.filter(other => other !== step).flatMap(other => other.table))];
 }
 const puzzleSize = 10;
 const directions = [[0, 1], [1, 0], [1, 1], [-1, 1]] as const;
-function makePuzzle(source: readonly string[]): Puzzle {
-  const words = shuffle(source).slice(0, 8).sort((a, b) => b.length - a.length);
+const countWords = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
+function makePuzzle(source: readonly string[], count = 8): Puzzle {
+  const words = shuffle(source).slice(0, count).sort((a, b) => b.length - a.length);
   for (let attempt = 0; attempt < 300; attempt++) {
     const letters: string[] = Array(puzzleSize * puzzleSize).fill("");
     const placed = words.every(word => {
@@ -228,7 +238,7 @@ function SpotStop({ passage, onDone }: { passage: Passage; onDone: () => void })
   </>;
 }
 
-function WordsStop({ puzzle, onNew, onDone }: { puzzle: Puzzle; onNew: () => void; onDone: () => void }) {
+function WordsStop({ puzzle, onNew, onDone }: { puzzle: Puzzle; onNew?: () => void; onDone: () => void }) {
   const [found, setFound] = React.useState<string[]>([]);
   const [got, setGot] = React.useState<number[]>([]);
   const [selection, setSelection] = React.useState<number[]>([]);
@@ -289,25 +299,28 @@ function WordsStop({ puzzle, onNew, onDone }: { puzzle: Puzzle; onNew: () => voi
     else { anchor.current = cell; setSelection([cell]); }
   }
   const done = found.length === puzzle.words.length;
+  const howMany = countWords[puzzle.words.length] ?? String(puzzle.words.length);
   return <>
     <p className="fs-eyebrow">Word game</p>
     <h3 className="fs-title">Word Garden</h3>
-    <p className="fs-lede">Eight words are planted in the grid: across, down, or on a slant. Drag across a word, or tap its first letter and then its last.</p>
+    <p className="fs-lede">{howMany} words are planted in the grid: across, down, or on a slant. Drag across a word, or tap its first letter and then its last.</p>
     <div className="fs-grid" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }} aria-label="Word search grid" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { dragFrom.current = null; release(); }}>
       {puzzle.letters.map((letter, cell) => <div key={cell} data-cell={cell} className={"fs-cell" + (selection.includes(cell) ? " is-selected" : got.includes(cell) ? " is-found" : "")}>{letter}</div>)}
     </div>
     <ul className="fs-words">{puzzle.words.map(word => <li key={word} className={found.includes(word) ? "is-found" : ""}>{word}</li>)}</ul>
-    <p className="fs-feedback fs-center" role="status">{done ? "All eight found." : ""}</p>
+    <p className="fs-feedback fs-center" role="status">{done ? `All ${howMany.toLowerCase()} found.` : ""}</p>
     <div className="fs-actions fs-center">
       {done && <button type="button" className="button button-primary" onClick={onDone}>Finish</button>}
-      <button type="button" className="button button-outline" onClick={onNew}>New puzzle</button>
+      {onNew && <button type="button" className="button button-outline" onClick={onNew}>New puzzle</button>}
     </div>
   </>;
 }
 
-function TableStop({ deck, onDone }: { deck: string[]; onDone: () => void }) {
+function TableStop({ deck, sample, onDone }: { deck: string[]; sample?: boolean; onDone: () => void }) {
   const [seats, setSeats] = React.useState(4);
   const [turn, setTurn] = React.useState<number | null>(null);
+  // The free sample deals its few cards once; a member's table keeps going round.
+  const lastCard = Boolean(sample) && turn !== null && turn + 1 >= deck.length;
   return <>
     <p className="fs-eyebrow">In person · one device</p>
     <h3 className="fs-title">Around the Table</h3>
@@ -326,42 +339,44 @@ function TableStop({ deck, onDone }: { deck: string[]; onDone: () => void }) {
       <Finish label="Deal the first card" onClick={() => setTurn(0)} />
     </> : <>
       <div className="fs-table-card" role="status"><span className="fs-turn">Person {(turn % seats) + 1} of {seats} reads aloud</span><p>{deck[turn % deck.length]}</p></div>
-      <p className="fs-lede">Take as long as the table needs. Keep going for as long as you like, or close the table when you are ready.</p>
+      <p className="fs-lede">{sample ? `Take as long as the table needs. Card ${turn + 1} of ${deck.length} in this sample.` : "Take as long as the table needs. Keep going for as long as you like, or close the table when you are ready."}</p>
       <div className="fs-actions">
-        <button type="button" className="button button-primary" onClick={() => setTurn(turn + 1)}>Pass to the next person</button>
-        <button type="button" className="button button-outline" onClick={onDone}>Close the table</button>
+        {!lastCard && <button type="button" className="button button-primary" onClick={() => setTurn(turn + 1)}>Pass to the next person</button>}
+        <button type="button" className={"button " + (lastCard ? "button-primary" : "button-outline")} onClick={onDone}>Close the table</button>
       </div>
     </>}
   </>;
 }
 
-function Close({ prompt, group, journal, onOpenJournal, onAgain, onHome }: { prompt: string; group: boolean; journal: StepTool; onOpenJournal?: (tool: StepTool) => void; onAgain: () => void; onHome: () => void }) {
+function Close({ prompt, group, journal, onOpenJournal, onAgain, onHome, sample, upgrade }: { prompt: string; group: boolean; journal: StepTool; onOpenJournal?: (tool: StepTool) => void; onAgain: () => void; onHome: () => void; sample?: boolean; upgrade?: React.ReactNode }) {
   const [copied, setCopied] = React.useState(false);
   async function copy() {
     try { await navigator.clipboard.writeText(prompt); setCopied(true); } catch { setCopied(false); }
   }
   return <div className="fs-close">
     <img className="fs-scene" src={art("journal")} alt="An open, blank notebook and a pen on a desk by a window." width={1350} height={900} />
-    <p className="fs-eyebrow">{group ? "Table closed" : "Stop visited"}</p>
+    <p className="fs-eyebrow">{sample ? "Sample stop finished" : group ? "Table closed" : "Stop visited"}</p>
     <h3 className="fs-title">Carry it to your journal</h3>
     <p className="fs-prompt">{prompt}</p>
     <p className="fs-lede">{group ? "Each person writes in their own journal, on their own device or on paper. Nothing said at the table is recorded." : "Writing it down is the part that counts. Nothing from the game is saved to your account."}</p>
+    {sample && <p className="fs-lede">That was a short sample from Step 1. Members get every stop on all twelve Steps, with their journal one tap away. Flip Side is included with a paid membership.</p>}
     <div className="fs-actions">
-      {onOpenJournal && <button type="button" className="button button-primary" onClick={() => onOpenJournal(journal)}>Open my {journalNames[journal]}</button>}
+      {sample && upgrade}
+      {!sample && onOpenJournal && <button type="button" className="button button-primary" onClick={() => onOpenJournal(journal)}>Open my {journalNames[journal]}</button>}
       <button type="button" className="button button-outline" onClick={copy}>{copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied ? "Copied" : "Copy the prompt"}</button>
       <button type="button" className="button button-outline" onClick={onAgain}>Play this stop again</button>
-      <button type="button" className="button button-outline" onClick={onHome}>Back to the path</button>
+      <button type="button" className="button button-outline" onClick={onHome}>{sample ? "Back to the sample" : "Back to the path"}</button>
     </div>
   </div>;
 }
 
 type FlipSideProps = {
-  /** "full" for paid members. "demo" shows three Step 1 cards to visitors and free accounts. */
+  /** "full" for paid members. "demo" is the free sample for visitors and free accounts: Step 1 only, a short visit to each stop. */
   mode: "full" | "demo";
   /** Keeps one device's "visited" marks separate for each account. */
   storageScope?: string;
   onOpenJournal?: (tool: StepTool) => void;
-  /** Shown at the end of the demo: where to see the paid plans. */
+  /** Shown in the demo: where to see the paid plans. */
   upgrade?: React.ReactNode;
   /** Set false where the page already shows the motto as its own heading. */
   motto?: boolean;
@@ -385,9 +400,9 @@ export function FlipSide({ mode, storageScope, onOpenJournal, upgrade, motto = t
   function start(stop: StopKey) {
     const run = ++runs.current;
     if (stop === "cards") go({ kind: "cards", deck: drawCards(step), run });
-    else if (stop === "scenes") go({ kind: "scenes", deck: drawScenes(), run });
-    else if (stop === "words") go({ kind: "words", puzzle: makePuzzle(step.words), run });
-    else if (stop === "table") go({ kind: "table", deck: drawTable(step), run });
+    else if (stop === "scenes") go({ kind: "scenes", deck: demo ? sampleScenes() : drawScenes(), run });
+    else if (stop === "words") go({ kind: "words", puzzle: demo ? makePuzzle(step.words, 5) : makePuzzle(step.words), run });
+    else if (stop === "table") go({ kind: "table", deck: demo ? step.table.slice(0, 3) : drawTable(step), run });
     else go({ kind: stop, run });
   }
   function finish(stop: StopKey, prompt: string) {
@@ -404,9 +419,9 @@ export function FlipSide({ mode, storageScope, onOpenJournal, upgrade, motto = t
     { key: "cards", icon: <Layers aria-hidden="true" />, name: "Flip Side cards", about: "Three cards. Match each defect to the principle that answers it." },
     { key: "story", icon: <BookOpen aria-hidden="true" />, name: step.story.title, about: `A story. You choose what ${flipCast[step.story.who].name} does, then see what follows.` },
     { key: "spot", icon: <Search aria-hidden="true" />, name: step.passage.title, about: "Read a short passage and tap the lines where a defect is hiding." },
-    { key: "scenes", icon: <MapPin aria-hidden="true" />, name: "Everyday moments", about: "Three ordinary situations, drawn at random. Choose the principle to practice." },
-    { key: "words", icon: <Grid3x3 aria-hidden="true" />, name: "Word Garden", about: "Find eight words in the grid. A new puzzle every time." },
-    { key: "table", icon: <Users aria-hidden="true" />, name: "Around the Table", about: "For a group in the same room. One device, passed around." },
+    { key: "scenes", icon: <MapPin aria-hidden="true" />, name: "Everyday moments", about: demo ? "Two ordinary situations. Choose the principle to practice." : "Three ordinary situations, drawn at random. Choose the principle to practice." },
+    { key: "words", icon: <Grid3x3 aria-hidden="true" />, name: "Word Garden", about: demo ? "Find five words in the grid." : "Find eight words in the grid. A new puzzle every time." },
+    { key: "table", icon: <Users aria-hidden="true" />, name: "Around the Table", about: demo ? "For a group in the same room. One device, passed around. Three sample cards." : "For a group in the same room. One device, passed around." },
   ];
 
   return <section className="fs-root" ref={top} tabIndex={-1} lang="en" dir="ltr" aria-label="Flip Side">
@@ -415,29 +430,26 @@ export function FlipSide({ mode, storageScope, onOpenJournal, upgrade, motto = t
       {language !== "en" && <p className="fs-english">Flip Side is available in English for now.</p>}
     </header>
 
-    {view.kind !== "home" && view.kind !== "close" && <button type="button" className="fs-back" onClick={() => go({ kind: "home" })}><ArrowLeft size={16} aria-hidden="true" />Back to the path</button>}
+    {view.kind !== "home" && view.kind !== "close" && <button type="button" className="fs-back" onClick={() => go({ kind: "home" })}><ArrowLeft size={16} aria-hidden="true" />{demo ? "Back to the sample" : "Back to the path"}</button>}
 
-    {view.kind === "home" && demo && <div className="fs-demo">
-      <img className="fs-scene" src={art("welcome")} alt="A person seen from behind at the start of a trail that leads over green hills toward a low sun." width={1350} height={900} />
-      <h3 className="fs-title">Three sample cards from Step 1</h3>
-      <p className="fs-lede">Flip Side is a calm practice game for the Twelve Steps. Each card shows a character defect, and you choose the principle that answers it. There is no timer and no score.</p>
-      <Finish label="Play three sample cards" onClick={() => start("cards")} />
-    </div>}
-
-    {view.kind === "home" && !demo && <>
+    {view.kind === "home" && <>
       <div className="fs-hero">
         <img src={stepArt(step.step)} alt="" width={1600} height={900} />
         <div className="fs-hero-text">
-          <p className="fs-eyebrow">Step {step.step} of 12</p>
+          <p className="fs-eyebrow">{demo ? "Free sample · " : ""}Step {step.step} of 12</p>
           <h3 className="fs-title">{step.title}</h3>
           <ul className="fs-chips">{step.principles.map(id => <li key={id}>{nameOf(id)}</li>)}</ul>
         </div>
       </div>
-      <div className="fs-steps" role="group" aria-label="Choose a Step">
-        {flipSteps.map((item, index) => <button key={item.step} type="button" className="fs-step" aria-pressed={index === stepIndex} aria-label={`Step ${item.step}: ${item.title}`} onClick={() => setStepIndex(index)}>
-          {item.step}{(visited[item.step] ?? []).length > 0 && <i aria-hidden="true" />}
-        </button>)}
+      {demo && <p className="fs-lede">Flip Side is a calm practice game for the Twelve Steps. This free sample is a short visit to each of the six stops on Step 1. There is no timer and no score.</p>}
+      <div className="fs-steps" role="group" aria-label={demo ? "Steps. The sample opens Step 1." : "Choose a Step"}>
+        {flipSteps.map((item, index) => demo
+          ? <button key={item.step} type="button" className="fs-step" aria-pressed={index === 0} disabled={index > 0} aria-label={`Step ${item.step}: ${item.title}${index > 0 ? ", for members" : ""}`}>{item.step}</button>
+          : <button key={item.step} type="button" className="fs-step" aria-pressed={index === stepIndex} aria-label={`Step ${item.step}: ${item.title}`} onClick={() => setStepIndex(index)}>
+            {item.step}{(visited[item.step] ?? []).length > 0 && <i aria-hidden="true" />}
+          </button>)}
       </div>
+      {demo && <p className="fs-locked"><LockKeyhole size={15} aria-hidden="true" />Steps 2 to 12 open with a paid membership.</p>}
       <ol className="fs-stops">
         {stops.map(stop => <li key={stop.key}><button type="button" className={"fs-stop" + (seen(stop.key) ? " is-visited" : "")} onClick={() => start(stop.key)}>
           <span className="fs-stop-icon">{stop.icon}</span>
@@ -445,30 +457,25 @@ export function FlipSide({ mode, storageScope, onOpenJournal, upgrade, motto = t
           {seen(stop.key) && <span className="fs-stop-mark">Visited</span>}
         </button></li>)}
       </ol>
-      <div className="fs-rest">
+      {demo ? <div className="fs-rest fs-members">
+        <img src={art("welcome")} alt="A person seen from behind at the start of a trail that leads over green hills toward a low sun." width={1350} height={900} loading="lazy" />
+        <div>
+          <p>Members get all twelve Steps: a story and a passage on every Step, all 72 cards, 36 everyday moments, a new word puzzle each time, and a table that keeps going round. The people and stories are fictional.</p>
+          {upgrade && <div className="fs-actions">{upgrade}</div>}
+        </div>
+      </div> : <div className="fs-rest">
         <img src={art("rest")} alt="A wooden bench beside the trail, under a tree, looking back over the hills." width={1350} height={900} loading="lazy" />
         <p>No timer and no score. Every Step is open, in any order, and stops never expire. “Visited” marks stay on this device only. The people and stories are fictional.</p>
-      </div>
+      </div>}
     </>}
 
     {view.kind === "cards" && <CardsStop key={view.run} deck={view.deck} onDone={() => finish("cards", flipClosingPrompts.cards)} />}
     {view.kind === "scenes" && <ScenesStop key={view.run} deck={view.deck} onDone={() => finish("scenes", flipClosingPrompts.scenes)} />}
     {view.kind === "story" && <StoryStop key={view.run} story={step.story} onDone={() => finish("story", step.story.prompt)} />}
     {view.kind === "spot" && <SpotStop key={view.run} passage={step.passage} onDone={() => finish("spot", step.passage.prompt)} />}
-    {view.kind === "words" && <WordsStop key={view.run} puzzle={view.puzzle} onNew={() => start("words")} onDone={() => finish("words", flipClosingPrompts.words)} />}
-    {view.kind === "table" && <TableStop key={view.run} deck={view.deck} onDone={() => finish("table", flipClosingPrompts.table)} />}
+    {view.kind === "words" && <WordsStop key={view.run} puzzle={view.puzzle} onNew={demo ? undefined : () => start("words")} onDone={() => finish("words", flipClosingPrompts.words)} />}
+    {view.kind === "table" && <TableStop key={view.run} deck={view.deck} sample={demo} onDone={() => finish("table", flipClosingPrompts.table)} />}
 
-    {view.kind === "close" && demo && <div className="fs-close">
-      <img className="fs-scene" src={stepArt(1)} alt="" width={1600} height={900} />
-      <p className="fs-eyebrow">Sample finished</p>
-      <h3 className="fs-title">That was three cards from Step 1.</h3>
-      <p className="fs-lede">Members get all twelve Steps: stories where you choose what happens, passages for spotting defects and principles, everyday moments, word games, and a group mode for people in the same room. Every stop ends with a prompt to carry to your journal.</p>
-      <p className="fs-lede">Flip Side is included with a paid membership.</p>
-      <div className="fs-actions">
-        {upgrade}
-        <button type="button" className="button button-outline" onClick={() => start("cards")}>Play three more cards</button>
-      </div>
-    </div>}
-    {view.kind === "close" && !demo && <Close prompt={view.prompt} group={view.stop === "table"} journal={step.journal} onOpenJournal={onOpenJournal} onAgain={() => start(view.stop)} onHome={() => go({ kind: "home" })} />}
+    {view.kind === "close" && <Close prompt={view.prompt} group={view.stop === "table"} journal={step.journal} onOpenJournal={onOpenJournal} onAgain={() => start(view.stop)} onHome={() => go({ kind: "home" })} sample={demo} upgrade={upgrade} />}
   </section>;
 }

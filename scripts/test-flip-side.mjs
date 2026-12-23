@@ -95,6 +95,29 @@ try {
     assert.match(page, /flipSideMotto/, `${file}: shows the motto`);
     assert.doesNotMatch(page, /flip-side-content/, `${file}: must not load the game's content`);
   }
+  // The free sample is Step 1 only, and it tells visitors what members get in true numbers.
+  const game = fs.readFileSync("components/recovery/flip-side.tsx", "utf8");
+  assert.match(game, /flipSteps\[demo \? 0 : stepIndex\]/, "the sample plays Step 1 only");
+  assert.match(game, /Steps 2 to 12 open with a paid membership\./);
+  assert.match(game, /all 72 cards, 36 everyday moments/);
+  assert.equal(content.flipSteps.flatMap(step => step.cards).length, 72);
+  assert.ok(content.flipSteps[0].table.length >= 3 && content.flipSteps[0].words.length >= 5, "Step 1 has enough for the sample");
+
+  // The free demo's step journals open with fictional sample entries that are valid and never saved.
+  const demo = await server.ssrLoadModule("/lib/reflection-demo.ts");
+  const summary = await server.ssrLoadModule("/lib/then-and-now.ts");
+  for (const kind of journals.reflectionKinds) {
+    const entries = demo.demoReflectionEntries(kind, "en", "2026-12-23");
+    assert.ok(entries.length >= 2, `${kind}: at least two sample entries`);
+    assert.equal(entries[0].date, "2026-12-23", `${kind}: the newest sample is dated today`);
+    assert.equal(new Set(entries.map(entry => entry.date)).size, entries.length, `${kind}: one sample per day`);
+    for (const entry of entries) assert.deepEqual(journals.parseReflection(kind, entry.payload), entry.payload, `${kind}: sample entry is a valid entry`);
+    assert.ok(Object.values(entries[0].payload).some(value => value.length > 40), `${kind}: today's sample carries the written example`);
+    assert.ok(summary.thenAndNow(kind, entries, "2026-12-23").count > 1, `${kind}: Then and now has something to compare`);
+  }
+  const journal = fs.readFileSync("components/recovery/reflection-journal.tsx", "utf8");
+  assert.match(journal, /if \(demo\) return;\s+const controller/, "the demo journal never reads from an account");
+  assert.match(journal, /if \(demo\) \{[\s\S]*?setStatus\("demo"\);\s+return;\s+\}\s+setSaving\(true\)/, "the demo journal never saves to an account");
   console.log("Flip Side checks passed: 12 Steps, 72 cards, 12 stories, 12 passages, 36 everyday moments, 72 table questions, 46 pictures.");
 } finally {
   await server.close();

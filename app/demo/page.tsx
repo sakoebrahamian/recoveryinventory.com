@@ -25,7 +25,7 @@ export default function DemoPage() {
       {/* Flip Side is an English-only game, so only English visitors are pointed to it. */}
       {language === "en" && <div className="demo-banner">
         <div><span>New game: Flip Side. Every defect has a flip side.</span></div>
-        <FullPageLink className="text-link" href="/flip-side">Try three sample cards<ArrowRight size={16} /></FullPageLink>
+        <FullPageLink className="text-link" href="/flip-side">Try the free sample<ArrowRight size={16} /></FullPageLink>
       </div>}
       <SiteFooter hideGuidance />
     </main>

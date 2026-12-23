@@ -8,7 +8,7 @@ An English, Farsi, and Spanish recovery inventory website built for Cloudflare W
 - Interactive Step 10 demo with 39 independently answerable questions across 24 principles, including 15 follow-ups, visible principle labels, and matching charts and reports
 - Reusable Step 4 workbooks with six detailed, editable sections
 - Recovery learning center connecting defects, shortcomings, corrective principles, and practical actions
-- Flip Side, an English-only practice game for paid members covering all twelve Steps (cards, stories, defect spotting, everyday moments, word search, and an in-person group mode), with a three-card public sample at `/flip-side`. All of its wording is in `lib/flip-side-content.ts`
+- Flip Side, an English-only practice game for paid members covering all twelve Steps (cards, stories, defect spotting, everyday moments, word search, and an in-person group mode), with a free Step 1 sample at `/flip-side` and in the demo. All of its wording is in `lib/flip-side-content.ts`
 - A choice of anonymous accounts or verified email accounts
 - One-time email sign-in codes with no stored passwords
 - In-place conversion from anonymous to email access without moving member data

@@ -12,7 +12,7 @@ export function GET() {
 - English, Spanish, Farsi, French, Brazilian Portuguese, Arabic, German, Armenian, Italian, and Greek, with right-to-left Farsi and Arabic support.
 - Step 10 has 39 questions across 24 principles. Step 4 has seven editable workbook sections, including an optional private Secrets section. Journals cover Steps 1, 2, 3, 5, 6 and 7, 8 and 9, 11, and 12, each with related principles from a library of 28. These are Recovery Inventory's original reflection framework, not official fellowship literature, and the site does not reproduce the text of the Twelve Steps.
 - Each step journal and Step 4 workbook has a "Then and now" summary that compares where a member started with where they are now. Charts and analytics are for Step 10 only.
-- Flip Side is a practice game for paid members, in English only, covering all twelve Steps: matching character defects to principles, short stories with choices, defect spotting, everyday moments, a word search, and an in-person group mode on one shared device. It has no timer and no score, and saves nothing to the account. Anyone can try three sample cards without an account.
+- Flip Side is a practice game for paid members, in English only, covering all twelve Steps: matching character defects to principles, short stories with choices, defect spotting, everyday moments, a word search, and an in-person group mode on one shared device. It has no timer and no score, and saves nothing to the account. Anyone can try a free sample of Step 1 (a short visit to each kind of stop) without an account.
 - Members can save inventories, review date-filtered analytics, and choose notes and principles for reports they preview, copy, print, or export. Nothing is shared automatically.
 - Anonymous username/password accounts with a recovery code, or verified email accounts.
 - Open the floating Chat With Serenity button for optional AI writing guidance. Live chat requires membership. Each member can send up to 50 requests per day. The website has a shared 5,000-request monthly limit. For step work and professional care, turn to your sponsor and qualified professionals.
@@ -20,7 +20,7 @@ export function GET() {
 ## Pricing and free access
 
 - $${(subscriptionPricing.monthly / 100).toFixed(2)} USD monthly or $${(subscriptionPricing.yearly / 100).toFixed(2)} USD yearly. Both subscriptions include the same features and renew until canceled. Taxes may apply.
-- Free demo: no account or card needed. Demo entries are temporary. Try inventory tools, sample analytics, learning tools, and a sample conversation with Serenity.
+- Free demo: no account or card needed. Demo entries are temporary. Try inventory tools, sample journals for every step, sample analytics, learning tools, a short Flip Side sample (in English), and a sample conversation with Serenity.
 - Free accounts need no card. During the first 30 days after signup, an account can save up to 30 daily Step 10 entries, review its own Step 10 analytics, and export or share its entries. Saved Step 10 remains readable and exportable after the 30-day free period. Upgrade the same account to keep saving and unlock Step 4 workbooks, the step journals, the Flip Side game, and live chat with Serenity. No automatic charge or automatic paid conversion occurs.
 - Paid payments are non-refundable except where required by law. Cancel future renewals in the billing portal; paid access continues through the paid period. Existing Step 10 remains available to read and export.
 - [Membership plans](${SITE_URL}/#membership)
@@ -30,7 +30,7 @@ export function GET() {
 
 - [Website](${SITE_URL}/)
 - [Free demo](${SITE_URL}/demo)
-- [Flip Side practice game, three sample cards](${SITE_URL}/flip-side)
+- [Flip Side practice game, free Step 1 sample](${SITE_URL}/flip-side)
 - [Frequently asked questions](${SITE_URL}/#faq)
 - [Why the creator built it](${SITE_URL}/about): personal recovery experience, published under the disclosed pseudonym Paul.
 - [Compare inventory options](${SITE_URL}/vs)
