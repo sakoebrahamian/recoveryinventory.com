@@ -8,7 +8,7 @@ import { JournalToday } from "./journal-today";
 import { languageLocale, localizedPath } from "@/lib/languages";
 
 import * as React from "react";
-import { BarChart3, BookOpenText, Building2, CircleDollarSign, LockKeyhole, RefreshCw, ShieldCheck, UserRound, X } from "lucide-react";
+import { BarChart3, BookOpenText, Building2, CircleDollarSign, Layers, LockKeyhole, RefreshCw, ShieldCheck, UserRound, X } from "lucide-react";
 import { AddEmailAccess } from "./add-email-access";
 import { AnnualRenewalNoticeCard } from "./annual-renewal-notice";
 import { PasswordAccess } from "./password-access";
@@ -41,6 +41,7 @@ import { isReflectionKind, stepToolSlugs, stepTools, type ReflectionKind, type S
 
 const Step4Preview = React.lazy(() => import("./step4-inventory").then(m => ({default:m.Step4Inventory})));
 const InventoryExport = React.lazy(() => import("./inventory-export").then(m => ({default:m.InventoryExport})));
+const FlipSide = React.lazy(() => import("./flip-side").then(m => ({default:m.FlipSide})));
 
 type AccountView = {
   trialStart: string;
@@ -70,7 +71,7 @@ type AccountView = {
   organizationName?: string | null;
 };
 
-type MemberTool = "step10" | "step4" | "analytics" | "learning" | "account" | ReflectionKind;
+type MemberTool = "step10" | "step4" | "analytics" | "learning" | "flipside" | "account" | ReflectionKind;
 
 const trialNoticeKey = "ri-trial-notice-hidden";
 
@@ -467,6 +468,8 @@ export function MemberDashboard() {
                 <button className={`workspace-tab${inSteps ? " is-active" : ""}`} type="button" onClick={() => { if (!inSteps) switchTool(lastStep.current); }} role="tab" aria-selected={inSteps} tabIndex={inSteps ? 0 : -1}><span>{reflectionText(language, "allSteps")}</span></button>
                 <button className={`workspace-tab${activeType === "analytics" ? " is-active" : ""}`} type="button" onClick={() => switchTool("analytics")} role="tab" aria-selected={activeType === "analytics"} tabIndex={activeType === "analytics" ? 0 : -1}><BarChart3 size={16} /><span>{t("Analytics", "تحلیل")}</span></button>
                 <button className={`workspace-tab${activeType === "learning" ? " is-active" : ""}`} type="button" onClick={() => switchTool("learning")} role="tab" aria-selected={activeType === "learning"} tabIndex={activeType === "learning" ? 0 : -1}><BookOpenText size={16} /><span>{t("Learn", "یادگیری")}</span></button>
+                {/* Flip Side is an English-only game, so its name is not translated. */}
+                <button className={`workspace-tab${activeType === "flipside" ? " is-active" : ""}`} type="button" onClick={() => switchTool("flipside")} role="tab" aria-selected={activeType === "flipside"} tabIndex={activeType === "flipside" ? 0 : -1}><Layers size={16} /><span>Flip Side</span></button>
                 <button className={`workspace-tab${activeType === "account" ? " is-active" : ""}`} type="button" onClick={() => switchTool("account")} role="tab" aria-selected={activeType === "account"} tabIndex={activeType === "account" ? 0 : -1}><UserRound size={16} /><span>{t("Account", "حساب")}</span></button>
               </div>
             </div>
@@ -554,6 +557,13 @@ export function MemberDashboard() {
                 </section>
               )}
             </>
+          ) : activeType === "flipside" ? (
+            <FlipSide
+              mode={account.membershipActive ? "full" : "demo"}
+              storageScope={account.draftScope}
+              onOpenJournal={(tool) => switchTool(tool)}
+              upgrade={<a href="#upgrade-options" className="button button-primary" onClick={openUpgrade}>{t("See optional paid plans", "مشاهده طرح‌های پولی اختیاری")}</a>}
+            />
           ) : activeType === "account" ? (
             <div className="account-panels">
               {!account.membershipActive && freeAccountNotice}
