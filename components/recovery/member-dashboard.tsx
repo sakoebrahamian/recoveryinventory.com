@@ -469,7 +469,7 @@ export function MemberDashboard() {
                 <button className={`workspace-tab${activeType === "analytics" ? " is-active" : ""}`} type="button" onClick={() => switchTool("analytics")} role="tab" aria-selected={activeType === "analytics"} tabIndex={activeType === "analytics" ? 0 : -1}><BarChart3 size={16} /><span>{t("Analytics", "تحلیل")}</span></button>
                 <button className={`workspace-tab${activeType === "learning" ? " is-active" : ""}`} type="button" onClick={() => switchTool("learning")} role="tab" aria-selected={activeType === "learning"} tabIndex={activeType === "learning" ? 0 : -1}><BookOpenText size={16} /><span>{t("Learn", "یادگیری")}</span></button>
                 {/* Flip Side is an English-only game, so its name is not translated. */}
-                <button className={`workspace-tab${activeType === "flipside" ? " is-active" : ""}`} type="button" onClick={() => switchTool("flipside")} role="tab" aria-selected={activeType === "flipside"} tabIndex={activeType === "flipside" ? 0 : -1}><Layers size={16} /><span>Flip Side</span></button>
+                <button className={`workspace-tab${activeType === "flipside" ? " is-active" : ""}`} type="button" onClick={() => switchTool("flipside")} role="tab" aria-selected={activeType === "flipside"} tabIndex={activeType === "flipside" ? 0 : -1}><Layers size={16} /><span>Play Flip Side</span></button>
                 <button className={`workspace-tab${activeType === "account" ? " is-active" : ""}`} type="button" onClick={() => switchTool("account")} role="tab" aria-selected={activeType === "account"} tabIndex={activeType === "account" ? 0 : -1}><UserRound size={16} /><span>{t("Account", "حساب")}</span></button>
               </div>
             </div>
