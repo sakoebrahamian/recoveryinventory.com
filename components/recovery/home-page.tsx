@@ -2,6 +2,7 @@
 
 import { navigateTabs } from "./tab-keys";
 import { FullPageLink } from "@/components/recovery/full-page-link";
+import { flipSideMotto, flipSideTagline } from "@/lib/flip-side-brand";
 import { isRtlLanguage, languageLocale, localizedPath } from "@/lib/languages";
 
 import { lazy, Suspense, useState, useEffect, useRef } from "react";
@@ -107,7 +108,7 @@ export function HomePage() {
   // Flip Side is an English-only game, so it is described to English visitors only, in plain strings.
   if (language === "en") faqs.splice(2, 0, {
     question: "Is there a game?",
-    answer: "Yes. Flip Side is a practice game for the Twelve Steps, included with a paid membership. Match character defects to the principles that answer them, choose what happens in short stories, and play in person with a group. It is in English, with no timer and no score. Anyone can try three sample cards without an account.",
+    answer: "Yes. Flip Side is a practice game for the Twelve Steps, included with a paid membership. Every defect has a flip side, so you match character defects to the principles that answer them, choose what happens in short stories, and play in person with a group. It is in English, with no timer and no score. Anyone can try three sample cards without an account.",
   });
 
   return (
@@ -308,10 +309,10 @@ export function HomePage() {
         {/* eslint-disable-next-line @next/next/no-img-element -- small, pre-sized WebP in /public/flip-side */}
         <img src="/flip-side/welcome.webp" alt="A person at the start of a trail that leads over green hills toward a low sun." width={1350} height={900} loading="lazy" />
         <div>
-          <p className="section-kicker">New for members · In English</p>
-          <h2>Flip Side</h2>
-          <p><strong>Practice and learn while you play Flip Side.</strong></p>
-          <p>A calm practice game for all twelve Steps. Match character defects to the principles that answer them, choose what happens in short stories, spot defects in everyday moments, and play in person with a group. There is no timer and no score, and every stop ends with a prompt for your journal.</p>
+          <p className="section-kicker">Flip Side · New for members · In English</p>
+          <h2>{flipSideMotto}</h2>
+          <p><strong>{flipSideTagline}</strong></p>
+          <p>Flip Side is a calm practice game for all twelve Steps. Match character defects to the principles that answer them, choose what happens in short stories, spot defects in everyday moments, and play in person with a group. There is no timer and no score, and every stop ends with a prompt for your journal.</p>
           <FullPageLink className="text-link" href="/flip-side">Try three sample cards <ArrowRight size={17} aria-hidden="true" /></FullPageLink>
         </div>
       </section>}

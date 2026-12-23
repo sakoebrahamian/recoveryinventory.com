@@ -84,10 +84,17 @@ try {
   assert.doesNotMatch(source, /\b(?:beer|wine|whisk(?:e)?y|vodka|liquor|drunk|pills?|needle|cocaine|heroin)\b/i, "stories show ordinary life, never substances or using");
   assert.doesNotMatch(source, /—/, "no em dashes");
   // English only: the game must not add untranslated keys to the ten-language interface.
-  for (const file of ["lib/flip-side-content.ts", "components/recovery/flip-side.tsx", "app/flip-side/page.tsx"]) {
+  for (const file of ["lib/flip-side-content.ts", "components/recovery/flip-side.tsx", "app/flip-side/page.tsx", "lib/flip-side-brand.ts"]) {
     assert.doesNotMatch(fs.readFileSync(file, "utf8"), /\bt\(\s*["'`]/, `${file}: game text is plain English, not t()`);
   }
   assert.equal(content.flipSideTagline, "Practice and learn while you play Flip Side.");
+  assert.equal(content.flipSideMotto, "Every defect has a flip side.");
+  // Public pages import the name lines from the small brand file, never the whole game.
+  for (const file of ["components/recovery/home-page.tsx", "app/flip-side/page.tsx"]) {
+    const page = fs.readFileSync(file, "utf8");
+    assert.match(page, /flipSideMotto/, `${file}: shows the motto`);
+    assert.doesNotMatch(page, /flip-side-content/, `${file}: must not load the game's content`);
+  }
   console.log("Flip Side checks passed: 12 Steps, 72 cards, 12 stories, 12 passages, 36 everyday moments, 72 table questions, 46 pictures.");
 } finally {
   await server.close();

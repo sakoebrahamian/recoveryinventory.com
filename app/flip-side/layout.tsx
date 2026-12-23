@@ -3,7 +3,7 @@ import { createPublicPageMetadata } from "@/lib/site-metadata";
 export const metadata = createPublicPageMetadata({
   title: "Flip Side Practice Game",
   description:
-    "Practice and learn while you play Flip Side: match a character defect to the principle that answers it. Try three sample cards, in English, with no timer and no score.",
+    "Every defect has a flip side. Practice and learn while you play Flip Side: match a character defect to the principle that answers it. Try three sample cards, in English, with no timer and no score.",
   path: "/flip-side",
 });
 

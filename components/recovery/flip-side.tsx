@@ -6,7 +6,7 @@ import { ArrowLeft, BookOpen, Check, Copy, Grid3x3, Layers, MapPin, Search, User
 import { allPrinciples } from "@/lib/inventory";
 import type { StepTool } from "@/lib/reflection-journals";
 import {
-  flipCast, flipClosingPrompts, flipSceneAlt, flipSideTagline, flipSituations, flipSteps,
+  flipCast, flipClosingPrompts, flipSceneAlt, flipSideMotto, flipSideMottoMore, flipSideTagline, flipSituations, flipSteps,
   type FlipStep, type Mood, type Passage, type Question, type Scene, type Story,
 } from "@/lib/flip-side-content";
 import { useLanguage } from "./language-provider";
@@ -363,9 +363,11 @@ type FlipSideProps = {
   onOpenJournal?: (tool: StepTool) => void;
   /** Shown at the end of the demo: where to see the paid plans. */
   upgrade?: React.ReactNode;
+  /** Set false where the page already shows the motto as its own heading. */
+  motto?: boolean;
 };
 
-export function FlipSide({ mode, storageScope, onOpenJournal, upgrade }: FlipSideProps) {
+export function FlipSide({ mode, storageScope, onOpenJournal, upgrade, motto = true }: FlipSideProps) {
   const { language } = useLanguage();
   const storageKey = visitedKey(storageScope);
   const [stepIndex, setStepIndex] = React.useState(0);
@@ -409,7 +411,7 @@ export function FlipSide({ mode, storageScope, onOpenJournal, upgrade }: FlipSid
 
   return <section className="fs-root" ref={top} tabIndex={-1} lang="en" dir="ltr" aria-label="Flip Side">
     <header className="fs-head">
-      <div><h2>Flip Side</h2><p>{flipSideTagline}</p></div>
+      <div><h2>Flip Side</h2>{motto && <p className="fs-motto">{flipSideMotto} {flipSideMottoMore}</p>}<p>{flipSideTagline}</p></div>
       {language !== "en" && <p className="fs-english">Flip Side is available in English for now.</p>}
     </header>
 
@@ -417,7 +419,7 @@ export function FlipSide({ mode, storageScope, onOpenJournal, upgrade }: FlipSid
 
     {view.kind === "home" && demo && <div className="fs-demo">
       <img className="fs-scene" src={art("welcome")} alt="A person seen from behind at the start of a trail that leads over green hills toward a low sun." width={1350} height={900} />
-      <h3 className="fs-title">Every defect has a flip side.</h3>
+      <h3 className="fs-title">Three sample cards from Step 1</h3>
       <p className="fs-lede">Flip Side is a calm practice game for the Twelve Steps. Each card shows a character defect, and you choose the principle that answers it. There is no timer and no score.</p>
       <Finish label="Play three sample cards" onClick={() => start("cards")} />
     </div>}
