@@ -94,7 +94,7 @@ try {
     assert.ok(notice.includes(localization.translateForLanguage(language, "Available in 10 languages", "در دسترس به ۱۰ زبان")));
   }
   const pages = sitemap.default();
-  assert.equal(pages.length, 205);
+  assert.equal(pages.length, 206);
   assert.ok(pages.some(item => new URL(item.url).pathname === "/pricing"));
   assert.equal(new Set(pages.map(item => item.url)).size, pages.length);
   for (const language of languageModel.languages) {
@@ -129,5 +129,5 @@ try {
   }
   scan("app"); scan("components"); scan("lib");
   for (const language of newLanguages) assert.deepEqual([...missing[language]], [], `${language}: missing runtime keys`);
-  console.log("10-language checks passed: source coverage, private journal labels, placeholders, prices, 39 questions, learning, report selection, RTL, dates/currency, 205 sitemap URLs and hreflang.");
+  console.log("10-language checks passed: source coverage, private journal labels, placeholders, prices, 39 questions, learning, report selection, RTL, dates/currency, 206 sitemap URLs and hreflang.");
 } finally { await server.close(); }

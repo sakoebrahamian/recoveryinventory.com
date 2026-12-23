@@ -25,7 +25,8 @@
     "test:visuals": "node scripts/test-step10-visuals.mjs",
     "test:heycatch": "node scripts/test-heycatch-analytics.mjs",
     "test:contact": "node scripts/test-contact-worker.mjs",
-    "test:organizations": "node scripts/test-organizations.mjs"
+    "test:organizations": "node scripts/test-organizations.mjs",
+    "test:flip-side": "node scripts/test-flip-side.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

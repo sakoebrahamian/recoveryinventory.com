@@ -22,6 +22,11 @@ export default function DemoPage() {
         <FullPageLink className="text-link" href="/join">{t("Create an anonymous username or email account", "ایجاد حساب ناشناس با نام کاربری یا حساب ایمیلی")}<ArrowRight className={isRtlLanguage(language) ? "rotate-180" : ""} size={16} /></FullPageLink>
       </div>
       <DemoWorkspace />
+      {/* Flip Side is an English-only game, so only English visitors are pointed to it. */}
+      {language === "en" && <div className="demo-banner">
+        <div><span>New: Flip Side. Practice and learn while you play.</span></div>
+        <FullPageLink className="text-link" href="/flip-side">Try three sample cards<ArrowRight size={16} /></FullPageLink>
+      </div>}
       <SiteFooter hideGuidance />
     </main>
   );
