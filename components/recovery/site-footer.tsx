@@ -3,6 +3,7 @@
 import { FullPageLink } from "@/components/recovery/full-page-link";
 import { localizedPath } from "@/lib/languages";
 import { blogCopy } from "@/lib/blog-copy";
+import { siteMapCopy, siteMapRoutes } from "@/lib/site-map";
 
 import type { Language } from "@/lib/inventory";
 import { BrandMark } from "./brand-mark";
@@ -44,6 +45,7 @@ export function SiteFooter({ language: languageOverride, hideGuidance }: { hideG
           <FullPageLink href="/privacy">{t("Privacy", "حریم خصوصی")}</FullPageLink>
           <FullPageLink href="/privacy#analytics-choices">{t("Analytics choices", "انتخاب‌های آمارگیری")}</FullPageLink>
           <a href={"/terms?lang=" + language}>{t("Terms", "شرایط استفاده")}</a>
+          <a href={siteMapRoutes[language]}>{siteMapCopy[language].title}</a>
         </div>
       </div>
       {!hideGuidance && <aside className="footer-guidance">
