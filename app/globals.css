@@ -11805,6 +11805,11 @@ html[dir="rtl"] .pattern-map thead th:not(:first-child) span { transform: rotate
 .comparison-page[dir="rtl"] .comparison-header h1 { font-family: Tahoma, "Segoe UI", Arial, sans-serif; font-size: clamp(1.8rem, 4.5vw, 3rem); line-height: 1.6; }
 .comparison-header > p { font-size: 1.125rem; line-height: 1.8; color: var(--theme-muted, #405b52); }
 .comparison-shell h2, .comparison-learning-links > h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.35; margin: 1.7rem 0 1rem; }
+.site-map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; align-items: start; }
+.site-map-grid section { min-width: 0; padding: 1.5rem; border: 1px solid var(--theme-border, #cfddd0); border-radius: 18px; background: var(--theme-surface, #fffdf9); }
+.site-map-grid h2 { font-size: 1.25rem; line-height: 1.4; margin: 0 0 .5rem; }
+.site-map-grid ul { list-style: none; margin: 0; padding: 0; }
+.site-map-grid a { display: block; padding-block: .65rem; color: var(--theme-ink, #173f3a); line-height: 1.5; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
 .comparison-link-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
 .comparison-link-grid article { min-width: 0; padding: 1.5rem; border: 1px solid var(--theme-border, #cfddd0); border-radius: 18px; background: var(--theme-surface, #fffdf9); }
 .comparison-link-grid h3, .comparison-link-grid h2 { font-size: 1.25rem; line-height: 1.4; margin: 0 0 .8rem; overflow-wrap: anywhere; }
