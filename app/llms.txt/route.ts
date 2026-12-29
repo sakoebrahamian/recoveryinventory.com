@@ -26,6 +26,12 @@ export function GET() {
 - [Membership plans](${SITE_URL}/#membership)
 - [Payment terms](${SITE_URL}/terms)
 
+## For organizations
+
+- Treatment centers, sober living homes, recovery community organizations, campuses, practices, and workplaces can buy group seats: $15 USD per seat per year for 10 to 49 seats, or $12 USD for 50 or more, with a minimum of 10 seats and a free 60-day pilot.
+- An organization sees only how many seats are in use, its join codes, and the date its access ends. It never sees who joined or anything a member writes.
+- [For Organizations](${SITE_URL}/organizations)
+
 ## Start here
 
 - [Website](${SITE_URL}/)
@@ -55,7 +61,7 @@ export function GET() {
 
 Recovery Inventory is independent of twelve-step fellowships and their service organizations. It supports reflection alongside meetings, sponsorship, and fellowship literature. It is not treatment or a substitute for professional care.
 
-Content reviewed: December 23, 2026. Live pricing and terms are authoritative.
+Content reviewed: December 28, 2026. Live pricing and terms are authoritative.
 `;
   return new Response(content, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" } });
 }

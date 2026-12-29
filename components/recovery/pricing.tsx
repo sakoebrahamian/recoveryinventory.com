@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { isRtlLanguage } from "@/lib/languages";
+import { organizationsLinkCopy, organizationsRoutes } from "@/lib/organizations-page";
 import { reflectionText } from "@/lib/reflection-copy";
 import { subscriptionGuidance } from "@/lib/recovery-guidance";
 import { trialRule } from "@/lib/trial-copy";
@@ -47,6 +48,7 @@ export function Pricing({standalone = false}: {standalone?: boolean}) {
       <Title>{t("Pricing","قیمت‌ها")}</Title>
       <p>{reflectionText(language,"membership")}</p>
       <PlanComparison />
+      <p className="organizations-teaser">{organizationsLinkCopy[language].teaser} <a href={organizationsRoutes[language]}>{organizationsLinkCopy[language].link}</a></p>
     </div>
     <div className="plan-offer">
       <div className="ri-price-card">

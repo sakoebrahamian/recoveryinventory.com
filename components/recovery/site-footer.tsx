@@ -3,6 +3,7 @@
 import { FullPageLink } from "@/components/recovery/full-page-link";
 import { localizedPath } from "@/lib/languages";
 import { blogCopy } from "@/lib/blog-copy";
+import { organizationsLinkCopy, organizationsRoutes } from "@/lib/organizations-page";
 import { siteMapCopy, siteMapRoutes } from "@/lib/site-map";
 
 import type { Language } from "@/lib/inventory";
@@ -42,6 +43,7 @@ export function SiteFooter({ language: languageOverride, hideGuidance }: { hideG
           <a href={localizedPath(language, "/contact")}>{t("Contact Us", "تماس با ما")}</a>
           <a href={localizedPath(language, "/vs")}>{t("Compare options", "مقایسه گزینه‌ها")}</a>
           <a href={"/pricing?lang=" + language}>{t("Pricing", "قیمت‌ها")}</a>
+          <a href={organizationsRoutes[language]}>{organizationsLinkCopy[language].nav}</a>
           <FullPageLink href="/privacy">{t("Privacy", "حریم خصوصی")}</FullPageLink>
           <FullPageLink href="/privacy#analytics-choices">{t("Analytics choices", "انتخاب‌های آمارگیری")}</FullPageLink>
           <a href={"/terms?lang=" + language}>{t("Terms", "شرایط استفاده")}</a>

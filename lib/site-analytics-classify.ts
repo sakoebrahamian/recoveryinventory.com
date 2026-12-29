@@ -16,6 +16,7 @@ const LOCALE_PREFIXES = new Set(["es", "fa", "fr", "pt-br", "ar", "de", "hy", "i
 const EXACT_PAGES: Record<string, SiteAnalyticsPage> = {
   "/": "home",
   "/pricing": "pricing",
+  "/organizations": "organizations",
   "/demo": "demo",
   "/join": "join",
   "/recover": "recover",

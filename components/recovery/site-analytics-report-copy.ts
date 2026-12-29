@@ -427,7 +427,7 @@ export type LabelGroup = keyof LabelGroups;
 export const LABELS: Record<Language, LabelGroups> = expandLocalizedRecord<LabelGroups>({
   en: {
     pages: {
-      home: "Home", pricing: "Pricing", demo: "Demo", join: "Join", recover: "Log in", about: "About", contact: "Contact",
+      home: "Home", pricing: "Pricing", organizations: "For Organizations", demo: "Demo", join: "Join", recover: "Log in", about: "About", contact: "Contact",
       learn_hub: "Learning center", learn_step10: "Step 10 guide", learn_step4: "Step 4 guide", learn_honesty: "Honesty guide",
       learn_patterns: "Recurring patterns guide", learn_amends: "Amends guide", learn_morning: "Morning reflection guide", learn_resources: "Fellowship resources",
       step10_app: "Step 10 app page", compare_hub: "Comparisons", compare_12steps: "vs. 12 Steps Online", compare_innerascent: "vs. InnerAscent", compare_paper: "vs. pen and paper",
@@ -466,7 +466,7 @@ export const LABELS: Record<Language, LabelGroups> = expandLocalizedRecord<Label
   },
   es: {
     pages: {
-      home: "Inicio", pricing: "Precios", demo: "Demostración", join: "Registro", recover: "Acceso", about: "Acerca de", contact: "Contacto",
+      home: "Inicio", pricing: "Precios", organizations: "Para organizaciones", demo: "Demostración", join: "Registro", recover: "Acceso", about: "Acerca de", contact: "Contacto",
       learn_hub: "Centro de aprendizaje", learn_step10: "Guía del Paso 10", learn_step4: "Guía del Paso 4", learn_honesty: "Guía de honestidad",
       learn_patterns: "Guía de patrones recurrentes", learn_amends: "Guía de enmiendas", learn_morning: "Guía de reflexión matutina", learn_resources: "Recursos de la comunidad",
       step10_app: "Página de la app del Paso 10", compare_hub: "Comparaciones", compare_12steps: "Frente a 12 Steps Online", compare_innerascent: "Frente a InnerAscent", compare_paper: "Frente a papel y bolígrafo",
@@ -505,7 +505,7 @@ export const LABELS: Record<Language, LabelGroups> = expandLocalizedRecord<Label
   },
   fa: {
     pages: {
-      home: "خانه", pricing: "قیمت‌ها", demo: "نمونه", join: "عضویت", recover: "ورود", about: "درباره ما", contact: "تماس",
+      home: "خانه", pricing: "قیمت‌ها", organizations: "برای سازمان‌ها", demo: "نمونه", join: "عضویت", recover: "ورود", about: "درباره ما", contact: "تماس",
       learn_hub: "مرکز آموزش", learn_step10: "راهنمای قدم ۱۰", learn_step4: "راهنمای قدم ۴", learn_honesty: "راهنمای صداقت",
       learn_patterns: "راهنمای الگوهای تکراری", learn_amends: "راهنمای جبران", learn_morning: "راهنمای تأمل صبحگاهی", learn_resources: "منابع انجمن",
       step10_app: "صفحه برنامه قدم ۱۰", compare_hub: "مقایسه‌ها", compare_12steps: "در برابر 12 Steps Online", compare_innerascent: "در برابر InnerAscent", compare_paper: "در برابر قلم و کاغذ",
