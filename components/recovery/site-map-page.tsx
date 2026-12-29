@@ -5,6 +5,7 @@ import { isRtlLanguage, languageNames, languages, localizedPath } from "@/lib/la
 import { translateForLanguage } from "@/lib/localization";
 import { comparisonPath, comparisonUi, productComparisons } from "@/lib/product-comparisons";
 import { learningBasePath, learningHubCopy, learningTopicPath, publicLearningTopics } from "@/lib/public-learning";
+import { organizationsLinkCopy, organizationsRoutes } from "@/lib/organizations-page";
 import { siteMapCopy, siteMapRoutes } from "@/lib/site-map";
 import { step10AppCopy, step10AppRoutes } from "@/lib/step10-app-content";
 import { ComparisonTitle } from "./product-comparison-pages";
@@ -14,7 +15,7 @@ import { SiteHeader } from "./site-header";
 type SiteMapLink = { href: string; label: ReactNode };
 
 /**
- * Lists public pages only. Member, organization, and program pages stay off this
+ * Lists public pages only. Member pages and the signed-in seat manager stay off this
  * page, the same as they stay out of sitemap.xml.
  */
 export function SiteMapPage({ language }: { language: Language }) {
@@ -27,6 +28,7 @@ export function SiteMapPage({ language }: { language: Language }) {
         { href: language === "en" ? "/" : `/?lang=${language}`, label: t("Home", "خانه") },
         { href: `/demo?lang=${language}`, label: t("Demo", "نسخه نمایشی") },
         { href: `/pricing?lang=${language}`, label: t("Pricing", "قیمت‌ها") },
+        { href: organizationsRoutes[language], label: organizationsLinkCopy[language].nav },
         { href: step10AppRoutes[language], label: step10AppCopy[language].title },
         // Flip Side is an English-only game.
         ...(language === "en" ? [{ href: "/flip-side", label: "Flip Side" }] : []),

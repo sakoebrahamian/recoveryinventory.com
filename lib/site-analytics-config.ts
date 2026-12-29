@@ -4,6 +4,7 @@ import { languages } from "./languages";
 export const SITE_ANALYTICS_PAGES = [
   "home",
   "pricing",
+  "organizations",
   "demo",
   "join",
   "recover",

@@ -2,6 +2,7 @@
 
 import { House, Menu } from "lucide-react";
 import { localizedPath } from "@/lib/languages";
+import { organizationsLinkCopy, organizationsRoutes } from "@/lib/organizations-page";
 
 /* eslint-disable @next/next/no-html-link-for-pages -- Native navigation avoids a production client-router interception issue. */
 
@@ -50,6 +51,7 @@ export function SiteHeader({
           <a href="/demo">{t("Demo", "نسخه نمایشی")}</a>
           <a href={learnHref}>{t("Learn", "یادگیری")}</a>
           <a href={"/pricing?lang=" + language}>{t("Pricing", "قیمت‌ها")}</a>
+          <a href={organizationsRoutes[language]}>{organizationsLinkCopy[language].menu}</a>
           <a href={localizedPath(language, "/about")}>{t("About", "درباره ما")}</a>
           <a href={localizedPath(language, "/contact")}>{t("Contact Us", "تماس با ما")}</a>
         </nav>
@@ -65,6 +67,7 @@ export function SiteHeader({
           <a href="/demo">{t("Demo", "نسخه نمایشی")}</a>
           <a href={learnHref}>{t("Learn", "یادگیری")}</a>
           <a href={"/pricing?lang=" + language}>{t("Pricing", "قیمت‌ها")}</a>
+          <a href={organizationsRoutes[language]}>{organizationsLinkCopy[language].nav}</a>
           <a href={localizedPath(language, "/about")}>{t("About", "درباره ما")}</a>
           <a href={localizedPath(language, "/contact")}>{t("Contact Us", "تماس با ما")}</a>
         </nav>
