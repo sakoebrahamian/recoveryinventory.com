@@ -7,14 +7,18 @@ import { allPrinciples } from "@/lib/inventory";
 import type { StepTool } from "@/lib/reflection-journals";
 import {
   flipCast, flipClosingPrompts, flipSceneAlt, flipSideMotto, flipSideMottoMore, flipSideTagline, flipSituations, flipSteps,
-  type FlipStep, type Mood, type Passage, type Question, type Scene, type Story,
+  type FlipCard, type FlipStep, type Mood, type Passage, type Question, type Scene, type Situation, type Story,
 } from "@/lib/flip-side-content";
+import { deal, shuffle } from "@/lib/flip-side/deal";
+import { firstPool, loadPool, type FlipPool } from "@/lib/flip-side/pool";
 import { useLanguage } from "./language-provider";
 
 /**
- * Flip Side, the practice game. English only; every word comes from lib/flip-side-content.ts.
+ * Flip Side, the practice game. English only; every word comes from lib/flip-side-content.ts and lib/flip-side/.
  * It has no timer and no score, saves nothing to the account, and ends every stop at the journal.
- * "Visited" marks are a per-device convenience kept in this browser.
+ * Members are dealt scenarios at random from a pool of more than 100 on each Step, and nothing repeats
+ * until that person has seen the whole pool on this device. "Visited" marks and the places already
+ * dealt are a per-device convenience kept in this browser.
  *
  * The free sample ("demo") is Step 1 only, with a shorter visit to each stop: three cards, the
  * Step's story and passage, two fixed everyday moments, a five-word puzzle and three table cards.
@@ -24,14 +28,17 @@ type StopKey = "cards" | "story" | "spot" | "scenes" | "words" | "table";
 type Draw = { title: string; says?: string; scene?: Scene; defect: string; principle: string; why: string; options: string[] };
 type Puzzle = { size: number; letters: string[]; words: string[] };
 type Visited = Record<string, StopKey[]>;
+/** Which places in each pool this device has shown, by Step and kind: { "7:cards": [0, 4, 9] }. */
+type Seen = Record<string, number[]>;
+type TableCard = { text: string; place: number | null };
 type View =
   | { kind: "home" }
   | { kind: "cards"; deck: Draw[]; run: number }
   | { kind: "scenes"; deck: Draw[]; run: number }
-  | { kind: "story"; run: number }
-  | { kind: "spot"; run: number }
+  | { kind: "story"; story: Story; run: number }
+  | { kind: "spot"; passage: Passage; run: number }
   | { kind: "words"; puzzle: Puzzle; run: number }
-  | { kind: "table"; deck: string[]; run: number }
+  | { kind: "table"; deck: TableCard[]; run: number }
   | { kind: "close"; stop: StopKey; prompt: string };
 
 const principleNames = new Map(allPrinciples.map(principle => [principle.id, principle.en]));
@@ -46,40 +53,28 @@ const journalNames: Record<StepTool, string> = {
 };
 
 /* Everything random runs inside a click handler, never while rendering. */
-function shuffle<T>(items: readonly T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
 function optionsFor(principle: string, avoid: readonly string[]) {
   const others = principleIds.filter(id => id !== principle && !avoid.includes(id));
   return shuffle([principle, ...shuffle(others).slice(0, 2)]);
 }
-function drawCards(step: FlipStep): Draw[] {
-  return shuffle(step.cards).slice(0, 3).map(card => ({ title: card.defect, says: card.says, defect: card.defect, principle: card.principle, why: card.why, options: optionsFor(card.principle, step.principles) }));
-}
-function drawScenes(): Draw[] {
-  const seen = new Set<Scene>();
-  const picks = shuffle(flipSituations).filter(item => !seen.has(item.scene) && Boolean(seen.add(item.scene))).slice(0, 3);
-  return picks.map(item => ({ title: item.text, scene: item.scene, defect: item.defect, principle: item.principle, why: item.why, options: optionsFor(item.principle, []) }));
-}
+const cardDraw = (card: FlipCard, step: FlipStep): Draw => ({ title: card.defect, says: card.says, defect: card.defect, principle: card.principle, why: card.why, options: optionsFor(card.principle, step.principles) });
+const momentDraw = (item: Situation): Draw => ({ title: item.text, scene: item.scene, defect: item.defect, principle: item.principle, why: item.why, options: optionsFor(item.principle, []) });
+/** The same story with its answers in a new order, so the right one is never in a known place. */
+const mixStory = (story: Story): Story => ({
+  ...story, choices: shuffle(story.choices),
+  pull: { ...story.pull, options: shuffle(story.pull.options) }, answer: { ...story.answer, options: shuffle(story.answer.options) },
+});
+const mixPassage = (passage: Passage): Passage => ({ ...passage, replies: shuffle(passage.replies) });
 /** The free sample's everyday moments: always the same two, from two different places. */
 function sampleScenes(): Draw[] {
   const first = flipSituations[0];
-  const picks = [first, flipSituations.find(item => item.scene !== first.scene) ?? first];
-  return picks.map(item => ({ title: item.text, scene: item.scene, defect: item.defect, principle: item.principle, why: item.why, options: optionsFor(item.principle, []) }));
-}
-function drawTable(step: FlipStep) {
-  return [...shuffle(step.table), ...shuffle(flipSteps.filter(other => other !== step).flatMap(other => other.table))];
+  return [first, flipSituations.find(item => item.scene !== first.scene) ?? first].map(momentDraw);
 }
 const puzzleSize = 10;
 const directions = [[0, 1], [1, 0], [1, 1], [-1, 1]] as const;
 const countWords = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
-function makePuzzle(source: readonly string[], count = 8): Puzzle {
-  const words = shuffle(source).slice(0, count).sort((a, b) => b.length - a.length);
+function makePuzzle(source: readonly string[]): Puzzle {
+  const words = [...source].sort((a, b) => b.length - a.length);
   for (let attempt = 0; attempt < 300; attempt++) {
     const letters: string[] = Array(puzzleSize * puzzleSize).fill("");
     const placed = words.every(word => {
@@ -106,12 +101,13 @@ function makePuzzle(source: readonly string[], count = 8): Puzzle {
 }
 
 const visitedKey = (scope?: string) => "ri-flip-side-visited" + (scope ? ":" + scope : "");
-function readVisited(key: string): Visited {
-  if (typeof window === "undefined") return {};
+const seenKey = (scope?: string) => "ri-flip-side-seen" + (scope ? ":" + scope : "");
+function readMarks<T extends object>(key: string): T {
+  if (typeof window === "undefined") return {} as T;
   try {
     const value: unknown = JSON.parse(window.localStorage.getItem(key) ?? "{}");
-    return value && typeof value === "object" && !Array.isArray(value) ? value as Visited : {};
-  } catch { return {}; }
+    return (value && typeof value === "object" && !Array.isArray(value) ? value : {}) as T;
+  } catch { return {} as T; }
 }
 
 function Options({ options, picked, onPick, row, locked }: { options: readonly string[]; picked: number | null; onPick: (index: number) => void; row?: boolean; locked?: boolean }) {
@@ -316,11 +312,12 @@ function WordsStop({ puzzle, onNew, onDone }: { puzzle: Puzzle; onNew?: () => vo
   </>;
 }
 
-function TableStop({ deck, sample, onDone }: { deck: string[]; sample?: boolean; onDone: () => void }) {
+function TableStop({ deck, sample, onShow, onDone }: { deck: TableCard[]; sample?: boolean; onShow: (card: TableCard) => void; onDone: () => void }) {
   const [seats, setSeats] = React.useState(4);
   const [turn, setTurn] = React.useState<number | null>(null);
   // The free sample deals its few cards once; a member's table keeps going round.
   const lastCard = Boolean(sample) && turn !== null && turn + 1 >= deck.length;
+  function show(next: number) { setTurn(next); onShow(deck[next % deck.length]); }
   return <>
     <p className="fs-eyebrow">In person · one device</p>
     <h3 className="fs-title">Around the Table</h3>
@@ -336,12 +333,12 @@ function TableStop({ deck, sample, onDone }: { deck: string[]; sample?: boolean;
         <li>Anyone may pass.</li>
         <li>What is said at the table stays at the table.</li>
       </ul>
-      <Finish label="Deal the first card" onClick={() => setTurn(0)} />
+      <Finish label="Deal the first card" onClick={() => show(0)} />
     </> : <>
-      <div className="fs-table-card" role="status"><span className="fs-turn">Person {(turn % seats) + 1} of {seats} reads aloud</span><p>{deck[turn % deck.length]}</p></div>
+      <div className="fs-table-card" role="status"><span className="fs-turn">Person {(turn % seats) + 1} of {seats} reads aloud</span><p>{deck[turn % deck.length].text}</p></div>
       <p className="fs-lede">{sample ? `Take as long as the table needs. Card ${turn + 1} of ${deck.length} in this sample.` : "Take as long as the table needs. Keep going for as long as you like, or close the table when you are ready."}</p>
       <div className="fs-actions">
-        {!lastCard && <button type="button" className="button button-primary" onClick={() => setTurn(turn + 1)}>Pass to the next person</button>}
+        {!lastCard && <button type="button" className="button button-primary" onClick={() => show(turn + 1)}>Pass to the next person</button>}
         <button type="button" className={"button " + (lastCard ? "button-primary" : "button-outline")} onClick={onDone}>Close the table</button>
       </div>
     </>}
@@ -364,7 +361,7 @@ function Close({ prompt, group, journal, onOpenJournal, onAgain, onHome, sample,
       {sample && upgrade}
       {!sample && onOpenJournal && <button type="button" className="button button-primary" onClick={() => onOpenJournal(journal)}>Open my {journalNames[journal]}</button>}
       <button type="button" className="button button-outline" onClick={copy}>{copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied ? "Copied" : "Copy the prompt"}</button>
-      <button type="button" className="button button-outline" onClick={onAgain}>Play this stop again</button>
+      <button type="button" className="button button-outline" onClick={onAgain}>{sample ? "Play this stop again" : "Play another round"}</button>
       <button type="button" className="button button-outline" onClick={onHome}>{sample ? "Back to the sample" : "Back to the path"}</button>
     </div>
   </div>;
@@ -387,23 +384,56 @@ export function FlipSide({ mode, storageScope, onOpenJournal, upgrade, motto = t
   const storageKey = visitedKey(storageScope);
   const [stepIndex, setStepIndex] = React.useState(0);
   const [view, setView] = React.useState<View>({ kind: "home" });
-  const [visited, setVisited] = React.useState<Visited>(() => readVisited(storageKey));
+  const [visited, setVisited] = React.useState<Visited>(() => readMarks<Visited>(storageKey));
   const runs = React.useRef(0);
   const top = React.useRef<HTMLElement>(null);
   const demo = mode === "demo";
   const step = flipSteps[demo ? 0 : stepIndex];
+  // Start loading the open Step's pool before the first tap, so the first deal is ready.
+  React.useEffect(() => { if (!demo) loadPool(step).catch(() => {}); }, [demo, step]);
 
   function go(next: View) {
     setView(next);
     window.requestAnimationFrame(() => { top.current?.scrollIntoView({ block: "start" }); top.current?.focus({ preventScroll: true }); });
   }
-  function start(stop: StopKey) {
+  function keepSeen(place: string, places: number[]) {
+    try { window.localStorage.setItem(seenKey(storageScope), JSON.stringify({ ...readMarks<Seen>(seenKey(storageScope)), [`${step.step}:${place}`]: places })); } catch { /* the next deal is still random */ }
+  }
+  /** Deals from one of the Step's lists, and remembers what this device has shown. */
+  function draw<T>(place: string, items: readonly T[], count: number, kind?: (item: T) => string): T[] {
+    if (demo) return items.slice(0, count);
+    const marks: unknown = readMarks<Seen>(seenKey(storageScope))[`${step.step}:${place}`];
+    const dealt = deal(items.length, count, Array.isArray(marks) ? marks : [], kind && (index => kind(items[index])));
+    keepSeen(place, dealt.seen);
+    return dealt.picks.map(index => items[index]);
+  }
+  function tableDeck(pool: FlipPool): TableCard[] {
+    if (demo) return pool.table.slice(0, 3).map(text => ({ text, place: null }));
+    const marks: unknown = readMarks<Seen>(seenKey(storageScope))[`${step.step}:table`];
+    const shown = new Set(Array.isArray(marks) ? marks : []);
+    const own = shuffle(pool.table.map((text, place) => ({ text, place })));
+    // Questions this table has not heard come first, then the rest, then the other Steps'.
+    return [...own.filter(card => !shown.has(card.place)), ...own.filter(card => shown.has(card.place)),
+      ...shuffle(flipSteps.filter(other => other !== step).flatMap(other => other.table)).map(text => ({ text, place: null }))];
+  }
+  function showTableCard({ place }: TableCard) {
+    if (demo || place === null) return;
+    const marks: unknown = readMarks<Seen>(seenKey(storageScope))[`${step.step}:table`];
+    const shown = Array.isArray(marks) ? marks as number[] : [];
+    keepSeen("table", shown.includes(place) ? [place] : [...shown, place]);
+  }
+  async function start(stop: StopKey) {
     const run = ++runs.current;
-    if (stop === "cards") go({ kind: "cards", deck: drawCards(step), run });
-    else if (stop === "scenes") go({ kind: "scenes", deck: demo ? sampleScenes() : drawScenes(), run });
-    else if (stop === "words") go({ kind: "words", puzzle: demo ? makePuzzle(step.words, 5) : makePuzzle(step.words), run });
-    else if (stop === "table") go({ kind: "table", deck: demo ? step.table.slice(0, 3) : drawTable(step), run });
-    else go({ kind: stop, run });
+    let pool = firstPool(step);
+    // Without a connection the Step's first entries still play.
+    if (!demo) try { pool = await loadPool(step); } catch { /* keep the first entries */ }
+    if (run !== runs.current) return;
+    if (stop === "cards") go({ kind: "cards", deck: (demo ? shuffle(pool.cards).slice(0, 3) : draw("cards", pool.cards, 3)).map(card => cardDraw(card, step)), run });
+    else if (stop === "scenes") go({ kind: "scenes", deck: demo ? sampleScenes() : draw("scenes", pool.moments, 3, item => item.scene).map(momentDraw), run });
+    else if (stop === "words") go({ kind: "words", puzzle: makePuzzle(demo ? shuffle(pool.words).slice(0, 5) : draw("words", pool.words, 8)), run });
+    else if (stop === "table") go({ kind: "table", deck: tableDeck(pool), run });
+    else if (stop === "story") go({ kind: "story", story: mixStory(draw("story", pool.stories, 1)[0]), run });
+    else go({ kind: "spot", passage: mixPassage(draw("spot", pool.passages, 1)[0]), run });
   }
   function finish(stop: StopKey, prompt: string) {
     if (!demo) {
@@ -416,9 +446,9 @@ export function FlipSide({ mode, storageScope, onOpenJournal, upgrade, motto = t
   const seen = (stop: StopKey) => !demo && (visited[step.step] ?? []).includes(stop);
 
   const stops: { key: StopKey; icon: React.ReactNode; name: string; about: string }[] = [
-    { key: "cards", icon: <Layers aria-hidden="true" />, name: "Flip Side cards", about: "Three cards. Match each defect to the principle that answers it." },
-    { key: "story", icon: <BookOpen aria-hidden="true" />, name: step.story.title, about: `A story. You choose what ${flipCast[step.story.who].name} does, then see what follows.` },
-    { key: "spot", icon: <Search aria-hidden="true" />, name: step.passage.title, about: "Read a short passage and tap the lines where a defect is hiding." },
+    { key: "cards", icon: <Layers aria-hidden="true" />, name: "Flip Side cards", about: demo ? "Three cards. Match each defect to the principle that answers it." : "Three cards from a deck of 30. Match each defect to the principle that answers it." },
+    { key: "story", icon: <BookOpen aria-hidden="true" />, name: "A story", about: demo ? `“${step.story.title}.” You choose what ${flipCast[step.story.who].name} does, then see what follows.` : "A different one each time. You choose what happens, then see what follows." },
+    { key: "spot", icon: <Search aria-hidden="true" />, name: "Defect spotting", about: "Read a short passage and tap the lines where a defect is hiding." },
     { key: "scenes", icon: <MapPin aria-hidden="true" />, name: "Everyday moments", about: demo ? "Two ordinary situations. Choose the principle to practice." : "Three ordinary situations, drawn at random. Choose the principle to practice." },
     { key: "words", icon: <Grid3x3 aria-hidden="true" />, name: "Word Garden", about: demo ? "Find five words in the grid." : "Find eight words in the grid. A new puzzle every time." },
     { key: "table", icon: <Users aria-hidden="true" />, name: "Around the Table", about: demo ? "For a group in the same room. One device, passed around. Three sample cards." : "For a group in the same room. One device, passed around." },
@@ -445,13 +475,13 @@ export function FlipSide({ mode, storageScope, onOpenJournal, upgrade, motto = t
       <div className="fs-steps" role="group" aria-label={demo ? "Steps. The sample opens Step 1." : "Choose a Step"}>
         {flipSteps.map((item, index) => demo
           ? <button key={item.step} type="button" className="fs-step" aria-pressed={index === 0} disabled={index > 0} aria-label={`Step ${item.step}: ${item.title}${index > 0 ? ", for members" : ""}`}>{item.step}</button>
-          : <button key={item.step} type="button" className="fs-step" aria-pressed={index === stepIndex} aria-label={`Step ${item.step}: ${item.title}`} onClick={() => setStepIndex(index)}>
+          : <button key={item.step} type="button" className="fs-step" aria-pressed={index === stepIndex} aria-label={`Step ${item.step}: ${item.title}`} onClick={() => { runs.current += 1; setStepIndex(index); }}>
             {item.step}{(visited[item.step] ?? []).length > 0 && <i aria-hidden="true" />}
           </button>)}
       </div>
       {demo && <p className="fs-locked"><LockKeyhole size={15} aria-hidden="true" />Steps 2 to 12 open with a paid membership.</p>}
       <ol className="fs-stops">
-        {stops.map(stop => <li key={stop.key}><button type="button" className={"fs-stop" + (seen(stop.key) ? " is-visited" : "")} onClick={() => start(stop.key)}>
+        {stops.map(stop => <li key={stop.key}><button type="button" className={"fs-stop" + (seen(stop.key) ? " is-visited" : "")} onClick={() => void start(stop.key)}>
           <span className="fs-stop-icon">{stop.icon}</span>
           <span className="fs-stop-text"><b>{stop.name}</b><span>{stop.about}</span></span>
           {seen(stop.key) && <span className="fs-stop-mark">Visited</span>}
@@ -460,22 +490,22 @@ export function FlipSide({ mode, storageScope, onOpenJournal, upgrade, motto = t
       {demo ? <div className="fs-rest fs-members">
         <img src={art("welcome")} alt="A person seen from behind at the start of a trail that leads over green hills toward a low sun." width={1350} height={900} loading="lazy" />
         <div>
-          <p>Members get all twelve Steps: a story and a passage on every Step, all 72 cards, 36 everyday moments, a new word puzzle each time, and a table that keeps going round. The people and stories are fictional.</p>
+          <p>Members get all twelve Steps, with more than 100 scenarios on each one and more than 1,200 in all. They are dealt at random, and nothing repeats until you have seen the whole set. The people and stories are fictional.</p>
           {upgrade && <div className="fs-actions">{upgrade}</div>}
         </div>
       </div> : <div className="fs-rest">
         <img src={art("rest")} alt="A wooden bench beside the trail, under a tree, looking back over the hills." width={1350} height={900} loading="lazy" />
-        <p>No timer and no score. Every Step is open, in any order, and stops never expire. “Visited” marks stay on this device only. The people and stories are fictional.</p>
+        <p>No timer and no score. Every Step is open, in any order. Each one has more than 100 scenarios, dealt at random, and nothing repeats until you have seen the whole set. What you have visited and seen stays on this device only. The people and stories are fictional.</p>
       </div>}
     </>}
 
     {view.kind === "cards" && <CardsStop key={view.run} deck={view.deck} onDone={() => finish("cards", flipClosingPrompts.cards)} />}
     {view.kind === "scenes" && <ScenesStop key={view.run} deck={view.deck} onDone={() => finish("scenes", flipClosingPrompts.scenes)} />}
-    {view.kind === "story" && <StoryStop key={view.run} story={step.story} onDone={() => finish("story", step.story.prompt)} />}
-    {view.kind === "spot" && <SpotStop key={view.run} passage={step.passage} onDone={() => finish("spot", step.passage.prompt)} />}
-    {view.kind === "words" && <WordsStop key={view.run} puzzle={view.puzzle} onNew={demo ? undefined : () => start("words")} onDone={() => finish("words", flipClosingPrompts.words)} />}
-    {view.kind === "table" && <TableStop key={view.run} deck={view.deck} sample={demo} onDone={() => finish("table", flipClosingPrompts.table)} />}
+    {view.kind === "story" && <StoryStop key={view.run} story={view.story} onDone={() => finish("story", view.story.prompt)} />}
+    {view.kind === "spot" && <SpotStop key={view.run} passage={view.passage} onDone={() => finish("spot", view.passage.prompt)} />}
+    {view.kind === "words" && <WordsStop key={view.run} puzzle={view.puzzle} onNew={demo ? undefined : () => void start("words")} onDone={() => finish("words", flipClosingPrompts.words)} />}
+    {view.kind === "table" && <TableStop key={view.run} deck={view.deck} sample={demo} onShow={showTableCard} onDone={() => finish("table", flipClosingPrompts.table)} />}
 
-    {view.kind === "close" && <Close prompt={view.prompt} group={view.stop === "table"} journal={step.journal} onOpenJournal={onOpenJournal} onAgain={() => start(view.stop)} onHome={() => go({ kind: "home" })} sample={demo} upgrade={upgrade} />}
+    {view.kind === "close" && <Close prompt={view.prompt} group={view.stop === "table"} journal={step.journal} onOpenJournal={onOpenJournal} onAgain={() => void start(view.stop)} onHome={() => go({ kind: "home" })} sample={demo} upgrade={upgrade} />}
   </section>;
 }

@@ -78,13 +78,107 @@ try {
   assert.ok(content.flipSituations.every(item => ids.has(item.principle) && item.text.trim() && item.defect.trim() && item.why.trim()));
   assert.equal(new Set(content.flipSituations.map(item => item.text)).size, 36);
 
+  // The larger pool: at least 100 scenarios on every Step, and every one complete.
+  const { fullPool, firstPool, loadPool } = await server.ssrLoadModule("/lib/flip-side/pool.ts");
+  const { deal } = await server.ssrLoadModule("/lib/flip-side/deal.ts");
+  const poolFiles = content.flipSteps.map(step => `lib/flip-side/step-${String(step.step).padStart(2, "0")}.ts`);
+  const everything = { cards: [], moments: [], stories: [], passages: [], table: [] };
+  const filled = (value, at) => assert.ok(typeof value === "string" && value.trim() && value === value.trim(), `${at}: empty or untrimmed text`);
+  let scenarios = 0;
+  for (const [index, step] of content.flipSteps.entries()) {
+    const at = `Step ${step.step} pool`;
+    const { default: raw } = await server.ssrLoadModule("/" + poolFiles[index]);
+    const pool = fullPool(step, raw);
+    assert.deepEqual(await loadPool(step), pool, `${at}: the game loads this Step's own file`);
+    // A device remembers places in these lists, so the first entries must stay first.
+    assert.deepEqual(pool.cards.slice(0, 6), step.cards, `${at}: first cards stay first`);
+    assert.equal(pool.stories[0], step.story);
+    assert.equal(pool.passages[0], step.passage);
+    const count = pool.cards.length + pool.moments.length + pool.stories.length + pool.passages.length + pool.table.length;
+    assert.ok(count >= 100, `${at}: ${count} scenarios, and the game promises more than 100`);
+    scenarios += count;
+    assert.deepEqual([pool.cards.length, pool.moments.length, pool.stories.length, pool.passages.length, pool.table.length], [30, 33, 10, 10, 20], `${at}: cards, moments, stories, passages, table questions`);
+    for (const card of pool.cards) {
+      Object.values(card).forEach(value => filled(value, at));
+      assert.ok(ids.has(card.principle), `${at}: unknown principle ${card.principle}`);
+      assert.match(card.says, /^“.+/, `${at}: ${card.defect} speaks in quotation marks`);
+    }
+    for (const moment of pool.moments) {
+      Object.values(moment).forEach(value => filled(value, at));
+      assert.ok(ids.has(moment.principle) && scenes.includes(moment.scene), `${at}: ${moment.text}`);
+    }
+    for (const story of pool.stories) {
+      const here = `${at}, “${story.title}”`;
+      assert.ok(scenes.includes(story.scene) && cast.includes(story.who), here);
+      [story.title, story.ask, story.prompt, ...story.lines].forEach(value => filled(value, here));
+      assert.equal(story.lines.length, 3, here);
+      assert.equal(story.choices.length, 3, here);
+      assert.equal(story.choices.filter(choice => choice.mood === "relieved").length, 1, here);
+      story.choices.forEach(choice => { filled(choice.text, here); filled(choice.outcome, here); });
+      for (const question of [story.pull, story.answer]) {
+        assert.equal(new Set(question.options.map(option => option[0])).size, 3, here);
+        question.options.flat().forEach(value => filled(value, here));
+        assert.ok(question.options[0][1].startsWith("Yes."), here);
+      }
+      assert.ok(story.answer.options.every(option => names.has(option[0])), `${here}: answers use the site's principle names`);
+      assert.ok(story.prompt.endsWith("?"), `${here}: journal prompt`);
+    }
+    for (const passage of pool.passages) {
+      const here = `${at}, “${passage.title}”`;
+      assert.ok(scenes.includes(passage.scene) && cast.includes(passage.who), here);
+      assert.equal(passage.lines.length, 7, `${here}: seven lines`);
+      assert.equal(passage.lines.filter(line => line.defect).length, 4, `${here}: four lines carry a defect`);
+      assert.equal(new Set(passage.lines.map(line => line.text)).size, 7, here);
+      passage.lines.forEach(line => { filled(line.text, here); if (line.defect) filled(line.why, here); });
+      assert.equal(passage.replies.length, 3, here);
+      assert.equal(passage.replies.filter(reply => reply.right).length, 1, here);
+      assert.ok(passage.replies.find(reply => reply.right).reply.startsWith("Yes."), `${here}: the right reply says so`);
+      assert.ok(passage.intro.includes("Four of these lines"), here);
+      assert.ok(passage.prompt.endsWith("?"), `${here}: journal prompt`);
+    }
+    assert.equal(new Set(pool.words).size, pool.words.length, `${at}: repeated word`);
+    assert.ok(pool.words.length >= 32 && pool.words.every(word => /^[A-Z]{3,10}$/.test(word)), `${at}: ${pool.words.length} words that fit the grid: ${pool.words.filter(word => !/^[A-Z]{3,10}$/.test(word))}`);
+    pool.table.forEach(question => { filled(question, at); assert.ok(/[?.”]$/.test(question), `${at}: ${question}`); });
+    // With no connection, the Step's first entries still give every stop enough to play.
+    const first = firstPool(step);
+    assert.ok(first.cards.length >= 3 && first.moments.length >= 3 && first.stories.length && first.passages.length && first.words.length >= 8);
+    everything.cards.push(...pool.cards.map(card => card.says));
+    everything.moments.push(...pool.moments.map(moment => moment.text));
+    everything.stories.push(...pool.stories.map(story => story.title));
+    everything.passages.push(...pool.passages.map(passage => passage.title));
+    everything.table.push(...pool.table);
+  }
+  assert.ok(scenarios > 1200, "the game promises more than 1,200 scenarios");
+  for (const [kind, texts] of Object.entries(everything)) {
+    const repeated = texts.filter((text, index) => texts.indexOf(text) !== index);
+    assert.deepEqual(repeated, [], `${kind}: the same one appears twice in the game`);
+  }
+
+  // Dealing: a player sees the whole pool before anything repeats, and then gets a different deal.
+  for (let trial = 0; trial < 200; trial++) for (const [total, count] of [[30, 3], [33, 3], [10, 1], [40, 8], [37, 8]]) {
+    let seen = [];
+    const shown = new Set();
+    let last = [];
+    for (let round = 0; round < Math.floor(total / count); round++) {
+      const next = deal(total, count, seen);
+      assert.equal(new Set(next.picks).size, count);
+      for (const pick of next.picks) { assert.ok(!shown.has(pick), `${total}/${count}: ${pick} repeated early`); shown.add(pick); }
+      ({ seen, picks: last } = next);
+    }
+    const again = deal(total, count, seen);
+    if (total % count === 0) assert.ok(again.picks.every(pick => !last.includes(pick)), "a new round never opens with the last deal");
+  }
+  assert.equal(new Set(Array.from({ length: 300 }, () => deal(30, 3, []).picks.join())).size > 250, true, "deals are random");
+  assert.deepEqual(deal(5, 3, ["x", 99, -1, 1.5, null]).picks.length, 3, "damaged marks are ignored");
+  for (let trial = 0; trial < 100; trial++) assert.equal(new Set(deal(33, 3, [], index => String(index % 11)).picks.map(index => index % 11)).size, 3, "three moments come from three places");
+
   // The site is independent of any fellowship and writes in its own words.
-  const source = fs.readFileSync("lib/flip-side-content.ts", "utf8");
+  const source = ["lib/flip-side-content.ts", ...poolFiles].map(file => fs.readFileSync(file, "utf8")).join("\n");
   assert.doesNotMatch(source, /Alcoholics Anonymous|Narcotics Anonymous|Big Book|Basic Text/i);
   assert.doesNotMatch(source, /\b(?:beer|wine|whisk(?:e)?y|vodka|liquor|drunk|pills?|needle|cocaine|heroin)\b/i, "stories show ordinary life, never substances or using");
   assert.doesNotMatch(source, /—/, "no em dashes");
   // English only: the game must not add untranslated keys to the ten-language interface.
-  for (const file of ["lib/flip-side-content.ts", "components/recovery/flip-side.tsx", "app/flip-side/page.tsx", "lib/flip-side-brand.ts"]) {
+  for (const file of ["lib/flip-side-content.ts", ...poolFiles, "components/recovery/flip-side.tsx", "app/flip-side/page.tsx", "lib/flip-side-brand.ts"]) {
     assert.doesNotMatch(fs.readFileSync(file, "utf8"), /\bt\(\s*["'`]/, `${file}: game text is plain English, not t()`);
   }
   assert.equal(content.flipSideTagline, "Practice and learn while you play Flip Side.");
@@ -93,14 +187,15 @@ try {
   for (const file of ["components/recovery/home-page.tsx", "app/flip-side/page.tsx"]) {
     const page = fs.readFileSync(file, "utf8");
     assert.match(page, /flipSideMotto/, `${file}: shows the motto`);
-    assert.doesNotMatch(page, /flip-side-content/, `${file}: must not load the game's content`);
+    assert.doesNotMatch(page, /flip-side-content|lib\/flip-side\//, `${file}: must not load the game's content`);
   }
   // The free sample is Step 1 only, and it tells visitors what members get in true numbers.
   const game = fs.readFileSync("components/recovery/flip-side.tsx", "utf8");
   assert.match(game, /flipSteps\[demo \? 0 : stepIndex\]/, "the sample plays Step 1 only");
   assert.match(game, /Steps 2 to 12 open with a paid membership\./);
-  assert.match(game, /all 72 cards, 36 everyday moments/);
-  assert.equal(content.flipSteps.flatMap(step => step.cards).length, 72);
+  assert.match(game, /more than 100 scenarios on each one and more than 1,200 in all/);
+  assert.match(game, /a deck of 30/);
+  assert.match(game, /if \(!demo\) try \{ pool = await loadPool\(step\)/, "the sample never loads the members' pool");
   assert.ok(content.flipSteps[0].table.length >= 3 && content.flipSteps[0].words.length >= 5, "Step 1 has enough for the sample");
 
   // The free demo's step journals open with fictional sample entries that are valid and never saved.
@@ -118,7 +213,7 @@ try {
   const journal = fs.readFileSync("components/recovery/reflection-journal.tsx", "utf8");
   assert.match(journal, /if \(demo\) return;\s+const controller/, "the demo journal never reads from an account");
   assert.match(journal, /if \(demo\) \{[\s\S]*?setStatus\("demo"\);\s+return;\s+\}\s+setSaving\(true\)/, "the demo journal never saves to an account");
-  console.log("Flip Side checks passed: 12 Steps, 72 cards, 12 stories, 12 passages, 36 everyday moments, 72 table questions, 46 pictures.");
+  console.log(`Flip Side checks passed: 12 Steps, ${scenarios} scenarios (${everything.cards.length} cards, ${everything.moments.length} everyday moments, ${everything.stories.length} stories, ${everything.passages.length} passages, ${everything.table.length} table questions), 46 pictures.`);
 } finally {
   await server.close();
 }
