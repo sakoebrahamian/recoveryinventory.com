@@ -8,8 +8,8 @@ import {word} from './adapters'
 const cachedDays=new Map()
 const drafts=new Map()
 const prefs=new Map()
-// Flip Side's "Visited" marks, kept on this device for each account.
-const visitedPrefix='ri-flip-side-visited'
+// What each account has visited and been dealt in Flip Side, kept on this device.
+const visitedPrefix='ri-flip-side-'
 let owner=null, writing=Promise.resolve(), syncing=false, readFailed=false, signingOut=false
 function keyOf(date){return 'ri-step10-draft:'+owner.draftScope+':'+date}
 function store(){

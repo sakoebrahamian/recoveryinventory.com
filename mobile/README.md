@@ -21,7 +21,7 @@ Signing in or creating an account in the packaged app uses the real Recovery Inv
 - Tap a one-page summary or Pattern map image to enlarge it. Zoom in, scroll the enlarged sheet or use Fit to screen. Close returns to the same report. Android Back does the same. Share opens the system chooser for the report PDF. Android provides temporary read access to the selected summary for up to five minutes.
 - Step 4 workbooks, including Secrets, which stay out of shared summaries and prints unless included. Journals for Steps 1, 2, 3, 5, 6 and 7, 8 and 9, 11 and 12, with the principles related to each step.
 - A **Then and now** summary on each step comparing the first and latest saved choices, built only from choices and dates, never written answers. Step 4 shows one per workbook beside the earlier workbook. Charts stay with Step 10.
-- **Flip Side**, the practice game, in English. Members have all twelve Steps. Free accounts and the demo have the Step 1 sample. Its pictures are inside the app, and "Visited" marks stay on the device. Back closes the current stop first.
+- **Flip Side**, the practice game, in English. Members have all twelve Steps. Free accounts and the demo have the Step 1 sample. Each Step deals more than 100 scenarios at random. Its pictures and words are inside the app, and what a member has visited and seen stays on the device. Back closes the current stop first.
 - The website's For Organizations page and site map. Program seats are still managed on the website.
 - Optional Chat with Serenity when the account service enables it. Only the typed message, language, step and recent conversation are sent after consent.
 - The site’s ten language choices and fifteen color themes. A few device prompts and status messages remain in English.
