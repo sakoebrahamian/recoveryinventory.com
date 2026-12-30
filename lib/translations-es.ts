@@ -1439,6 +1439,7 @@ export const spanishTranslations: Record<string, string> = {
   "Choose $4.99 USD per month, billed monthly, or $25 USD per year, billed annually. Both subscriptions include the same features and automatically renew at the selected billing interval until canceled. The yearly subscription saves $34.88 (about 58%) compared with 12 monthly payments totaling $59.88, before any discounts or applicable tax. You may cancel at any time in the billing portal; cancellation normally takes effect at the end of the current paid period. Except where required by law, completed payments are non-refundable.": "Elige $4.99 USD al mes, con facturación mensual, o $25 USD al año, con facturación anual. Ambas suscripciones incluyen las mismas funciones y se renuevan automáticamente según el período elegido hasta que se cancelen. La suscripción anual ahorra $34.88 (aproximadamente un 58 %) frente a 12 pagos mensuales que suman $59.88, antes de descuentos o impuestos aplicables. Puedes cancelar en cualquier momento desde el portal de facturación; normalmente, la cancelación entra en vigor al final del período pagado actual. Salvo que la ley exija lo contrario, los pagos completados no son reembolsables.",
   "Renews monthly or yearly, according to your choice. Cancel anytime.": "Se renueva cada mes o cada año, según tu elección. Cancela cuando quieras.",
   "Color theme": "Tema de color",
+  "Choose language": "Elegir idioma",
   "Choose your colors": "Elige tus colores",
   "Light": "Claro",
   "Dark": "Oscuro",
@@ -1615,6 +1616,7 @@ export const spanishTranslations: Record<string, string> = {
   "AI use and limits": "Uso de la IA y límites",
   "Serenity AI reflection guide": "Serenity, guía de reflexión con IA",
   "Explore Step 10, Step 4, sample charts, and the learning tools without an account. Demo entries are temporary. Open Serenity to try a sample conversation.": "Explora el Paso 10, el Paso 4, las gráficas de ejemplo y las herramientas de aprendizaje sin una cuenta. Las entradas de demostración son temporales. Abre Serenity para probar una conversación de ejemplo.",
+  "Explore Step 10, Step 4, the step journals, sample charts, and the learning tools without an account. Demo entries are temporary. Open Serenity to try a sample conversation.": "Explora el Paso 10, el Paso 4, los diarios de los Pasos, las gráficas de ejemplo y las herramientas de aprendizaje sin una cuenta. Las entradas de demostración son temporales. Abre Serenity para probar una conversación de ejemplo.",
   "Share pattern map": "Compartir mapa de patrones",
   "Export pattern map": "Exportar mapa de patrones",
   "Preview pattern map": "Ver mapa de patrones",
@@ -1920,4 +1922,5 @@ export const spanishTranslations: Record<string, string> = {
   "My part": "Mi parte",
   "Something went wrong. Please try again.": "Algo salió mal. Inténtalo de nuevo.",
   "Create a free account": "Crear una cuenta gratuita",
+  "Then and now summaries let you compare where you started with where you are now.": "Los resúmenes «Antes y ahora» te permiten comparar dónde empezaste con dónde estás ahora.",
 };

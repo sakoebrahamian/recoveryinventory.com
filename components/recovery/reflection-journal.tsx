@@ -10,6 +10,7 @@ import {
   morningPractices, parseReflection, reflectionChoices, reflectionFieldLimit, reflectionFields, reflectionRelatedPrinciples, reflectionSlugs,
   type ReflectionEntry, type ReflectionField, type ReflectionKind, type ReflectionPayload, type ReflectionTextField,
 } from "@/lib/reflection-journals";
+import { demoReflectionEntries } from "@/lib/reflection-demo";
 import { useLanguage } from "./language-provider";
 import { useSerenityJournal } from "./serenity";
 import { AmendsPeopleList, ReflectionChoiceAnalytics, ReflectionChoiceInputs } from "./reflection-choices";
@@ -19,21 +20,24 @@ type Props = {
   kind: ReflectionKind;
   initialDate: string;
   onDirtyChange: (dirty: boolean) => void;
+  /** Free demo: opens with fictional sample entries, and nothing is read from or saved to an account. */
+  demo?: boolean;
 };
 
-export function ReflectionJournal({ kind, initialDate, onDirtyChange }: Props) {
+export function ReflectionJournal({ kind, initialDate, onDirtyChange, demo = false }: Props) {
   const { language, t } = useLanguage();
   const text = (key: ReflectionMessage) => reflectionText(language, key);
   const fieldId = useId();
-  const [entries, setEntries] = useState<ReflectionEntry[] | null>(null);
+  const [sample] = useState(() => demo ? demoReflectionEntries(kind, language, initialDate) : null);
+  const [entries, setEntries] = useState<ReflectionEntry[] | null>(sample);
   const [date, setDate] = useState(initialDate);
-  const [draft, setDraft] = useState<ReflectionPayload>({});
+  const [draft, setDraft] = useState<ReflectionPayload>(() => sample?.find((entry) => entry.date === initialDate)?.payload ?? {});
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [readFailed, setReadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [focusFilter, setFocusFilter] = useState("");
-  const [status, setStatus] = useState<"saved" | "required" | "failed" | "membership" | null>(null);
+  const [status, setStatus] = useState<"saved" | "required" | "failed" | "membership" | "demo" | null>(null);
   const mounted = useRef(false);
   useSerenityJournal(kind === "step67" || kind === "step89" ? kind : null, date);
 
@@ -43,13 +47,14 @@ export function ReflectionJournal({ kind, initialDate, onDirtyChange }: Props) {
   }, []);
 
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty || demo) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [dirty, demo]);
 
   useEffect(() => {
+    if (demo) return;
     const controller = new AbortController();
     async function load() {
       try {
@@ -65,7 +70,7 @@ export function ReflectionJournal({ kind, initialDate, onDirtyChange }: Props) {
     }
     void load();
     return () => controller.abort();
-  }, [kind, initialDate, loadAttempt]);
+  }, [kind, initialDate, loadAttempt, demo]);
 
   function updateDraft(fields: ReflectionPayload) {
     setDraft((previous) => ({ ...previous, ...fields }));
@@ -80,7 +85,7 @@ export function ReflectionJournal({ kind, initialDate, onDirtyChange }: Props) {
 
   function selectDate(next: string) {
     if (!isIsoCalendarDate(next) || next === date) return;
-    if (dirty && !window.confirm(text("unsaved"))) return;
+    if (dirty && !demo && !window.confirm(text("unsaved"))) return;
     setDate(next);
     setDraft(entries?.find((entry) => entry.date === next)?.payload ?? {});
     setDirty(false);
@@ -94,6 +99,16 @@ export function ReflectionJournal({ kind, initialDate, onDirtyChange }: Props) {
     const payload = parseReflection(kind, draft);
     if (!payload) {
       setStatus("required");
+      return;
+    }
+    if (demo) {
+      // The demo keeps the entry on this page only, so "Then and now" can still show it.
+      setDraft(payload);
+      setEntries((previous) => [{ date, payload }, ...(previous ?? []).filter((row) => row.date !== date)]
+        .sort((a, b) => b.date.localeCompare(a.date)));
+      setDirty(false);
+      onDirtyChange(false);
+      setStatus("demo");
       return;
     }
     setSaving(true);
@@ -177,6 +192,7 @@ export function ReflectionJournal({ kind, initialDate, onDirtyChange }: Props) {
         <p role="status">{t("Loading inventories…", "در حال بارگذاری ترازنامه‌ها…")}</p>
       ) : (
         <>
+        {demo && <p className="ri-demo-sample-note"><strong>{text("fictionalExample")}</strong> · {text("paidJournals")}</p>}
         <JournalThenAndNow kind={kind} entries={entries} />
         <form onSubmit={save}>
           <fieldset className="ri-reflection-fields" disabled={saving}>
@@ -208,8 +224,9 @@ export function ReflectionJournal({ kind, initialDate, onDirtyChange }: Props) {
               <button className="button button-primary" type="submit"><Save size={17} aria-hidden="true" />{saving ? t("Saving…", "در حال ذخیره…") : t("Save inventory", "ذخیره ترازنامه")}</button>
             </div>
           </fieldset>
-          {status && <p className={status === "saved" ? "form-success" : "form-error"} role="status">
+          {status && <p className={status === "saved" || status === "demo" ? "form-success" : "form-error"} role="status">
             {status === "saved" ? t("Inventory saved privately.", "ترازنامه به‌صورت خصوصی ذخیره شد.")
+              : status === "demo" ? t("Demo mode: your changes stay on this page and disappear when it closes.", "حالت نمایشی: تغییرات فقط در همین صفحه می‌مانند و پس از بستن آن حذف می‌شوند.")
               : status === "required" ? text(kind === "step67" ? "choosePattern" : "writeFirst")
               : status === "membership" ? text("paidJournals")
               : t("Could not save. Please try again.", "ذخیره انجام نشد. دوباره تلاش کنید.")}

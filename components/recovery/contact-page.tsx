@@ -5,6 +5,7 @@
 import * as React from "react";
 import { contactCopy, contactMessageLimit, contactRoutes, contactSubjectLimit, isContactVisitorToken, type ContactReplyMethod } from "@/lib/contact";
 import { isRtlLanguage, type Language } from "@/lib/languages";
+import { organizationsLinkCopy, organizationsRoutes } from "@/lib/organizations-page";
 import { translateForLanguage } from "./language-provider";
 import { recordSiteAction } from "@/lib/site-analytics";
 import { SiteFooter } from "./site-footer";
@@ -86,6 +87,7 @@ export function ContactPage({ language }: { language: Language }) {
       <main className="contact-shell">
         <h1>{copy.title}</h1>
         <p>{copy.description}</p>
+        <p>{organizationsLinkCopy[language].teaser} <a className="organizations-inline-link" href={organizationsRoutes[language]}>{organizationsLinkCopy[language].link}</a></p>
         <form className="contact-card form-stack" method="post" action="/api/contact" onSubmit={submit} aria-busy={sending}>
           <fieldset className="form-stack" disabled={sending}>
             <div className="form-field">

@@ -12,8 +12,8 @@ function page(url){
   if(supportedLanguage(parts[0]))parts.shift()
   const path='/'+parts.join('/')
   // Direct links start in the requested panel, without an invisible Step 10 visit.
-  const allowed=path==='/demo'?['10','4','analytics','learning']:
-    path==='/app'?['step10','step4',...reflectionKinds,'analytics','learning','account']:[]
+  const allowed=path==='/demo'?['10','4','steps','analytics','learning','flipside']:
+    path==='/app'?['step10','step4',...reflectionKinds,'analytics','learning','flipside','account']:[]
   const requested=url.searchParams.get(path==='/demo'?'step':'tool')
   const tab=allowed.includes(requested)?requested:null
   return {url,path,id:++sequence,tab,date:null,y:0}
@@ -65,7 +65,7 @@ function closeLayer(){
   if(dismiss){dismiss.click();return true}
   const menu=document.querySelector('details.member-settings[open],details.public-menu[open],details.journal-date[open]')
   if(menu){menu.open=false;return true}
-  const close=document.querySelector('.inventory-export-close,[data-thread-back],.step10-floating-actions [aria-expanded=true]')
+  const close=document.querySelector('.inventory-export-close,[data-thread-back],.fs-back,.step10-floating-actions [aria-expanded=true]')
   if(close){close.click();return true}
   return false
 }

@@ -149,6 +149,9 @@
   /* Serenity opens from the menu. A second floating button would cover the tab bar. */
   html[data-page="/app"] .serenity-launcher{display:none!important}
 
+  /* Flip Side: the top bar's own spacing already keeps each stop's heading in view. */
+  .fs-root{scroll-margin-top:0}
+
   /* Fewer things on each screen. The greeting, inbox and footer stay on the Account tab. */
   html[data-page="/app"] .dashboard-shell:not(:has(.dashboard-workspace-account)) > .dashboard-heading{display:none}
   html[data-page="/app"] .member-page:not(:has(.dashboard-workspace-account)) .site-footer{display:none}

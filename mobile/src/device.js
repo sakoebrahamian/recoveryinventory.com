@@ -8,6 +8,8 @@ import {word} from './adapters'
 const cachedDays=new Map()
 const drafts=new Map()
 const prefs=new Map()
+// Flip Side's "Visited" marks, kept on this device for each account.
+const visitedPrefix='ri-flip-side-visited'
 let owner=null, writing=Promise.resolve(), syncing=false, readFailed=false, signingOut=false
 function keyOf(date){return 'ri-step10-draft:'+owner.draftScope+':'+date}
 function store(){
@@ -39,7 +41,8 @@ window.riPrefs={
   setItem(key,value){
     prefs.set(key,value)
     if(!packaged)return
-    const next={lang:prefs.get('ri-language'),skin:prefs.get(themePreferenceKey),trial:prefs.get('ri-trial-notice-hidden'),offer:prefs.get('ri-unlock-offered')}
+    const next={lang:prefs.get('ri-language'),skin:prefs.get(themePreferenceKey),trial:prefs.get('ri-trial-notice-hidden'),offer:prefs.get('ri-unlock-offered'),
+      visited:Object.fromEntries([...prefs].filter(([name])=>name.startsWith(visitedPrefix)))}
     native('prefs',JSON.stringify(next)).catch(()=>notice('Could not remember preferences.'))
     if(key===themePreferenceKey||key==='ri-language')syncChrome()
   }
@@ -220,6 +223,7 @@ export async function setup(){
   prefs.set('ri-language',supportedLanguage(saved.lang)||supportedLanguage(navigator.language)||supportedLanguage(navigator.language.split('-')[0])||'en')
   prefs.set('ri-trial-notice-hidden',saved.trial||'0')
   prefs.set('ri-unlock-offered',saved.offer||'0')
+  for(const [name,value] of Object.entries(saved.visited||{}))if(name.startsWith(visitedPrefix)&&typeof value==='string')prefs.set(name,value)
   // Avenir Next and Georgia ship with iPhones but not Android. Use the bundled look-alikes there.
   const fonts=document.getElementById('android-fonts')
   if(fonts && /Android/i.test(navigator.userAgent)){
