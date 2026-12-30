@@ -393,7 +393,10 @@ for(const engine of [chromium,webkit]){
       await p.getByText('Copied',{exact:true}).waitFor()
       if(!trial){
         const visited=JSON.parse(await p.evaluate(()=>window.savedPrefs)).visited
-        assert.deepEqual(visited,{'ri-flip-side-visited:member-a':'{"7":["cards"]}'})
+        assert.equal(visited['ri-flip-side-visited:member-a'],'{"7":["cards"]}')
+        // The app remembers which scenarios it has dealt, so they do not come up again.
+        const seen=JSON.parse(visited['ri-flip-side-seen:member-a'])
+        assert.deepEqual([seen['7:cards'].length,seen['7:scenes'].length,seen['7:story'].length,seen['7:spot'].length,seen['7:words'].length],[6,3,1,1,8])
         await p.locator('.fs-close .button-primary').click()
         await p.locator('.ri-reflection-heading').waitFor()
         assert.ok(await p.evaluate(()=>window.riBack()))
@@ -414,7 +417,7 @@ test('chromium remembers visited Flip Side stops',{timeout:60000},async t=>{
   const p=await b.newPage({isMobile:true,hasTouch:true,locale:'en-US',viewport:{width:390,height:844}})
   p.setDefaultTimeout(6200)
   await p.addInitScript(device)
-  await p.addInitScript(()=>{window.savedPrefs=JSON.stringify({offer:'1',visited:{'ri-flip-side-visited:member-a':'{"1":["words"]}',other:'x'}})})
+  await p.addInitScript(()=>{window.savedPrefs=JSON.stringify({offer:'1',visited:{'ri-flip-side-visited:member-a':'{"1":["words"]}','ri-flip-side-seen:member-a':'{"1:story":[0,1,2,3,4,5,6,8,9]}',other:'x'}})})
   await p.goto(file)
   await p.locator('.header-login[href^="/recover"]').first().click()
   await p.locator('#login-username').fill('Sample')
@@ -424,4 +427,8 @@ test('chromium remembers visited Flip Side stops',{timeout:60000},async t=>{
   await p.locator('.fs-stop.is-visited').waitFor()
   assert.equal(await p.locator('.fs-stop.is-visited').count(),1)
   assert.equal(await p.evaluate(()=>window.riPrefs.getItem('other')),null)
+  // Nine of the ten stories were seen before the app closed, so the tenth comes next.
+  await p.locator('.fs-stop').nth(1).click()
+  await p.locator('.fs-prose').waitFor()
+  assert.equal(await p.locator('.fs-title').innerText(),'The Last Word')
 })
