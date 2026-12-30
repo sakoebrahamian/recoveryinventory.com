@@ -108,7 +108,7 @@ export function HomePage() {
   // Flip Side is an English-only game, so it is described to English visitors only, in plain strings.
   if (language === "en") faqs.splice(2, 0, {
     question: "Is there a game?",
-    answer: "Yes. Flip Side is a practice game for the Twelve Steps, included with a paid membership. Every defect has a flip side, so you match character defects to the principles that answer them, choose what happens in short stories, and play in person with a group. It is in English, with no timer and no score. Anyone can try a free sample of Step 1 without an account.",
+    answer: "Yes. Flip Side is a practice game for the Twelve Steps, included with a paid membership. Every defect has a flip side, so you match character defects to the principles that answer them, choose what happens in short stories, and play in person with a group. Each Step has more than 100 scenarios, dealt at random. It is in English, with no timer and no score. Anyone can try a free sample of Step 1 without an account.",
   });
 
   return (
@@ -312,7 +312,7 @@ export function HomePage() {
           <p className="section-kicker">Flip Side · New for members · In English</p>
           <h2>{flipSideMotto}</h2>
           <p><strong>{flipSideTagline}</strong></p>
-          <p>Flip Side is a calm practice game for all twelve Steps. Match character defects to the principles that answer them, choose what happens in short stories, spot defects in everyday moments, and play in person with a group. There is no timer and no score, and every stop ends with a prompt for your journal.</p>
+          <p>Flip Side is a calm practice game for all twelve Steps. Match character defects to the principles that answer them, choose what happens in short stories, spot defects in everyday moments, and play in person with a group. Each Step has more than 100 scenarios, dealt at random, and nothing repeats until you have seen the whole set. There is no timer and no score, and every stop ends with a prompt for your journal.</p>
           <FullPageLink className="text-link" href="/flip-side">Try the free sample <ArrowRight size={17} aria-hidden="true" /></FullPageLink>
         </div>
       </section>}
