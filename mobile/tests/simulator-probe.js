@@ -26,7 +26,7 @@
     throw Error(action+' y='+scrollY+' height='+document.documentElement.scrollHeight+' view='+innerHeight)
   }
   async function verifyReports(){
-    ;(await find('.workspace-tabs button:nth-child(3)')).click()
+    ;(await find('.workspace-tabs button:nth-child(4)')).click()
     const chart=await find('.analytics-pattern-visual .pattern-map-scroll')
     const label=await find('.pattern-group-row th span')
     const principle=await find('.pattern-map [scope=row]')
@@ -82,7 +82,7 @@
     for(let attempt=0;attempt<25;attempt++){
       issue=''
       // The menu stays at the top and every section stays in the tab bar at the bottom.
-      for(const selector of ['.member-settings > summary','[data-tool=step10]','[data-tool=steps]','[data-tool=analytics]','[data-tool=account]']){
+      for(const selector of ['.member-settings > summary','[data-tool=step10]','[data-tool=steps]','[data-tool=analytics]','[data-tool=flipside]','[data-tool=account]']){
         const button=await find(selector)
         const r=button.getBoundingClientRect()
         const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)
@@ -164,6 +164,15 @@
     await find('[data-inventory=step4]')
     ;(await find('[data-tool=account]')).click()
     await checkAccountNavigation()
+    // Flip Side opens with its bundled pictures, and Back leaves a stop before it leaves the game.
+    ;(await find('[data-tool=flipside]')).click()
+    const landscape=await find('.fs-hero img')
+    await landscape.decode()
+    if(!landscape.src.startsWith('data:')||landscape.naturalWidth<800)throw Error('Flip Side picture')
+    ;(await find('.fs-stop')).click()
+    await find('.fs-flip')
+    if(window.riBack()!==true)throw Error('Back in Flip Side')
+    await find('.fs-stops')
     ;(await find('.member-brand a')).click()
     await sleep(300)
     if(document.documentElement.dataset.page!=='/app')throw Error('Logo left the workspace')
