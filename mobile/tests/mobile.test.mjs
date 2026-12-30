@@ -70,7 +70,7 @@ const top=p=>p.locator('a[aria-label="Recovery Inventory home"]:visible').first(
 const where=(p,path)=>p.waitForFunction(path=>document.documentElement.dataset.page===path,path)
 const go=(p,path)=>p.evaluate(path=>window.riGo(path),path)
 // One top bar per screen. Back appears everywhere except the first screen, and the
-// member tab bar shows all four sections. Every control must be fully tappable.
+// member tab bar shows all five sections. Every control must be fully tappable.
 async function check(p,label){
   const result=await p.evaluate(()=>{
     const first=document.documentElement.dataset.page===(window.riSignedIn?'/app':'/')
@@ -87,11 +87,11 @@ async function check(p,label){
     const tabBar=document.querySelector('.member-workspace-tabs')
     const gap=document.documentElement.dataset.page==='/app'&&tabBar&&visible(tabBar)?Math.round(innerHeight-tabBar.getBoundingClientRect().bottom):0
     return {clipped:document.documentElement.scrollWidth-innerWidth,backs:backs.length,first,bars,gap,
-      tabs:document.documentElement.dataset.page==='/app'?tabs.length:4,bad:issue.map(e=>e.innerText),
+      tabs:document.documentElement.dataset.page==='/app'?tabs.length:5,bad:issue.map(e=>e.innerText),
       homes:[...document.querySelectorAll('[data-home],.page-jumps')].filter(visible).length,appHomes:appHomes.length,
       failure:document.body.innerText.includes('Could not open this page.')||document.body.innerText.includes('This page is unavailable')}
   })
-  assert.ok(result.clipped<2&&!result.gap&&!result.bad.length&&result.backs===(result.first?0:1)&&result.bars===1&&result.tabs===4&&!result.homes&&result.appHomes===1&&!result.failure,label+' '+JSON.stringify(result))
+  assert.ok(result.clipped<2&&!result.gap&&!result.bad.length&&result.backs===(result.first?0:1)&&result.bars===1&&result.tabs===5&&!result.homes&&result.appHomes===1&&!result.failure,label+' '+JSON.stringify(result))
 }
 async function rotate(p,label){
   for(const [a,b] of sizes){
@@ -127,7 +127,7 @@ for(const engine of [chromium,webkit]){
     await rotate(p,'demo')
     await top(p)
     await where(p,'/')
-    for(const path of ['/recover','/join','/about','/contact','/privacy','/terms','/pricing','/account-deletion','/learn','/learn/step-4-personal-inventory','/learn/step-10-daily-inventory','/step-10-daily-inventory-app','/vs','/vs/pen-and-paper','/demo?step=analytics']){
+    for(const path of ['/recover','/join','/about','/contact','/privacy','/terms','/pricing','/account-deletion','/learn','/learn/step-4-personal-inventory','/learn/step-10-daily-inventory','/step-10-daily-inventory-app','/vs','/vs/pen-and-paper','/flip-side','/organizations','/site-map','/demo?step=steps','/demo?step=flipside','/demo?step=analytics']){
       await go(p,path)
       await where(p,path.split('?')[0])
       await p.waitForTimeout(140)
@@ -339,3 +339,89 @@ test('chromium reply notice in the top bar and inbox', {timeout:90000},async t=>
   assert.deepEqual(errors,[])
 })
 
+// Every picture is inside the app, so the game must open with nothing fetched from the website.
+const loaded=p=>p.waitForFunction(()=>{
+  const pictures=[...document.querySelectorAll('.fs-root img:not([loading=lazy])')]
+  return pictures.length>0&&pictures.every(img=>img.src.startsWith('data:image/webp')&&img.complete&&img.naturalWidth>0)
+})
+for(const engine of [chromium,webkit]){
+  test(engine.name()+' Flip Side for members and free accounts',{timeout:120000},async t=>{
+    const b=await engine.launch(engine===chromium&&process.env.CHROME?{executablePath:process.env.CHROME,args:['--disable-gpu']}: {})
+    t.after(()=>b.close())
+    for(const trial of [false,true]){
+      const p=await b.newPage({isMobile:true,hasTouch:true,locale:'en-US',viewport:{width:390,height:844}})
+      p.setDefaultTimeout(6200)
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message.slice(0,110)))
+      p.on('dialog',d=>d.accept())
+      await p.addInitScript(device)
+      await p.addInitScript(trial=>{window.trial=trial},trial)
+      await p.goto(file)
+      await p.locator('.header-login[href^="/recover"]').first().click()
+      await p.locator('#login-username').fill('Sample')
+      await p.locator('#login-password').fill('not-a-real-login')
+      await p.locator('.recover-shell form [type=submit]').click()
+      await p.locator('dialog.unlock-offer button').last().click()
+      await change(p,'flipside')
+      await p.locator('.fs-stops').waitFor()
+      assert.match(await p.locator('.member-workspace-tabs [data-tool=flipside]').innerText(),/Play Flip Side/)
+      await loaded(p)
+      await rotate(p,'Flip Side')
+      assert.equal(await p.locator('.fs-step:not([disabled])').count(),trial?1:12)
+      if(!trial){
+        await p.locator('.fs-step').nth(6).click()
+        await p.getByText('Step 7 of 12').waitFor()
+        await loaded(p)
+      }
+      for(let stop=0;stop<6;stop++){
+        await p.locator('.fs-stop').nth(stop).click()
+        await p.locator('.fs-back').waitFor()
+        if(await p.locator('.fs-root img').count())await loaded(p)
+        await check(p,'Flip Side stop '+stop)
+        // The phone's Back gesture leaves the stop, not the game.
+        assert.ok(await p.evaluate(()=>window.riBack()))
+        await p.locator('.fs-stops').waitFor()
+      }
+      // Finish the cards. Members can open the Step's own journal from there.
+      await p.locator('.fs-stop').first().click()
+      while(await p.locator('.fs-flip').count()){
+        await p.locator('.fs-option').first().click()
+        await p.locator('.fs-actions .button-primary').click()
+      }
+      await p.locator('.fs-close').waitFor()
+      await p.locator('.fs-close button').filter({hasText:'Copy the prompt'}).click()
+      await p.getByText('Copied',{exact:true}).waitFor()
+      if(!trial){
+        const visited=JSON.parse(await p.evaluate(()=>window.savedPrefs)).visited
+        assert.deepEqual(visited,{'ri-flip-side-visited:member-a':'{"7":["cards"]}'})
+        await p.locator('.fs-close .button-primary').click()
+        await p.locator('.ri-reflection-heading').waitFor()
+        assert.ok(await p.evaluate(()=>window.riBack()))
+      }
+      await p.locator('.fs-root').waitFor()
+      await p.locator('.member-header .member-home:visible').click()
+      await p.locator('.member-workspace-tabs [data-tool=step10].is-active').waitFor()
+      assert.ok(!(await p.evaluate(()=>window.calls)).some(path=>/flip/.test(path)))
+      assert.deepEqual(errors,[])
+      await p.close()
+    }
+  })
+}
+// "Visited" marks return when the app is opened again.
+test('chromium remembers visited Flip Side stops',{timeout:60000},async t=>{
+  const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:['--disable-gpu']}: {})
+  t.after(()=>b.close())
+  const p=await b.newPage({isMobile:true,hasTouch:true,locale:'en-US',viewport:{width:390,height:844}})
+  p.setDefaultTimeout(6200)
+  await p.addInitScript(device)
+  await p.addInitScript(()=>{window.savedPrefs=JSON.stringify({offer:'1',visited:{'ri-flip-side-visited:member-a':'{"1":["words"]}',other:'x'}})})
+  await p.goto(file)
+  await p.locator('.header-login[href^="/recover"]').first().click()
+  await p.locator('#login-username').fill('Sample')
+  await p.locator('#login-password').fill('not-a-real-login')
+  await p.locator('.recover-shell form [type=submit]').click()
+  await change(p,'flipside')
+  await p.locator('.fs-stop.is-visited').waitFor()
+  assert.equal(await p.locator('.fs-stop.is-visited').count(),1)
+  assert.equal(await p.evaluate(()=>window.riPrefs.getItem('other')),null)
+})

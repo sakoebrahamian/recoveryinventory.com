@@ -12,6 +12,8 @@ import {SubscriptionManagement} from '@/components/recovery/subscription-managem
 import {AccountDeletion} from '@/components/recovery/account-deletion'
 import {AboutPage} from '@/components/recovery/about-page'
 import {ContactPage} from '@/components/recovery/contact-page'
+import {OrganizationsPage} from '@/components/recovery/organizations-page'
+import {SiteMapPage} from '@/components/recovery/site-map-page'
 import {PublicLearningHub,PublicLearningArticlePage} from '@/components/recovery/public-learning-pages'
 import {ComparisonHub,ProductComparisonPage} from '@/components/recovery/product-comparison-pages'
 import {Step10AppPage} from '@/components/recovery/step10-app-page'
@@ -20,6 +22,7 @@ import {findProductComparison} from '@/lib/product-comparisons'
 import ContactReplyPage from '@/app/contact/reply/page'
 import Recover from '@/app/recover/page'
 import Demo from '@/app/demo/page'
+import FlipSideSample from '@/app/flip-side/page'
 import Join from '@/app/join/page'
 import Pricing from '@/app/pricing/page'
 import Terms from '@/app/terms/page'
@@ -45,6 +48,9 @@ function Screen(){
     case '/recover':return <Recover/>
     case '/join':return <Join/>
     case '/demo':return <Demo/>
+    case '/flip-side':return <FlipSideSample/>
+    case '/organizations':return <OrganizationsPage language={language}/>
+    case '/site-map':return <SiteMapPage language={language}/>
     case '/app':return <MemberDashboard/>
     case '/app/inbox':return <MemberContactInbox/>
     case '/app/site-analytics':return <SiteAnalyticsReport/>

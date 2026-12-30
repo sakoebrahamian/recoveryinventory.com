@@ -1,7 +1,7 @@
 // Reuse the website at the same commit. Only the phone-specific integration points
 // are changed during bundling. Missing anchors should fail CI rather than silently
 // remove a navigation control, a privacy guard or a payment restriction.
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import postcss from 'postcss'
 import tailwind from '@tailwindcss/postcss'
@@ -12,7 +12,7 @@ export async function siteCSS(){
     '@import "tailwindcss" source(none);\n@source "../components/recovery";\n@source "../app";')
   const result = await postcss([tailwind({base:process.cwd(),optimize:true})])
     .process(global,{from:path.resolve('mobile.css')})
-  const rest = await Promise.all(['journal-theme-art','journal-theme-dark','workspace'].map(read))
+  const rest = await Promise.all(['journal-theme-art','journal-theme-dark','workspace','flip-side'].map(read))
   return [result.css,...rest].join('\n')
 }
 
@@ -22,6 +22,15 @@ export const website = {
     const adapters = path.resolve('src/adapters.jsx')
     ctx.onResolve({filter:/^(next\/(image|link)|@\/lib\/(site-analytics|billing-client)|(\.\/|@\/components\/recovery\/)marketing-analytics-choices)$/},
       ({path:p})=>p==='next/image' ? {path:path.resolve('src/image.jsx')} : {path:adapters})
+    // Flip Side's pictures travel inside the app, so the game also opens without a connection.
+    ctx.onResolve({filter:/^flip-side-art$/},()=>({path:'flip-side-art',namespace:'flip-side-art'}))
+    ctx.onLoad({filter:/.*/,namespace:'flip-side-art'},async ()=>{
+      const folder=path.resolve('../public/flip-side')
+      const files=(await readdir(folder)).filter(file=>file.endsWith('.webp')).sort()
+      const pictures=await Promise.all(files.map(async file=>
+        [path.basename(file,'.webp'),'data:image/webp;base64,'+(await readFile(path.join(folder,file))).toString('base64')]))
+      return {contents:JSON.stringify(Object.fromEntries(pictures)),loader:'json'}
+    })
     ctx.onLoad({filter:/\/(components\/recovery|app)\/.*\.tsx?$/}, async ({path:file})=>{
       let contents=await readFile(file,'utf8')
       const name=path.basename(file)
@@ -49,7 +58,13 @@ export const website = {
         change('</a>\n        </div>\n      </div>\n    </header>','</a>}\n        </div>\n      </div>\n    </header>')
         contents+="\nimport {MobileBack} from '@/mobile/src/adapters'\n"
       }
+      if(name==='flip-side.tsx'){
+        change('const art = (name: string) => "/flip-side/" + name + ".webp";','const art = (name: string) => (pictures as Record<string, string>)[name];')
+        contents+="\nimport pictures from 'flip-side-art'\n"
+      }
       if(name==='home-page.tsx'){
+        change('src="/flip-side/welcome.webp"','src={pictures.welcome}')
+        contents+="\nimport pictures from 'flip-side-art'\n"
         // The app opens on a short welcome screen. Returning members need Log in right there.
         change('<a href={demoHref} className="button button-outline button-large">{demoLabel}</a>',
           '{!signedIn && <a href="/recover" className="button button-outline button-large app-login">{t("Log in", "ورود")}</a>}<a href={demoHref} className="button button-outline button-large">{demoLabel}</a>')
@@ -97,13 +112,14 @@ export const website = {
           ['"steps"','{reflectionText(language, "allSteps")}</span>','<Footprints size={22} aria-hidden="true" /><span>{word("steps", language)}</span>'],
           ['"analytics"','<BarChart3 size={16} /><span>{t("Analytics", "تحلیل")}</span>','<BarChart3 size={22} aria-hidden="true" /><span>{t("Analytics", "تحلیل")}</span>'],
           ['"learning"','<BookOpenText size={16} /><span>{t("Learn", "یادگیری")}</span>','<BookOpenText size={22} aria-hidden="true" /><span>{t("Learn", "یادگیری")}</span>'],
+          ['"flipside"','<Layers size={16} /><span>Play Flip Side</span>','<Layers size={22} aria-hidden="true" /><span>Play Flip Side</span>'],
           ['"account"','<UserRound size={16} /><span>{t("Account", "حساب")}</span>','<UserRound size={22} aria-hidden="true" /><span>{t("Account", "حساب")}</span>'],
         ]
         for(const [tool,label,replacement] of tabs){
           const before=label.startsWith('{')?'<span>'+label:label
           change(before, replacement)
         }
-        for(const tool of ['step10','analytics','learning','account']){
+        for(const tool of ['step10','analytics','learning','flipside','account']){
           change('<button className={`workspace-tab${activeType === "'+tool+'"', '<button data-tool="'+tool+'" className={`workspace-tab${activeType === "'+tool+'"')
         }
         // Steps 1–12 holds Step 4 and every journal, in order.
