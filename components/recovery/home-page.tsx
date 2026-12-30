@@ -2,6 +2,7 @@
 
 import { navigateTabs } from "./tab-keys";
 import { FullPageLink } from "@/components/recovery/full-page-link";
+import { flipSideMotto, flipSideTagline } from "@/lib/flip-side-brand";
 import { isRtlLanguage, languageLocale, localizedPath } from "@/lib/languages";
 
 import { lazy, Suspense, useState, useEffect, useRef } from "react";
@@ -69,8 +70,8 @@ export function HomePage() {
     {
       question: t("What can I try in the free demo?", "در نسخه نمایشی رایگان چه چیزهایی را می‌توانم امتحان کنم؟"),
       answer: t(
-        "Explore Step 10, Step 4, sample charts, and the learning tools without an account. Demo entries are temporary. Open Serenity to try a sample conversation.",
-        "بدون حساب، قدم ۱۰، قدم ۴، نمودارهای نمونه و ابزارهای یادگیری را بررسی کنید. نوشته‌های نسخه نمایشی موقت هستند. برای امتحان یک گفت‌وگوی نمونه، Serenity را باز کنید."
+        "Explore Step 10, Step 4, the step journals, sample charts, and the learning tools without an account. Demo entries are temporary. Open Serenity to try a sample conversation.",
+        "بدون حساب، قدم ۱۰، قدم ۴، دفترهای قدم‌ها، نمودارهای نمونه و ابزارهای یادگیری را بررسی کنید. نوشته‌های نسخه نمایشی موقت هستند. برای امتحان یک گفت‌وگوی نمونه، Serenity را باز کنید."
       ),
     },
     {
@@ -103,6 +104,12 @@ export function HomePage() {
       answer: t("Yes. Open Subscription inside your account and choose Manage or cancel. Your access continues through the period you already paid for.", "بله. در حساب خود بخش اشتراک را باز کرده و «مدیریت یا لغو» را انتخاب کنید. دسترسی شما تا پایان دوره‌ای که پرداخت کرده‌اید ادامه دارد."),
     },
   ];
+
+  // Flip Side is an English-only game, so it is described to English visitors only, in plain strings.
+  if (language === "en") faqs.splice(2, 0, {
+    question: "Is there a game?",
+    answer: "Yes. Flip Side is a practice game for the Twelve Steps, included with a paid membership. Every defect has a flip side, so you match character defects to the principles that answer them, choose what happens in short stories, and play in person with a group. It is in English, with no timer and no score. Anyone can try a free sample of Step 1 without an account.",
+  });
 
   return (
     <main className="landing-page landing-v2">
@@ -287,6 +294,7 @@ export function HomePage() {
             <div className="ri-practice-topline"><span>{t("Step journals", "دفترهای قدم‌ها")}</span><b><bdi>{stepRange}</bdi></b></div>
             <h3>{t("A journal for every other step", "دفتری برای هر یک از قدم‌های دیگر")}</h3>
             <p>{t("From admitting the problem to a service log, each journal has its own questions, related principles, and a fictional example. Review what you write with your sponsor.", "از پذیرفتن مشکل تا دفتر خدمت، هر دفتر پرسش‌ها، اصول مرتبط و نمونه‌ای فرضی دارد. نوشته‌هایتان را با راهنمای خود مرور کنید.")}</p>
+            <p>{t("Then and now summaries let you compare where you started with where you are now.", "خلاصه‌های «آن زمان و اکنون» به شما امکان می‌دهند نقطه شروع را با جایی که اکنون هستید مقایسه کنید.")}</p>
             <ul className="ri-journal-links">
               {reflectionKinds.map((kind) => (
                 <li key={kind}><a href={localizedPath(language, "/learn/" + reflectionSlugs[kind])}><small>{reflectionText(language, reflectionLabels[kind].label)}</small>{reflectionText(language, kind)}<ArrowRight className={arrowClass} size={15} aria-hidden="true" /></a></li>
@@ -296,6 +304,18 @@ export function HomePage() {
           </article>
         </div>
       </section>
+
+      {language === "en" && <section className="ri-section flip-side-teaser" id="flip-side" lang="en">
+        {/* eslint-disable-next-line @next/next/no-img-element -- small, pre-sized WebP in /public/flip-side */}
+        <img src="/flip-side/welcome.webp" alt="A person at the start of a trail that leads over green hills toward a low sun." width={1350} height={900} loading="lazy" />
+        <div>
+          <p className="section-kicker">Flip Side · New for members · In English</p>
+          <h2>{flipSideMotto}</h2>
+          <p><strong>{flipSideTagline}</strong></p>
+          <p>Flip Side is a calm practice game for all twelve Steps. Match character defects to the principles that answer them, choose what happens in short stories, spot defects in everyday moments, and play in person with a group. There is no timer and no score, and every stop ends with a prompt for your journal.</p>
+          <FullPageLink className="text-link" href="/flip-side">Try the free sample <ArrowRight size={17} aria-hidden="true" /></FullPageLink>
+        </div>
+      </section>}
 
       <section className="ri-section guide-showcase" id="learning">
         <div><Sparkles size={23} /><h2>{t("Serenity AI guide","راهنمای هوش مصنوعی سرنیتی")}</h2>

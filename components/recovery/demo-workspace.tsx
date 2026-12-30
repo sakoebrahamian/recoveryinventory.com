@@ -3,12 +3,17 @@
 import { DisclosureSummary } from "./disclosure-summary";
 import { navigateTabs } from "./tab-keys";
 import * as React from "react";
-import { BarChart3, BookOpenText, MoonStar, ShieldCheck } from "lucide-react";
+import { BarChart3, BookOpenText, Layers, ListChecks, MoonStar, ShieldCheck } from "lucide-react";
 import { createDemoAnalytics, dateBefore } from "./demo-analytics";
 const Step10Analytics = React.lazy(() => import("./step10-analytics").then(m => ({default:m.Step10Analytics})));
 import { Step10Inventory, createDemoStep10Data, type Step10Data } from "./step10-inventory";
 const Step4Inventory = React.lazy(() => import("./step4-inventory").then(m => ({default: m.Step4Inventory})));
 const RecoveryLearningCenter = React.lazy(() => import("./recovery-learning-center").then(m=>({default:m.RecoveryLearningCenter})));
+const ReflectionJournal = React.lazy(() => import("./reflection-journal").then(m => ({default: m.ReflectionJournal})));
+const FlipSide = React.lazy(() => import("./flip-side").then(m => ({default: m.FlipSide})));
+import { FullPageLink } from "./full-page-link";
+import { reflectionText, stepToolLabels } from "@/lib/reflection-copy";
+import { stepTools, type ReflectionKind } from "@/lib/reflection-journals";
 import { useLanguage } from "./language-provider";
 import { useSerenityJournal } from "./serenity";
 import { recordSiteAction } from "@/lib/site-analytics";
@@ -24,6 +29,10 @@ declare global {
   }
 }
 
+type DemoTab = "10" | "4" | "steps" | "analytics" | "learning" | "flipside";
+const demoTabs: readonly DemoTab[] = ["10", "4", "steps", "analytics", "learning", "flipside"];
+const noDirtyTracking = () => {};
+
 export function DemoWorkspace() {
   const { ready } = useLanguage();
   return ready ? <ReadyDemoWorkspace /> : <p role="status">Recovery Inventory…</p>;
@@ -31,13 +40,16 @@ export function DemoWorkspace() {
 
 function ReadyDemoWorkspace() {
   const { language, t } = useLanguage();
-  const [activeStep, setActiveStep] = React.useState<"10" | "4" | "analytics" | "learning">("10");
+  const [chosenStep, setActiveStep] = React.useState<DemoTab>("10");
+  // Flip Side is an English-only game, so its tab is offered in English only.
+  const activeStep: DemoTab = chosenStep === "flipside" && language !== "en" ? "10" : chosenStep;
+  const [journalKind, setJournalKind] = React.useState<ReflectionKind>("step1");
   const [demoDraft, setDemoDraft] = React.useState<Step10Data>(() => createDemoStep10Data(t));
   const [reportPeriod, setReportPeriod] = React.useState(() => defaultReportPeriod(todayIso()));
   useSerenityJournal(activeStep === "4" ? "step4" : activeStep === "10" ? "step10" : null, demoDraft.date);
 
-  const chooseStep = React.useCallback((next: "10" | "4" | "analytics" | "learning") => {
-    const actions: Record<typeof next, SiteAnalyticsAction> = {
+  const chooseStep = React.useCallback((next: DemoTab) => {
+    const actions: Partial<Record<DemoTab, SiteAnalyticsAction>> = {
       "10": "demo_step10",
       "4": "demo_step4",
       analytics: "demo_analytics",
@@ -45,13 +57,15 @@ function ReadyDemoWorkspace() {
     };
     setActiveStep(next);
     if (next === "analytics") setReportPeriod({ mode:"range", from:dateBefore(todayIso(),29), through:todayIso() });
-    recordSiteAction(actions[next]);
+    const action = actions[next];
+    if (action) recordSiteAction(action);
   }, []);
 
   React.useEffect(() => {
     const step = new URLSearchParams(window.location.search).get("step");
-    if (step === "4" || step === "10" || step === "analytics" || step === "learning") {
-      const timer = window.setTimeout(() => chooseStep(step), 0);
+    const tab = demoTabs.find((item) => item === step);
+    if (tab) {
+      const timer = window.setTimeout(() => chooseStep(tab), 0);
       return () => window.clearTimeout(timer);
     }
   }, [chooseStep]);
@@ -95,15 +109,27 @@ function ReadyDemoWorkspace() {
         <button className={`workspace-tab${activeStep === "4" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("4")} role="tab" aria-selected={activeStep === "4"} tabIndex={activeStep === "4" ? 0 : -1}>
           <BookOpenText size={17} /><span>{t("Step 4 Personal Inventory", "ترازنامه شخصی قدم چهارم")}</span>
         </button>
+        <button className={`workspace-tab${activeStep === "steps" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("steps")} role="tab" aria-selected={activeStep === "steps"} tabIndex={activeStep === "steps" ? 0 : -1}>
+          <ListChecks size={17} /><span>{reflectionText(language, "allSteps")}</span>
+        </button>
         <button className={`workspace-tab${activeStep === "analytics" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("analytics")} role="tab" aria-selected={activeStep === "analytics"} tabIndex={activeStep === "analytics" ? 0 : -1}>
           <BarChart3 size={17} />{t("Step 10 analytics", "تحلیل قدم ۱۰")}
         </button>
         <button className={`workspace-tab${activeStep === "learning" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("learning")} role="tab" aria-selected={activeStep === "learning"} tabIndex={activeStep === "learning" ? 0 : -1}>
           <BookOpenText size={17} />{t("Learning center", "مرکز آموزش")}
         </button>
+        {language === "en" && <button className={`workspace-tab${activeStep === "flipside" ? " is-active" : ""}`} type="button" onClick={() => chooseStep("flipside")} role="tab" aria-selected={activeStep === "flipside"} tabIndex={activeStep === "flipside" ? 0 : -1}>
+          <Layers size={17} /><span>Play Flip Side</span>
+        </button>}
       </div>
       <React.Suspense fallback={<p role="status">…</p>}>
-      {activeStep === "10" ? <Step10Inventory demo initialData={demoDraft} onChange={setDemoDraft} onOpenLearning={() => chooseStep("learning")} reportPeriod={reportPeriod} onReportPeriodChange={setReportPeriod} /> : activeStep === "4" ? <Step4Inventory demo onOpenLearning={() => chooseStep("learning")} /> : activeStep === "analytics" ? <Step10Analytics demo selectedDay={demoDraft.date} onOpenDate={(date) => { const day = createDemoAnalytics(demoDraft, t).days.find((item) => item.date === date); if (day) setDemoDraft({ ...createDemoStep10Data(t), date, states: day.states as Step10Data["states"], attentionNotes: day.notes as Step10Data["attentionNotes"], ...day.reflections }); chooseStep("10"); }} reportInventory={demoDraft} reportPeriod={reportPeriod} onReportPeriodChange={setReportPeriod} /> : <RecoveryLearningCenter demo />}
+      {activeStep === "10" ? <Step10Inventory demo initialData={demoDraft} onChange={setDemoDraft} onOpenLearning={() => chooseStep("learning")} reportPeriod={reportPeriod} onReportPeriodChange={setReportPeriod} /> : activeStep === "4" ? <Step4Inventory demo onOpenLearning={() => chooseStep("learning")} /> : activeStep === "analytics" ? <Step10Analytics demo selectedDay={demoDraft.date} onOpenDate={(date) => { const day = createDemoAnalytics(demoDraft, t).days.find((item) => item.date === date); if (day) setDemoDraft({ ...createDemoStep10Data(t), date, states: day.states as Step10Data["states"], attentionNotes: day.notes as Step10Data["attentionNotes"], ...day.reflections }); chooseStep("10"); }} reportInventory={demoDraft} reportPeriod={reportPeriod} onReportPeriodChange={setReportPeriod} /> : activeStep === "steps" ? <>
+        {/* Every step in order, as members see them. Steps 4 and 10 open their own demo tabs. */}
+        <nav className="ri-inventory-mode ri-reflection-navigation ri-step-navigation" aria-label={reflectionText(language, "allSteps")}>
+          {stepTools.map((step) => <button type="button" className="button button-outline ri-journal-step-button" key={step} aria-pressed={step === journalKind} onClick={() => { if (step === "step4") chooseStep("4"); else if (step === "step10") chooseStep("10"); else setJournalKind(step); }}><small>{reflectionText(language, stepToolLabels[step].label)}</small>{reflectionText(language, stepToolLabels[step].title)}</button>)}
+        </nav>
+        <ReflectionJournal demo key={journalKind} kind={journalKind} initialDate={todayIso()} onDirtyChange={noDirtyTracking} />
+      </> : activeStep === "flipside" ? <FlipSide mode="demo" upgrade={<FullPageLink className="button button-primary" href="/pricing">See membership plans</FullPageLink>} /> : <RecoveryLearningCenter demo />}
       </React.Suspense>
       {activeStep === "analytics" && <details className="demo-report-choices audit-disclosure" aria-labelledby="demo-report-choices-title">
         <DisclosureSummary variant="row" icon={BarChart3} id="demo-report-choices-title">{t("Member report choices", "گزینه‌های گزارش اعضا")}</DisclosureSummary>

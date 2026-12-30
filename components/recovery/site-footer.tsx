@@ -3,6 +3,8 @@
 import { FullPageLink } from "@/components/recovery/full-page-link";
 import { localizedPath } from "@/lib/languages";
 import { blogCopy } from "@/lib/blog-copy";
+import { organizationsLinkCopy, organizationsRoutes } from "@/lib/organizations-page";
+import { siteMapCopy, siteMapRoutes } from "@/lib/site-map";
 
 import type { Language } from "@/lib/inventory";
 import { BrandMark } from "./brand-mark";
@@ -31,6 +33,8 @@ export function SiteFooter({ language: languageOverride, hideGuidance }: { hideG
         </div>
         <div className="footer-links">
           <FullPageLink href="/demo">{t("Demo", "نسخه نمایشی")}</FullPageLink>
+          {/* Flip Side is an English-only game. */}
+          {language === "en" && <FullPageLink href="/flip-side">Flip Side</FullPageLink>}
           <a href={learnHref}>{t("Learn", "یادگیری")}</a>
           <a href={localizedPath(language, "/blog")}>{blogCopy[language].title}</a>
           <a href={"/demo?step=analytics&lang=" + language}>{t("Analytics demo", "نسخه نمایشی تحلیل")}</a>
@@ -39,9 +43,11 @@ export function SiteFooter({ language: languageOverride, hideGuidance }: { hideG
           <a href={localizedPath(language, "/contact")}>{t("Contact Us", "تماس با ما")}</a>
           <a href={localizedPath(language, "/vs")}>{t("Compare options", "مقایسه گزینه‌ها")}</a>
           <a href={"/pricing?lang=" + language}>{t("Pricing", "قیمت‌ها")}</a>
+          <a href={organizationsRoutes[language]}>{organizationsLinkCopy[language].nav}</a>
           <FullPageLink href="/privacy">{t("Privacy", "حریم خصوصی")}</FullPageLink>
           <FullPageLink href="/privacy#analytics-choices">{t("Analytics choices", "انتخاب‌های آمارگیری")}</FullPageLink>
           <a href={"/terms?lang=" + language}>{t("Terms", "شرایط استفاده")}</a>
+          <a href={siteMapRoutes[language]}>{siteMapCopy[language].title}</a>
         </div>
       </div>
       {!hideGuidance && <aside className="footer-guidance">

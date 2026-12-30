@@ -9,6 +9,8 @@ import { aboutLanguageRoutes } from "@/lib/about-content";
 import { contactRoutes } from "@/lib/contact";
 import { comparisonLanguageRoutes, comparisonReviewedDate, productComparisons } from "@/lib/product-comparisons";
 import { step10AppRoutes } from "@/lib/step10-app-content";
+import { siteMapRoutes } from "@/lib/site-map";
+import { organizationsRoutes } from "@/lib/organizations-page";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const corePages: MetadataRoute.Sitemap = [
@@ -22,6 +24,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/demo`,
       changeFrequency: "monthly",
       priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/flip-side`,
+      changeFrequency: "monthly",
+      priority: 0.6,
     },
     {
       url: `${SITE_URL}/privacy`,
@@ -102,5 +109,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
       languages: Object.fromEntries(Object.entries({ ...contactRoutes, "x-default": contactRoutes.en }).map(([key, path]) => [key, `${SITE_URL}${path}`])),
     },
   }));
-  return [...corePages, ...learningPages, ...aboutPages, ...comparisonPages, ...step10AppPages, ...contactPages];
+  const organizationsPages: MetadataRoute.Sitemap = languages.map((language) => ({
+    url: `${SITE_URL}${organizationsRoutes[language]}`,
+    changeFrequency: "monthly",
+    priority: 0.8,
+    alternates: {
+      languages: Object.fromEntries(Object.entries({ ...organizationsRoutes, "x-default": organizationsRoutes.en }).map(([key, path]) => [key, `${SITE_URL}${path}`])),
+    },
+  }));
+  const siteMapPages: MetadataRoute.Sitemap = languages.map((language) => ({
+    url: `${SITE_URL}${siteMapRoutes[language]}`,
+    changeFrequency: "monthly",
+    priority: 0.3,
+    alternates: {
+      languages: Object.fromEntries(Object.entries({ ...siteMapRoutes, "x-default": siteMapRoutes.en }).map(([key, path]) => [key, `${SITE_URL}${path}`])),
+    },
+  }));
+  return [...corePages, ...learningPages, ...aboutPages, ...comparisonPages, ...step10AppPages, ...contactPages, ...organizationsPages, ...siteMapPages];
 }

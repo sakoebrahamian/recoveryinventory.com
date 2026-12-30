@@ -7,7 +7,7 @@ import { comparisonLanguageRoutes, comparisonPath, comparisonReviewedDate, compa
 import { SiteHeader } from "./site-header";
 import { SiteFooter } from "./site-footer";
 
-function ComparisonTitle({ text }: { text: string }) {
+export function ComparisonTitle({ text }: { text: string }) {
   return <>{text.split(/(Recovery Inventory|12 Steps Online|InnerAscent)/g).map((part, index) => /^(Recovery Inventory|12 Steps Online|InnerAscent)$/.test(part) ? <bdi className="comparison-product-name" key={index}>{part}</bdi> : part)}</>;
 }
 
