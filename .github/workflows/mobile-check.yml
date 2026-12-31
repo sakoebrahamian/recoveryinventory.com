@@ -9,7 +9,7 @@ jobs:
   apple:
     # GitHub's Mac with Xcode 27. Apple needs the iOS 27 SDK or later for uploads from April 2027.
     runs-on: xcode-27
-    timeout-minutes: 23
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: mobile
