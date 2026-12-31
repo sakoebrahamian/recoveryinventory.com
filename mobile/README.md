@@ -58,7 +58,7 @@ For a separate Android test installation run `RI_SEPARATE_TEST=1 npm run android
 
 ### Apple
 
-On a Mac, run `npm run ios` for a simulator build. For a physical device run `npm run build`, open `ios/RecoveryInventory.xcodeproj` in Xcode, choose the app owner's development team and select the target device. Signing requires a bundle identifier available to that team. The current identifier is `com.recoveryinventory.mobile`. Distribution through TestFlight requires a signed archive and App Store Connect. The unsigned device archive and simulator build produced by CI cannot be installed directly on an iPhone or iPad.
+On a Mac with Xcode 27 or later, run `npm run ios` for a simulator build. GitHub builds the Apple apps with the iOS 27 SDK; they still run on iOS and iPadOS 16 or later. For a physical device run `npm run build`, open `ios/RecoveryInventory.xcodeproj` in Xcode, choose the app owner's development team and select the target device. Signing requires a bundle identifier available to that team. The current identifier is `com.recoveryinventory.mobile`. Distribution through TestFlight requires a signed archive and App Store Connect. The unsigned device archive and simulator build produced by CI cannot be installed directly on an iPhone or iPad.
 
 ## Before public distribution
 

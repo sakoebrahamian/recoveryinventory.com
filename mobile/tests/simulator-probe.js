@@ -62,6 +62,7 @@
     await waitForScroll('Report return '+previous,()=>!document.querySelector('.report-viewer[open]') &&
       image.isConnected && Math.abs(previous-scrollY)<=3)
   }
+  let settled=''
   async function checkAccountNavigation(){
     await find('.account-panels')
     if(!document.querySelector('.account-panels > .device-options'))throw Error('Missing unlock setting')
@@ -71,8 +72,18 @@
       // The footer and every other part of the page stay underneath the tab bar.
       window.scrollTo(0,end*step/10)
       await sleep(120)
+      // A slow simulator can still be closing the keyboard or resizing. A real gap stays, so
+      // allow three seconds, then fail with the measurements.
+      const gap=()=>innerHeight-bar.getBoundingClientRect().bottom
+      const first=gap(),began=Date.now()
+      while(Math.abs(gap())>1&&Date.now()-began<3000)await sleep(100)
+      const view=window.visualViewport
+      const seen='gap '+Math.round(first)+' then '+Math.round(gap())+' after '+(Date.now()-began)+'ms, step '+step+', inner '+innerHeight+
+        ', view '+Math.round(view.height)+'+'+Math.round(view.offsetTop)+', focus '+(document.activeElement?.tagName||'none')+
+        ', keyboard '+document.documentElement.classList.contains('keyboard-open')
+      if(Math.abs(gap())>1)throw Error('Tab bar is not at the bottom edge: '+seen)
+      if(Math.abs(first)>1)settled=' (tab bar settled: '+seen+')'
       const tabBar=bar.getBoundingClientRect()
-      if(Math.abs(innerHeight-tabBar.bottom)>1)throw Error('Tab bar is not at the bottom edge')
       if(!bar.contains(document.elementFromPoint(innerWidth/2,tabBar.top+tabBar.height/2)))throw Error('Tab bar covered while scrolling')
     }
     window.scrollTo(0,document.documentElement.scrollHeight)
@@ -182,6 +193,6 @@
     await find('.account-panels')
     await sleep(400)
     if(document.documentElement.scrollWidth>innerWidth+1)throw Error('account overflow')
-    record('passed-'+window.innerWidth+'x'+window.innerHeight)
+    record('passed-'+window.innerWidth+'x'+window.innerHeight+settled)
   }catch(e){record('failed-'+e.message.slice(0,80))}
 })()

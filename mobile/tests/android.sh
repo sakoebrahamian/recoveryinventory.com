@@ -9,7 +9,12 @@ mkdir -p "$ANDROID_AVD_HOME"
 if [[ -c /dev/kvm && ! -w /dev/kvm ]]; then
   sudo setfacl -m "u:$(id -un):rw" /dev/kvm
 fi
-sdkmanager "$image" "emulator" > build/tools.log
+# This download is large and sometimes breaks off, so try it again before giving up.
+for try in 1 2 3; do
+  sdkmanager "$image" "emulator" > build/tools.log && break
+  [[ "$try" == 3 ]] && exit 1
+  sleep 10
+done
 echo no | avdmanager create avd --force --name journalTest --package "$image" --device pixel_6
 if [[ ! -s "$ANDROID_AVD_HOME/journalTest.ini" ]]; then
   avd_file=$(find "$HOME" -name journalTest.ini -print -quit)

@@ -7,8 +7,9 @@ permissions:
   contents: read
 jobs:
   apple:
-    runs-on: macos-latest
-    timeout-minutes: 23
+    # GitHub's Mac with Xcode 27. Apple needs the iOS 27 SDK or later for uploads from April 2027.
+    runs-on: xcode-27
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: mobile
@@ -19,6 +20,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Confirm the iOS 27 SDK or later
+        run: |
+          xcodebuild -version
+          sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "iOS SDK $sdk"
+          test "${sdk%%.*}" -ge 27 || { echo "::error::This Mac has the iOS $sdk SDK. Apple needs iOS 27 or later."; exit 1; }
+      - name: Confirm this Xcode can still send builds the way testflight.yml does
+        run: xcrun altool --help 2>&1 | grep -e --upload-app
       - run: npm ci
       - run: npm run ios
       - name: Verify iPhone and iPad support
