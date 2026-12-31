@@ -12,7 +12,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   testflight:
-    runs-on: macos-latest
+    # GitHub's Mac with Xcode 27. Apple needs the iOS 27 SDK or later for uploads from April 2027.
+    runs-on: xcode-27
     timeout-minutes: 30
     defaults:
       run:
@@ -29,6 +30,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Confirm the iOS 27 SDK or later
+        run: |
+          xcodebuild -version
+          sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "iOS SDK $sdk"
+          test "${sdk%%.*}" -ge 27 || { echo "::error::This Mac has the iOS $sdk SDK. Apple needs iOS 27 or later."; exit 1; }
       - run: npm ci
       - run: npm run build
       - name: Prepare the App Store Connect key
